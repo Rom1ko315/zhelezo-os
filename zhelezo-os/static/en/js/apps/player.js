@@ -52,27 +52,20 @@ const BONUS = { title: 'The Ballad of the Leftover Bolt (8-bit VIP) 🔩', bpm: 
   drums: 'k...h...s...h.k.' };
 
 
+
+
+
+const RP = 'https://stream.radioparadise.com/';
 const STATIONS = [
-  { title: 'DEF CON Radio', note: 'music for hacking', url: 'https://ice2.somafm.com/defcon-128-mp3', by: 'SomaFM' },
-  { title: 'Vaporwaves', note: 'retro aesthetic', url: 'https://ice4.somafm.com/vaporwaves-128-mp3', by: 'SomaFM' },
-  { title: 'Groove Salad', note: 'chill and ambient', url: 'https://ice1.somafm.com/groovesalad-128-mp3', by: 'SomaFM' },
-  { title: 'Space Station Soma', note: 'spaced-out electronica', url: 'https://ice6.somafm.com/spacestation-128-mp3', by: 'SomaFM' },
-  { title: 'Deep Space One', note: 'deep space', url: 'https://ice2.somafm.com/deepspaceone-128-mp3', by: 'SomaFM' },
-  { title: 'Mission Control', note: 'ambient and NASA chatter', url: 'https://ice4.somafm.com/missioncontrol-128-mp3', by: 'SomaFM' },
-  { title: 'Drone Zone', note: 'atmospheric drone', url: 'https://ice2.somafm.com/dronezone-128-mp3', by: 'SomaFM' },
-  { title: 'cliqhop idm', note: 'clicks and beats', url: 'https://ice1.somafm.com/cliqhop-128-mp3', by: 'SomaFM' },
-  { title: 'Beat Blender', note: 'deep house', url: 'https://ice4.somafm.com/beatblender-128-mp3', by: 'SomaFM' },
-  { title: 'Fluid', note: 'instrumental hip-hop', url: 'https://ice6.somafm.com/fluid-128-mp3', by: 'SomaFM' },
-  { title: 'Synphaera', note: 'synthwave ambient', url: 'https://ice2.somafm.com/synphaera-128-mp3', by: 'SomaFM' },
-  { title: 'Underground 80s', note: '\'80s synth-pop', url: 'https://ice1.somafm.com/u80s-128-mp3', by: 'SomaFM' },
-  { title: 'Secret Agent', note: 'spy lounge', url: 'https://ice2.somafm.com/secretagent-128-mp3', by: 'SomaFM' },
-  { title: 'Lush', note: 'mellow vocals', url: 'https://ice4.somafm.com/lush-128-mp3', by: 'SomaFM' },
-  { title: 'Indie Pop Rocks!', note: 'indie pop', url: 'https://ice6.somafm.com/indiepop-128-mp3', by: 'SomaFM' },
-  { title: 'Metal Detector', note: 'metal to overclock to', url: 'https://ice1.somafm.com/metal-128-mp3', by: 'SomaFM' },
-  { title: 'Radio Paradise', note: 'eclectic, but tasteful', url: 'https://stream.radioparadise.com/mp3-128', by: 'Radio Paradise' },
-  { title: 'RP Mellow', note: 'mellow mix', url: 'https://stream.radioparadise.com/mellow-128', by: 'Radio Paradise' },
-  { title: 'RP Rock', note: 'rock mix', url: 'https://stream.radioparadise.com/rock-128', by: 'Radio Paradise' },
-  { title: 'RP Global', note: 'music from around the world', url: 'https://stream.radioparadise.com/global-128', by: 'Radio Paradise' },
+  { title: 'Radio Paradise', note: 'eclectic, but tasteful', url: RP + 'mp3-128', by: 'Radio Paradise' },
+  { title: 'RP Mellow', note: 'mellow mix', url: RP + 'mellow-128', by: 'Radio Paradise' },
+  { title: 'RP Rock', note: 'rock mix', url: RP + 'rock-128', by: 'Radio Paradise' },
+  { title: 'RP Global', note: 'music from around the world', url: RP + 'global-128', by: 'Radio Paradise' },
+  { title: 'RP Beyond', note: 'beyond the usual', url: RP + 'beyond-128', by: 'Radio Paradise' },
+  { title: 'RP Serenity', note: 'peace and quiet', url: RP + 'serenity', by: 'Radio Paradise' },
+  { title: 'RP Velvet', note: 'velvet mix', url: RP + 'velvet-128', by: 'Radio Paradise' },
+  { title: 'RP Parasoul', note: 'soul mix', url: RP + 'parasoul-128', by: 'Radio Paradise' },
+  { title: 'RP KFAT', note: 'the KFAT mix', url: RP + 'kfat-128', by: 'Radio Paradise' },
 ];
 
 
@@ -131,7 +124,7 @@ registerApp({
         h('button', { class: 'btn', type: 'button', 'aria-label': 'Next', onclick: () => go(1) }, '⏭'),
         h('span', {}, '🔈'), range),
       list,
-      h('small', { class: 'amp-foot' }, 'The chiptunes were written for IronOS and are synthesized right in your browser. The radio is live stations from SomaFM and Radio Paradise, both listener-supported. Claude FM is Anthropic\'s lo-fi stream on YouTube.')));
+      h('small', { class: 'amp-foot' }, 'The chiptunes were written for IronOS and are synthesized right in your browser. The radio is live channels from Radio Paradise, a listener-supported station. Claude FM is Anthropic\'s lo-fi stream on YouTube.')));
 
     let bus = null, analyser = null;
     function ensure() {

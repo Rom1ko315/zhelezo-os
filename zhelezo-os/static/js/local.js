@@ -6,7 +6,7 @@
 // zos:localPaint) и никуда не отправляется. Гости, погода и показатели сервера имитируются, и интерфейс
 // говорит об этом прямо.
 // Отдельный файл по правилу кеша: api.js только вызывает то, что экспортировано отсюда.
-import { bus, store } from './util.js';
+import { bus, store, settings } from './util.js';
 
 const sec = () => Date.now() / 1000;
 const r1 = x => Math.round(x * 10) / 10;
@@ -424,9 +424,11 @@ export function localPaintPost(title, data, nick) {
 
 // ------------------------------------------------------------------ курсоры «гостей»
 // У пары гостей из тех, кто сейчас на сайте, есть курсор: он переезжает с места на место и подолгу стоит.
+// Это имитация, поэтому по умолчанию она выключена: включается в Панели управления (settings.cursorsSim).
 const cur = new Map();
 let curTimer = 0, shown = false;
 function cursors() {
+  if (!settings.cursorsSim) { if (shown) { shown = false; cur.clear(); bus.emit('cursors', []); } return; }
   if (document.hidden || document.body.dataset.stage !== 'desktop' || !crowd) return;
   const t = sec(), out = [];
   for (const i of crowd) {

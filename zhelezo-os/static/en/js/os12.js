@@ -8,7 +8,7 @@ import { unlock } from './achievements.js';
 import { questSeen } from './quest.js';
 import { needCss } from './extra.js';
 
-export const VERSION = '1.6';
+export const VERSION = '1.7';
 needCss('css/os12.css');
 
 const listOf = (key, all) => { const v = store.get(key, []); return Array.isArray(v) ? v.filter(x => all.some(p => p.id === x)) : []; };

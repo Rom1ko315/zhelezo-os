@@ -21,7 +21,8 @@ export function initPresence() {
   const els = new Map();
 
   bus.on('cursors', list => {
-    if (!settings.cursorsShow) { layer.replaceChildren(); els.clear(); return; }
+    
+    if (!(live.mode === 'live' ? settings.cursorsShow : settings.cursorsSim)) { layer.replaceChildren(); els.clear(); return; }
     const seen = new Set();
     const W = layer.clientWidth, H = layer.clientHeight;
     for (const [id, nick, x, y, cc] of list) {

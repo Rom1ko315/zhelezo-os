@@ -51,28 +51,21 @@ const BONUS = { title: 'Баллада о лишнем болтике (8-bit VIP
   bass: 'C3 G3 C4 G3 C3 G3 C4 G3  A2 E3 A3 E3 A2 E3 A3 E3  F2 C3 F3 C3 F2 C3 F3 C3  G2 D3 G3 D3 G2 D3 G3 D3  E2 B2 E3 B2 A2 E3 A3 E3  F2 C3 F3 C3 G2 D3 G3 D3  C3 G3 C4 G3 G2 D3 G3 D3  C3 - G2 - C3 . . .',
   drums: 'k...h...s...h.k.' };
 
-// Интернет-радио: свободные станции, которые разрешают слушать из браузера
+// Интернет-радио: каналы Radio Paradise. Станция существует на пожертвования слушателей и разрешает слушать её
+// из браузера с любого сайта (отдаёт Access-Control-Allow-Origin, поэтому работает и спектр).
+// Раньше здесь были ещё 16 станций SomaFM. SomaFM просит сторонние сайты не встраивать её потоки и отклоняет
+// запросы со страниц на github.io, поэтому в витрине их нет: обходить запрет не стали.
+const RP = 'https://stream.radioparadise.com/';
 const STATIONS = [
-  { title: 'DEF CON Radio', note: 'музыка для хакеров', url: 'https://ice2.somafm.com/defcon-128-mp3', by: 'SomaFM' },
-  { title: 'Vaporwaves', note: 'ретро-эстетика', url: 'https://ice4.somafm.com/vaporwaves-128-mp3', by: 'SomaFM' },
-  { title: 'Groove Salad', note: 'чилл и эмбиент', url: 'https://ice1.somafm.com/groovesalad-128-mp3', by: 'SomaFM' },
-  { title: 'Space Station Soma', note: 'космическая электроника', url: 'https://ice6.somafm.com/spacestation-128-mp3', by: 'SomaFM' },
-  { title: 'Deep Space One', note: 'глубокий космос', url: 'https://ice2.somafm.com/deepspaceone-128-mp3', by: 'SomaFM' },
-  { title: 'Mission Control', note: 'эмбиент и переговоры NASA', url: 'https://ice4.somafm.com/missioncontrol-128-mp3', by: 'SomaFM' },
-  { title: 'Drone Zone', note: 'атмосферный гул', url: 'https://ice2.somafm.com/dronezone-128-mp3', by: 'SomaFM' },
-  { title: 'cliqhop idm', note: 'щелчки и биты', url: 'https://ice1.somafm.com/cliqhop-128-mp3', by: 'SomaFM' },
-  { title: 'Beat Blender', note: 'глубокий хаус', url: 'https://ice4.somafm.com/beatblender-128-mp3', by: 'SomaFM' },
-  { title: 'Fluid', note: 'инструментальный хип-хоп', url: 'https://ice6.somafm.com/fluid-128-mp3', by: 'SomaFM' },
-  { title: 'Synphaera', note: 'синтвейв-эмбиент', url: 'https://ice2.somafm.com/synphaera-128-mp3', by: 'SomaFM' },
-  { title: 'Underground 80s', note: 'синти-поп 80-х', url: 'https://ice1.somafm.com/u80s-128-mp3', by: 'SomaFM' },
-  { title: 'Secret Agent', note: 'шпионский лаунж', url: 'https://ice2.somafm.com/secretagent-128-mp3', by: 'SomaFM' },
-  { title: 'Lush', note: 'нежный вокал', url: 'https://ice4.somafm.com/lush-128-mp3', by: 'SomaFM' },
-  { title: 'Indie Pop Rocks!', note: 'инди-поп', url: 'https://ice6.somafm.com/indiepop-128-mp3', by: 'SomaFM' },
-  { title: 'Metal Detector', note: 'метал для разгона', url: 'https://ice1.somafm.com/metal-128-mp3', by: 'SomaFM' },
-  { title: 'Radio Paradise', note: 'всё подряд, но со вкусом', url: 'https://stream.radioparadise.com/mp3-128', by: 'Radio Paradise' },
-  { title: 'RP Mellow', note: 'спокойный микс', url: 'https://stream.radioparadise.com/mellow-128', by: 'Radio Paradise' },
-  { title: 'RP Rock', note: 'рок-микс', url: 'https://stream.radioparadise.com/rock-128', by: 'Radio Paradise' },
-  { title: 'RP Global', note: 'музыка со всего света', url: 'https://stream.radioparadise.com/global-128', by: 'Radio Paradise' },
+  { title: 'Radio Paradise', note: 'всё подряд, но со вкусом', url: RP + 'mp3-128', by: 'Radio Paradise' },
+  { title: 'RP Mellow', note: 'спокойный микс', url: RP + 'mellow-128', by: 'Radio Paradise' },
+  { title: 'RP Rock', note: 'рок-микс', url: RP + 'rock-128', by: 'Radio Paradise' },
+  { title: 'RP Global', note: 'музыка со всего света', url: RP + 'global-128', by: 'Radio Paradise' },
+  { title: 'RP Beyond', note: 'за пределами привычного', url: RP + 'beyond-128', by: 'Radio Paradise' },
+  { title: 'RP Serenity', note: 'тишина и покой', url: RP + 'serenity', by: 'Radio Paradise' },
+  { title: 'RP Velvet', note: 'бархатный микс', url: RP + 'velvet-128', by: 'Radio Paradise' },
+  { title: 'RP Parasoul', note: 'соул-микс', url: RP + 'parasoul-128', by: 'Radio Paradise' },
+  { title: 'RP KFAT', note: 'микс KFAT', url: RP + 'kfat-128', by: 'Radio Paradise' },
 ];
 
 // Claude FM — круглосуточный лоу-фай эфир Anthropic. Это трансляция на YouTube, поэтому играет через встроенный плеер.
@@ -131,7 +124,7 @@ registerApp({
         h('button', { class: 'btn', type: 'button', 'aria-label': 'Следующий', onclick: () => go(1) }, '⏭'),
         h('span', {}, '🔈'), range),
       list,
-      h('small', { class: 'amp-foot' }, 'Чиптюн сочинён специально для ЖелезоOS и синтезируется прямо в браузере. Радио — живые станции SomaFM и Radio Paradise, которые существуют на пожертвования слушателей. Claude FM — лоу-фай эфир Anthropic на YouTube.')));
+      h('small', { class: 'amp-foot' }, 'Чиптюн сочинён специально для ЖелезоOS и синтезируется прямо в браузере. Радио — живые каналы Radio Paradise, станции, которая существует на пожертвования слушателей. Claude FM — лоу-фай эфир Anthropic на YouTube.')));
 
     let bus = null, analyser = null;
     function ensure() {

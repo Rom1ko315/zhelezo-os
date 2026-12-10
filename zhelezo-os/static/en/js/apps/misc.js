@@ -99,7 +99,7 @@ and the other guests are simulated in your browser. Everything else
 is real.
 
   • CPU under load → she sweats
-  • night by server time → she sleeps (you can wake her)
+  • at night → she sleeps (you can wake her)
   • not fed lately → she's sad
   • her age is the server's uptime
   • server rebooted → she's in shock
@@ -112,7 +112,7 @@ She also eats unneeded files. Drag a file into her room or onto her
 icon on the desktop. She opens wide before it even gets there.
 
 Play:
-  - PixelBox-8: five cartridges, shared hall of fame
+  - PixelBox-8: five cartridges and a hall of fame
   - Bad Caps: Minesweeper with bulging caps for mines
   - Thermal Paste: how many points for your blob?
   - Build a PC: parts, cables, the moment of truth at the power
@@ -121,11 +121,23 @@ Play:
 Poke:
   - Terminal: help, neofetch, top, ping, hack, matrix
   - BIOS: press DEL during boot
-  - IronPaint: draw pixel art, hang it in the shared gallery
+  - IronPaint: draw pixel art, hang it in the gallery
   - IronNavigator: the sites of the Iron Web
   - the Guestbook and Driver Oracle
 
-New in version 1.6:
+New in version 1.7:
+  - IronOS is now a showcase. The server is gone: Server-tan lives right
+    in your browser and remembers you between visits
+  - the server readings, the weather outside and the other guests are
+    now a simulation. Guests drop in, feed her, sign the guestbook and
+    hang drawings
+  - your entries, records, drawings and poll votes are stored in your
+    browser and go nowhere
+  - other guests' cursors are off by default. Turn them on in the Control
+    Panel; it says "simulation" right on the switch
+  - the source code is open. The link is in the About IronOS window
+
+Added in version 1.6:
   - you can keep your own files on the desktop: right-click → "New
     document" or "New folder". Documents open in Notepad, and the
     extras get eaten by Server-tan. The Recycle Bin won't help: the bolt
@@ -137,9 +149,9 @@ New in version 1.6:
 
 Added in version 1.5:
   - a fifth PixelBox-8 cartridge: Conveyor. You're the QC inspector:
-    good parts pass, rejects don't. Shared hall of fame
-  - the Ironheads Forum now has polls. The votes are real and shared
-    by all guests: at last we learn how many bolts everyone has left
+    good parts pass, rejects don't. It has a hall of fame of its own
+  - the Ironheads Forum now has polls: at last we learn how many bolts
+    everyone has left
 
 Added in version 1.4:
   - Bench repairs are now paid. In washers. If you fixed things before,
@@ -175,9 +187,9 @@ Added in version 1.1:
 
 Listen:
   - ChipAmp: 9 chiptune tracks composed for IronOS,
-    20 live stations and Claude FM: lo-fi beats to code to
+    9 live Radio Paradise channels and Claude FM: lo-fi beats to code to
 
-Test YOUR OWN computer (new!):
+Test YOUR OWN computer:
   - IronInfo: what your browser knows about your rig + RAM/CPU tests
   - IronStress: roast the CPU and RAM, hunt for errors and throttling
   - Fuzzy Donut: load the GPU with hundreds of layers of fur
@@ -322,7 +334,9 @@ registerApp({
           tog('petals', 'Sakura petals'),
           
           nySeason() ? h('label', { class: 'toggle' }, '❄️ Desktop snow and snowdrift', h('input', { type: 'checkbox', checked: settings.snow !== false, onchange: e => saveSettings({ snow: e.target.checked }) })) : null,
-          tog('crt', 'CRT monitor effect'), tog('rgb', 'RGB mode (+30% FPS)'), tog('saver', '"Flying Bolts" screensaver'), tog('cursorsShow', 'Show other guests\' cursors'), tog('cursorsShare', 'Share my cursor'), tog('fastboot', 'Fast boot (skip POST)'),
+          tog('crt', 'CRT monitor effect'), tog('rgb', 'RGB mode (+30% FPS)'), tog('saver', '"Flying Bolts" screensaver'), 
+          ...(live.mode === 'live' ? [tog('cursorsShow', 'Show other guests\' cursors'), tog('cursorsShare', 'Share my cursor')] : [tog('cursorsSim', 'Other guests\' cursors (simulation)')]),
+          tog('fastboot', 'Fast boot (skip POST)'),
           
           pawsDone() ? h('label', { class: 'toggle' }, '🐈 Barsik on the windows', h('input', { type: 'checkbox', checked: settings.deskcat !== false, onchange: e => saveSettings({ deskcat: e.target.checked }) })) : null),
         h('fieldset', {}, h('legend', {}, '🧹 Reset'),
@@ -396,10 +410,10 @@ registerApp({
     body.append(h('div', { class: 'msg' },
       h('div', { class: 'msg-row' }, av, h('div', {},
         h('h3', { style: { margin: '0 0 4px' } }, `IronOS ${VERSION}`),
-        h('div', { class: 'muted' }, 'Build 2026.11 "Conveyor"'),
+        h('div', { class: 'muted' }, 'Build 2026.12 "Showcase"'),
         h('div', {}, `Mode: ${live.mode === 'live' ? 'connected to the real server' : live.wasLive ? 'demo' : 'standalone (a showcase with no server)'}`))),
       h('p', { style: { margin: 0 } }, 'A retro OS in the browser by Iron Lady-sama. No frameworks, no images: everything is drawn in code, all music is synthesized on the fly, the backend is plain Python.'),
-      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Built together with Claude Code. Country flags: Twemoji (CC-BY 4.0). Radio: SomaFM and Radio Paradise; Claude FM is Anthropic\'s stream on YouTube. Weather: Open-Meteo. Land outlines on the radar: Natural Earth (public domain).'),
+      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Built together with Claude Code. Country flags: Twemoji (CC-BY 4.0). Radio: Radio Paradise; Claude FM is Anthropic\'s stream on YouTube. Weather: Open-Meteo. Land outlines on the radar: Natural Earth (public domain).'),
       h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'The source code is open: ', h('a', { href: 'https://github.com/Rom1ko315/zhelezo-os', target: '_blank', rel: 'noopener' }, 'github.com/Rom1ko315/zhelezo-os'), '. License: GNU AGPL version 3.')));
   },
 });
