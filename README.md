@@ -115,7 +115,7 @@ The backend is still in the repository (`zhelezo-os/server/app.py`). The site de
 - **Taskbar** with a button per window and a **tray**: server link indicator, guests online, server CPU load, sound, clock.
 - **Start menu** with the guest's nickname and Server-tan's uptime, the program list, Restart and Shut Down.
 - **Right click on the desktop:** Refresh (the icons wiggle one after another), New document, New folder, Next wallpaper, the terminal, Task Manager, Display Properties.
-- **Your own files.** Documents open in Notepad, are renamed with F2 and can be deleted. You can also feed a spare file to Server-tan by dragging it into her room or onto her icon. While the file is being carried she watches it and opens her mouth, then comments on what she ate. Up to 24 files, all stored in the browser.
+- **Your own files.** Documents open in Notepad, are renamed with F2 and can be deleted. A spare file can be fed to Server-tan by dragging it to her: see [Server-tan](#server-tan) below. Up to 24 files, all stored in the browser.
 - **"Flying Bolts" screensaver** starts after 10 minutes of idling, with a 15-second countdown before it.
 - **Looks:** 5 wallpapers and 5 more that have to be earned or bought; light, dark and system themes; a CRT effect; RGB mode ("+30% FPS"); sakura petals.
 - **Sound** is fully synthesized: 16 effects, from a window click to the startup jingle.
@@ -128,6 +128,7 @@ A blue-haired girl in headphones, drawn entirely in code (SVG). Her window has a
 - **Nine moods** driven by server data: just got rebooted, overheated (from 78 °C), overloaded (CPU from 80%), hungry, asleep (at night by server time), happy, loving the company (five guests or more), bored, all good. Each has its own face and lines, and some lines quote real numbers.
 - **Five bars:** Fullness, Love, Energy (free CPU), Clear head (free memory), Tidy room (free disk).
 - **Buttons:** Feed, Headpat (or just click her) and Wake up, if she is asleep. Each is rate limited.
+- **Feeding her files.** Anything you create on the desktop is food too. Right-click the desktop, choose New document or New folder, then drag the file into her room or onto her 🌸 desktop icon (her window then opens by itself). While the file is being carried she watches it and opens her mouth, and once it is eaten she reviews the meal: an empty document, a long text, a folder and a file that mentions a password each get their own lines, and a short note is quoted back to you. "Feed to Server-tan" in the file's menu does the same and is handier on a phone or from the keyboard. A file counts as an ordinary feeding, with the same pause between meals: bring the next one too soon and it flies back to the desktop.
 - **The room:** a window showing the sky for the time of day and the weather, a server rack whose lights blink faster as the load rises, and a three-minute CPU chart.
 - **Event feed:** who fed her, patted her, woke her, crashed the system, signed the guestbook, set a record or hung a drawing.
 - **A wardrobe of 14 items.** Cat ears, a bow and glasses were unlocked by the guests' shared counters. The crown takes 30 days of uptime without a reboot. The scarf and the sunglasses depend on the weather. The Santa hat follows the calendar. Three items are sold at the Swap Meet, and two more come from a quest and from the seasonal job.
@@ -716,7 +717,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 - **Панель задач** с кнопками окон и **трей**: индикатор связи с сервером, число гостей онлайн, загрузка ЦП сервера, звук, часы.
 - **Меню «Пуск»** с ником гостя и аптаймом Сервер-тян, списком программ, перезагрузкой и выключением.
 - **Правый клик по столу:** «Обновить» (значки по очереди вздрагивают), «Создать документ», «Создать папку», «Следующие обои», терминал, Диспетчер задач, свойства экрана.
-- **Свои файлы.** Документы открываются в Блокноте, переименовываются по F2 и удаляются. Лишний файл можно скормить Сервер-тян: перетащить к ней в комнату или на её значок. Пока файл несут, она смотрит на него и открывает рот, а потом комментирует съеденное. До 24 файлов, всё хранится в браузере.
+- **Свои файлы.** Документы открываются в Блокноте, переименовываются по F2 и удаляются. Лишний файл можно скормить Сервер-тян, перетащив к ней: подробнее ниже, в разделе [«Сервер-тян»](#сервер-тян). До 24 файлов, всё хранится в браузере.
 - **Заставка «Летающие болтики»** включается после 10 минут бездействия, за 15 секунд до неё показывается отсчёт.
 - **Оформление:** 5 обоев и ещё 5, которые нужно заслужить или купить; светлая, ночная и системная темы; ЭЛТ-эффект; RGB-режим («+30% FPS»); лепестки сакуры.
 - **Звук** целиком синтезируется: 16 эффектов от щелчка окна до мелодии запуска.
@@ -729,6 +730,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 - **Девять настроений** по данным сервера: только что перезагрузили, перегрелась (от 78 °C), перегружена (ЦП от 80%), голодная, спит (ночью по времени сервера), счастлива, рада компании (от пяти гостей), скучает, всё в порядке. В каждом своё лицо и свои реплики, часть реплик подставляет настоящие цифры.
 - **Пять шкал:** сытость, любовь, энергия (свободный ЦП), ясность ума (свободная память), порядок в комнате (свободный диск).
 - **Кнопки:** «Покормить», «Погладить» (можно просто кликнуть по ней) и «Разбудить», если она спит. У каждой есть ограничение частоты.
+- **Кормление файлами.** Всё, что создано на рабочем столе, тоже еда. Нажми правой кнопкой на столе, выбери «Создать документ» или «Создать папку», а потом перетащи файл к ней в комнату или на её значок 🌸 (тогда её окно откроется само). Пока файл несут, она следит за ним и открывает рот, а съев, делится впечатлениями: у пустого документа, длинного текста, папки и файла со словом «пароль» реплики разные, а короткую заметку она цитирует. То же делает пункт «Скормить Сервер-тян» в меню файла: так удобнее с телефона и с клавиатуры. Файл считается обычным кормлением, пауза между кормлениями та же: принесённый слишком рано улетит обратно на стол.
 - **Комната:** окно с небом по времени суток и погодой, серверная стойка с огоньками, которые мигают тем быстрее, чем выше нагрузка, график ЦП за три минуты.
 - **Лента событий:** кто покормил, погладил, разбудил, уронил систему, написал в гостевую, поставил рекорд или повесил рисунок.
 - **Гардероб из 14 вещей.** Кошачьи ушки, бант и очки открывались общими счётчиками гостей. Корона — за 30 дней аптайма без перезагрузки. Шарф и тёмные очки зависят от погоды. Колпак Деда Мороза появляется по календарю. Три вещи продаются на радиорынке, ещё две дают за квест и за сезонный заказ.

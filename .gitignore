@@ -15,3 +15,6 @@ tools/claude-stats.py
 __pycache__/
 *.pyc
 .claude/
+
+# рабочие заметки для Claude Code: итоги сессий и порядок работы с этой копией
+/CLAUDE.md
