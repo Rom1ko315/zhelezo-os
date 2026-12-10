@@ -1,0 +1,18 @@
+# ники чужих курсоров приходят с сервера по-русски
+<<<<<<<
+import { live, cursorsConnect, cursorSend } from './api.js';
+=======
+import { live, cursorsConnect, cursorSend } from './api.js';
+import { enNick } from './l10n.js';
+>>>>>>>
+<<<<<<<
+flag(cc)), ' ', nick));
+=======
+flag(cc)), ' ', enNick(nick)));
+>>>>>>>
+# названия стран — по-английски
+<<<<<<<
+new Intl.DisplayNames(['ru'], { type: 'region' })
+=======
+new Intl.DisplayNames(['en'], { type: 'region' })
+>>>>>>>

@@ -1,0 +1,17 @@
+# Не для публикации: локальные резервные копии, черновики, рабочие заметки и данные
+backup/
+идеи/
+zhelezo-os/data/
+техническое-описание-ЖелезоOS.md
+video_*.mp4
+Screenshot*.png
+
+# считает статистику по локальным журналам Claude Code, в нём пути этой машины
+tools/claude-stats.py
+
+# старая отдельная страница блога; её копия живёт в zhelezo-os/static/web/zhelezyachnitsa/
+/index.html
+
+__pycache__/
+*.pyc
+.claude/

@@ -1,0 +1,6 @@
+# колонка автора: английские ники чуть длиннее (Seasoned_Senpai), иначе последняя буква переносится
+<<<<<<<
+  .post{display:grid; grid-template-columns:132px minmax(0,1fr);
+=======
+  .post{display:grid; grid-template-columns:148px minmax(0,1fr);
+>>>>>>>

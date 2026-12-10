@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ТехноКоты — кибернетические коты нового поколения</title>
+  <meta name="description" content="ТехноКоты: мурчат в 5G, роняют кружки с нанометровой точностью и взламывают холодильники за 0.3 секунды. Собери своего кибер-кота!">
+  <meta name="theme-color" content="#07060f">
+  <meta property="og:title" content="ТехноКоты — кибернетические коты нового поколения">
+  <meta property="og:description" content="Мурчат в 5G. Роняют кружки с нанометровой точностью. Собери своего кибер-кота!">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ЗАГРУЗОЧНЫЙ ЭКРАН -->
+  <div id="boot" class="boot" aria-hidden="true">
+    <div class="boot-inner">
+      <pre id="bootLog" class="boot-log"></pre>
+      <div class="boot-bar"><i id="bootBar"></i></div>
+      <div class="boot-skip">кликни, чтобы пропустить</div>
+    </div>
+  </div>
+
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <!-- НАВИГАЦИЯ -->
+  <header class="nav">
+    <a class="logo" href="#top"><span class="logo-icon">ᓚᘏᗢ</span><span>ТЕХНО<b>КОТЫ</b></span></a>
+    <nav class="nav-links">
+      <a href="#models">Модели</a>
+      <a href="#builder">Конструктор</a>
+      <a href="#translator">Переводчик</a>
+      <a href="#terminal">Терминал</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-tools">
+      <div class="coins" title="МяуКоины — валюта будущего"><span class="coin-ico">₥</span><span id="coins">0</span></div>
+      <button id="laserBtn" class="icon-btn" title="Лазерная указка (Esc — выключить)" aria-label="Лазерная указка">🔴</button>
+      <button id="soundBtn" class="icon-btn" title="Звук" aria-label="Звук">🔊</button>
+      <button id="achBtn" class="icon-btn" title="Достижения" aria-label="Достижения">🏆<i id="achCount" class="ach-count">0</i></button>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-text">
+        <div class="badge"><span class="dot"></span> ONLINE · MeowOS 13.37</div>
+        <h1 class="glitch" data-text="ТЕХНОКОТЫ">ТЕХНОКОТЫ</h1>
+        <p class="lead">
+          Кибернетические коты нового поколения.<br>
+          Мурчат в&nbsp;<span class="hl-c">5G</span>. Роняют кружки со стола с&nbsp;точностью до&nbsp;<span class="hl-m">нанометра</span>.
+          Игнорируют вас на&nbsp;скорости <span class="hl-y">10&nbsp;Гбит/с</span>.
+        </p>
+        <div class="hero-btns">
+          <a class="btn btn-primary" href="#builder">Собрать своего кота ⚡</a>
+          <button class="btn btn-ghost" id="heroLaser">Включить лазер 🔴</button>
+        </div>
+        <ul class="hero-facts">
+          <li><b>99.9%</b><span>аптайм сна</span></li>
+          <li><b>0.3с</b><span>взлом холодильника</span></li>
+          <li><b>∞</b><span>наглости</span></li>
+        </ul>
+      </div>
+      <div class="hero-cat">
+        <div class="cat-stage" id="heroCat" title="Погладь меня!"></div>
+        <div class="purr">
+          <div class="purr-label"><span>Уровень мурчания</span><span id="purrVal">0%</span></div>
+          <div class="purr-bar"><i id="purrBar"></i></div>
+          <p class="hint">👆 Води курсором по коту, чтобы погладить · клик — мяукнет</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- БЕГУЩАЯ СТРОКА -->
+    <div class="ticker" aria-label="Новости">
+      <div class="ticker-track" id="ticker"></div>
+    </div>
+
+    <!-- МОДЕЛИ -->
+    <section id="models" class="section">
+      <div class="section-head">
+        <span class="kicker">// каталог 2026</span>
+        <h2>Модельный ряд</h2>
+        <p>Каждый технокот проходит 47 проверок качества. Все 47 он проспал.</p>
+      </div>
+      <div class="models" id="modelsGrid"></div>
+    </section>
+
+    <!-- СТАТИСТИКА -->
+    <section class="section stats-wrap">
+      <div class="stats">
+        <div class="stat"><b data-count="13372281" id="mugs">0</b><span>кружек уронено<br><small class="live">● live</small></span></div>
+        <div class="stat"><b data-count="22">0</b><span>часа сна<br>в сутки</span></div>
+        <div class="stat"><b data-count="98765">0</b><span>коробок<br>захвачено</span></div>
+        <div class="stat"><b data-count="404">0</b><span>мыши<br>не найдены</span></div>
+      </div>
+    </section>
+
+    <!-- КОНСТРУКТОР -->
+    <section id="builder" class="section">
+      <div class="section-head">
+        <span class="kicker">// лаборатория доктора Франкенкотина</span>
+        <h2>Котоконструктор</h2>
+        <p>Нажми кнопку — и квантовый принтер соберёт уникального технокота. Паспорт можно скачать и показать друзьям.</p>
+      </div>
+      <div class="builder">
+        <div class="passport" id="passport"></div>
+        <div class="builder-actions">
+          <button class="btn btn-primary btn-big" id="genBtn">🧪 Собрать нового кота</button>
+          <button class="btn btn-ghost" id="dlBtn">💾 Скачать паспорт (PNG)</button>
+          <button class="btn btn-ghost" id="copyBtn">📋 Скопировать описание</button>
+          <p class="muted small" id="genCounter">Собрано котов: 0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПЕРЕВОДЧИК -->
+    <section id="translator" class="section">
+      <div class="section-head">
+        <span class="kicker">// нейросеть MeowGPT-5</span>
+        <h2>Мяу-переводчик</h2>
+        <p>Точность перевода 146%. Обучен на 10 млн часов ора под дверью.</p>
+      </div>
+      <div class="translator">
+        <div class="tr-switch" role="tablist">
+          <button class="tr-tab active" data-dir="h2c">Человек → Кот</button>
+          <button class="tr-tab" data-dir="c2h">Кот → Человек</button>
+        </div>
+        <div class="tr-body">
+          <textarea id="trIn" rows="4" placeholder="Напиши что-нибудь коту... например: «Слезь с клавиатуры!»"></textarea>
+          <div class="tr-arrow">⇣</div>
+          <div class="tr-out" id="trOut"><span class="muted">Здесь появится перевод…</span></div>
+          <div class="tr-actions">
+            <button class="btn btn-primary" id="trBtn">Перевести</button>
+            <button class="btn btn-ghost" id="trSay">🔊 Озвучить</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ТЕРМИНАЛ -->
+    <section id="terminal" class="section">
+      <div class="section-head">
+        <span class="kicker">// root-доступ к коту (почти)</span>
+        <h2>Терминал MeowOS</h2>
+        <p>Введи <code>help</code>, чтобы узнать команды. Или попробуй взломать кота. Удачи.</p>
+      </div>
+      <div class="term" id="term">
+        <div class="term-top"><i></i><i></i><i></i><span>человек@meowos: ~</span></div>
+        <div class="term-out" id="termOut"></div>
+        <form class="term-line" id="termForm" autocomplete="off">
+          <span class="prompt">человек@meowos:~$</span>
+          <input id="termIn" type="text" spellcheck="false" aria-label="Команда терминала">
+        </form>
+      </div>
+    </section>
+
+    <!-- ОТЗЫВЫ -->
+    <section id="reviews" class="section">
+      <div class="section-head">
+        <span class="kicker">// реальные* отзывы</span>
+        <h2>Что говорят клиенты</h2>
+        <p class="small muted">*реальность не гарантируется</p>
+      </div>
+      <div class="reviews">
+        <figure class="review">
+          <div class="stars">★☆☆☆☆</div>
+          <blockquote>Раньше я спокойно жила за плинтусом. Теперь у кота тепловизор и дрон-разведчик. Требую вернуть 2025 год.</blockquote>
+          <figcaption><span class="ava">🐭</span> Мышь Гоша, 2 года</figcaption>
+        </figure>
+        <figure class="review">
+          <div class="stars">★★★★★</div>
+          <blockquote>Каждое утро на мне катаются по квартире. Я не давал на это согласия. Но, если честно, мне нравится.</blockquote>
+          <figcaption><span class="ava">🤖</span> Робот-пылесос</figcaption>
+        </figure>
+        <figure class="review">
+          <div class="stars">★★★★★</div>
+          <blockquote>Купил «Барсик Pro Max». Теперь он обновляется каждую ночь в 4 утра и очень громко об этом сообщает. 10/10, будильник больше не нужен.</blockquote>
+          <figcaption><span class="ava">🧔</span> Дмитрий, бывший хозяин, ныне персонал</figcaption>
+        </figure>
+        <figure class="review">
+          <div class="stars">★★★☆☆</div>
+          <blockquote>…</blockquote>
+          <figcaption><span class="ava">🌵</span> Кактус (был уронен 14 раз)</figcaption>
+        </figure>
+        <figure class="review">
+          <div class="stars">★★★★☆</div>
+          <blockquote>Кот сел на ноутбук во время созвона с директором и нажал «Поделиться экраном». Меня повысили. Не спрашивайте.</blockquote>
+          <figcaption><span class="ava">👩‍💻</span> Аня, тимлид</figcaption>
+        </figure>
+        <figure class="review">
+          <div class="stars">★★★★★</div>
+          <blockquote>Наконец-то кто-то по достоинству оценил коробку, в которой меня привезли.</blockquote>
+          <figcaption><span class="ava">📦</span> Коробка из-под холодильника</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="section-head">
+        <span class="kicker">// часто задаваемые вопросы</span>
+        <h2>FAQ</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Нужно ли заряжать технокота?</summary>
+          <p>Да. Технокот заряжается от солнечного пятна на полу. Оптимальное время зарядки — с 13:00 до 17:00 на подоконнике. Мешать процессу запрещено.</p>
+        </details>
+        <details>
+          <summary>Есть ли у кота кнопка выключения?</summary>
+          <p>Есть. Но кот на ней сидит. Всегда.</p>
+        </details>
+        <details>
+          <summary>Почему кот орёт в 4 утра?</summary>
+          <p>Это плановое обновление прошивки. Отменить нельзя. Перенести нельзя. Можно только насыпать корм.</p>
+        </details>
+        <details>
+          <summary>Совместим ли технокот с собакой?</summary>
+          <p>Только через Bluetooth и на расстоянии не менее 5 метров. Возможны конфликты драйверов и разбитая ваза.</p>
+        </details>
+        <details>
+          <summary>Можно ли вернуть кота?</summary>
+          <p>Нет. С момента покупки это вы принадлежите коту. Подробнее — в пользовательском соглашении (кот его съел).</p>
+        </details>
+        <details>
+          <summary>Что такое МяуКоины?</summary>
+          <p>Самая стабильная криптовалюта в мире: обеспечена запасами корма. Зарабатывайте их, гладя котов и кликая по всему, что движется.</p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-cat" id="footerCat"></div>
+    <p>© <span id="year">2026</span> ТехноКоты Inc. Все права принадлежат котам.</p>
+    <p class="muted small">Сайт собран из 100% переработанного мурчания. Ни одна мышь не пострадала (они просто убежали).</p>
+    <p class="muted small secret">psst… ↑ ↑ ↓ ↓ ← → ← → B A</p>
+  </footer>
+
+  <!-- ИНТЕРАКТИВНЫЕ СЛОИ -->
+  <div id="laserDot" class="laser-dot" aria-hidden="true"></div>
+  <div id="chaser" class="chaser" aria-hidden="true"></div>
+  <button id="paw" class="paw" aria-label="Лапа кота">
+    <svg viewBox="0 0 100 140" width="90" height="126" aria-hidden="true">
+      <rect x="22" y="60" width="56" height="90" rx="26" fill="#c9d3e6" stroke="#0b0d18" stroke-width="4"/>
+      <rect x="22" y="100" width="56" height="8" fill="#00f0ff" opacity=".7"/>
+      <ellipse cx="50" cy="62" rx="34" ry="30" fill="#c9d3e6" stroke="#0b0d18" stroke-width="4"/>
+      <ellipse cx="50" cy="70" rx="14" ry="11" fill="#ff7ab8"/>
+      <circle cx="28" cy="48" r="7" fill="#ff7ab8"/>
+      <circle cx="42" cy="38" r="7" fill="#ff7ab8"/>
+      <circle cx="58" cy="38" r="7" fill="#ff7ab8"/>
+      <circle cx="72" cy="48" r="7" fill="#ff7ab8"/>
+    </svg>
+  </button>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <div id="achModal" class="modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" id="achClose" aria-label="Закрыть">✕</button>
+      <h3>🏆 Достижения</h3>
+      <p class="muted small" id="achProgress"></p>
+      <div class="ach-grid" id="achGrid"></div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

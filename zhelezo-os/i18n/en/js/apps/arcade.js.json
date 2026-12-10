@@ -1,0 +1,23 @@
+[
+{"ru": "ПиксельБокс-8", "en": "PixelBox-8"},
+{"ru": "Экран приставки", "en": "Console screen"},
+{"ru": "ПИКСЕЛЬБОКС-8", "en": "PIXELBOX-8"},
+{"ru": "8 БИТ · ${CARTS.length} ИГР", "en": "8-BIT · ${CARTS.length} GAMES"},
+{"ru": "Клавиатура: стрелки или WASD, A = Z / пробел, B = X, START = Enter, SELECT = Esc", "en": "Keyboard: arrows or WASD, A = Z / Space, B = X, START = Enter, SELECT = Esc"},
+{"ru": "пока пусто — стань первым!", "en": "no scores yet — be first!"},
+{"ru": "ВЫБЕРИ КАРТРИДЖ", "en": "PICK A CART"},
+{"ru": "рекорд ", "en": "best "},
+{"ru": "A — ВСТАВИТЬ   ▲▼ — ВЫБОР", "en": "A — INSERT   ▲▼ — CHOOSE"},
+{"ru": "— ЗАЛ СЛАВЫ —", "en": "HALL OF FAME"},
+{"ru": "НАЖМИ START", "en": "PRESS START"},
+{"ru": "B — назад", "en": "B — back"},
+{"ru": "ПАУЗА", "en": "PAUSE"},
+{"ru": "START — дальше   B — выйти", "en": "START — resume   B — quit"},
+{"ru": "ИГРА ОКОНЧЕНА", "en": "GAME OVER"},
+{"ru": "СЧЁТ ", "en": "SCORE "},
+{"ru": "★ ЛИЧНЫЙ РЕКОРД ★", "en": "★ NEW HI-SCORE ★"},
+{"ru": "отправляю в зал славы…", "en": "sending score…"},
+{"ru": "МЕСТО В ЗАЛЕ СЛАВЫ: #${result.rank}", "en": "HALL OF FAME RANK: #${result.rank}"},
+{"ru": "в топ-10 не попал… пока", "en": "not in the top 10… yet"},
+{"ru": "A — ЕЩЁ РАЗ   B — МЕНЮ", "en": "A — RETRY   B — MENU"}
+]

@@ -1,0 +1,284 @@
+/* ============================================================ ЖелезоOS 1.2: Верстак, квесты, награды
+   Отдельный файл по тому же правилу, что и os11.css: свежий JS не должен зависеть от старого CSS из кеша. */
+
+/* ------------------------------------------------------------ награды за болтик */
+.term .l-gold{color:#ffd76a; font-weight:700; text-shadow:0 0 8px rgba(255,215,106,.45)}
+.av-svg[data-outfit~="boltpin"] [data-o="boltpin"]{display:inline}
+.rack-bolt{position:absolute; left:27px; bottom:calc(22% + 92px); z-index:1; padding:0; border:0; background:none; font-size:20px; line-height:1; cursor:pointer; filter:drop-shadow(1px 1px 0 var(--line))}
+.rack-bolt:focus-visible{outline:3px solid #fff; outline-offset:2px; border-radius:6px}
+.rack-bolt.jump{animation:boltJump .55s}
+@keyframes boltJump{30%{transform:translateY(-24px) rotate(160deg)}60%{transform:translateY(0) rotate(340deg)}80%{transform:translateY(-6px) rotate(360deg)}}
+.sm-rank{display:block; font-weight:800; opacity:1 !important}
+.fur-gold{color:#ffd76a; font-weight:700}
+body.rgb-max #desktop{animation:hue 1.1s linear infinite}
+
+/* салют из болтиков и лепестков */
+.salute{position:fixed; inset:0; z-index:9300; pointer-events:none; overflow:hidden}
+.salute span{position:absolute; top:-56px; line-height:1; animation:saluteFall linear forwards}
+@keyframes saluteFall{to{transform:translate(var(--dx),118vh) rotate(var(--rot))}}
+
+/* ------------------------------------------------------------ следы лапок */
+.amp-lcd{position:relative}
+.amp-paw{position:absolute; right:8px; top:6px; z-index:2; padding:0; border:0; background:none; font-size:1.5rem; line-height:1; cursor:pointer; animation:pawBlink 1s steps(2) infinite; filter:drop-shadow(0 0 6px #8dff9e)}
+@keyframes pawBlink{50%{opacity:.35}}
+.amp-locked button{opacity:.55}
+.paste-bot .btn{margin-left:auto}
+.pc-cat{margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:4px; padding:1px 8px; border:2px solid #2b2140; border-radius:14px; background:#fff3a8; color:#2b2140; cursor:pointer; font-size:1.1rem; line-height:1.25; animation:catBreath 2.4s ease-in-out infinite}
+.pc-cat small{font-size:.66rem; font-weight:800; opacity:.7}
+@keyframes catBreath{50%{transform:scale(1.07)}}
+.hw-joke{list-style:none; margin:4px 0 0; padding:0; font-size:.92rem}
+.hw-joke li{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 10px; border-bottom:2px dashed color-mix(in srgb,var(--line) 25%,transparent)}
+.hw-joke code{font-family:var(--mono); font-weight:700}
+
+/* ------------------------------------------------------------ кот на окнах */
+#deskcat{position:absolute; left:0; top:0; z-index:45; transform-origin:0 0; width:64px; height:50px; padding:0; border:0; background:none; cursor:pointer; transition:transform .16s linear; will-change:transform; -webkit-tap-highlight-color:transparent}
+#deskcat svg{display:block; width:64px; height:50px; overflow:visible; filter:drop-shadow(2px 2px 0 rgba(0,0,0,.25))}
+#deskcat:focus-visible{outline:3px solid #fff; outline-offset:2px; border-radius:10px}
+.dc-tail{transform-origin:49px 44px; animation:dcTail 2.6s ease-in-out infinite}
+@keyframes dcTail{50%{transform:rotate(-16deg)}}
+.dc-shut{display:none}
+#deskcat.sleep .dc-open,#deskcat.love .dc-open{display:none}
+#deskcat.sleep .dc-shut,#deskcat.love .dc-shut{display:inline}
+#deskcat.sleep .dc-tail{animation:none}
+.dc-z{position:absolute; right:0; top:-10px; font-weight:800; color:#fff; text-shadow:1px 1px 0 #2b2140; opacity:0; pointer-events:none}
+#deskcat.sleep .dc-z{animation:zzz 2.4s ease-in-out infinite}
+.dc-heart{position:absolute; left:22px; top:-8px; opacity:0; pointer-events:none; font-size:14px}
+#deskcat.love .dc-heart{animation:dcHeart 1.2s ease-out}
+@keyframes dcHeart{0%{opacity:0; transform:translateY(4px) scale(.6)} 25%{opacity:1} 100%{opacity:0; transform:translateY(-26px) scale(1.2)}}
+#deskcat.hop svg{animation:dcHop .45s}
+@keyframes dcHop{35%{transform:translateY(-16px)}70%{transform:translateY(0)}85%{transform:translateY(-4px)}}
+.dc-say{position:absolute; left:50%; bottom:100%; transform:translateX(-50%); margin-bottom:4px; padding:1px 8px; white-space:nowrap; border:2px solid var(--line); border-radius:10px; background:var(--paper); color:var(--text); font-size:.74rem; font-weight:800; opacity:0; pointer-events:none; transition:opacity .15s}
+#deskcat.talk .dc-say{opacity:1}
+#deskcat[data-at="max"] .dc-say{bottom:auto; top:100%; margin:4px 0 0}
+
+/* ------------------------------------------------------------ тема «Фосфор» (награда за прошивку платы Rev 2.0) */
+:root[data-theme="phosphor"]{
+  --line:#2fa84f; --shadow:#0c3318; --text:#9dffad; --muted:#58b96d;
+  --paper:#0c1a10; --paper-2:#11261a; --field:#07110a;
+  --desk:#050d08; --desk-dot:rgba(141,255,158,.12);
+  --sakura:#63e07e; --sky:#4fd0aa; --lemon:#c9f56b; --mint:#7dffb0; --grape:#46c486; --peach:#b9ea88;
+  --on-accent:#041409; --danger:#ff7a5c; --ok:#8dff9e; --ghost:#5fa873;
+  color-scheme:dark;
+}
+:root[data-theme="phosphor"] .win,:root[data-theme="phosphor"] #taskbar,:root[data-theme="phosphor"] #startmenu{text-shadow:0 0 7px rgba(141,255,158,.28)}
+:root[data-theme="phosphor"] .win{box-shadow:7px 7px 0 var(--shadow), 0 0 22px rgba(47,168,79,.25)}
+:root[data-theme="phosphor"] .win-bar,:root[data-theme="phosphor"] .btn,:root[data-theme="phosphor"] .toast.is-ach{text-shadow:none}
+:root[data-theme="phosphor"] #desktop[data-wall="dots"]{background-image:linear-gradient(rgba(141,255,158,.07) 1px,transparent 1px); background-size:100% 4px}
+:root[data-theme="phosphor"] .sw-c.open{color:#fff}
+
+/* квантовый разгон из BIOS: все анимации быстрее */
+body.quantum .win{transition-duration:.04s}
+body.quantum #startmenu{animation-duration:.05s}
+body.quantum .toast{animation-duration:.12s}
+body.quantum .petal{animation-duration:3.2s !important}
+body.quantum .dicon .ico{transition-duration:.04s}
+body.quantum .loader-bar div{animation-duration:.3s}
+body.quantum .amp-title span{animation-duration:5s}
+body.quantum .gcur svg{animation-duration:.35s}
+body.quantum .pet-room .rack i::after{animation-duration:.12s}
+body.quantum #trayClock::before{content:"⚡ "}
+
+/* ------------------------------------------------------------ app: Верстак ремонтника */
+.ws{display:grid; grid-template-columns:270px minmax(0,1fr); height:100%; min-height:0}
+.ws-board{overflow:auto; min-height:0; padding:10px; border-right:3px solid var(--line); background:var(--paper-2); display:grid; gap:7px; align-content:start}
+.ws-me{display:flex; gap:10px; align-items:center; padding:8px; border:3px solid var(--line); border-radius:12px; background:var(--paper); box-shadow:3px 3px 0 var(--shadow)}
+.ws-me>div:last-child{flex:1; min-width:0}
+.ws-badge{width:46px; height:46px; flex:none; display:grid; place-items:center; font-weight:800; font-size:1.25rem; border:3px solid var(--line); border-radius:50%; background:var(--lemon); color:var(--on-accent)}
+.ws-me small{display:block; font-size:.68rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.04em}
+.ws-me b{display:block; line-height:1.15; margin-bottom:5px}
+.ws-me .bar{height:10px; border-width:2px}
+.ws-me .bar i{border-right-width:2px}
+.ws-h{font-weight:800; margin-top:4px}
+.ws-order{display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; gap:8px; align-items:center; padding:7px 8px; text-align:left; border:2px solid var(--line); border-radius:10px; background:var(--paper); cursor:pointer}
+.ws-order:hover{background:var(--field)}
+.ws-order.fixed{background:color-mix(in srgb,var(--mint) 40%,var(--paper))}
+.ws-order.on{background:var(--lemon); color:var(--on-accent); box-shadow:3px 3px 0 var(--shadow)}
+.ws-order.locked{opacity:.62; border-style:dashed}
+.ws-order:focus-visible,.ws-tool:focus-visible,.ws-el:focus-visible,.ws-pin:focus-visible,.ws-mem:focus-visible,.ws-rail:focus-visible{outline:3px solid var(--grape); outline-offset:2px}
+.ws-rank{display:inline-grid; place-items:center; min-width:24px; height:22px; padding:0 7px; border:2px solid var(--line); border-radius:12px; font-size:.7rem; font-weight:800; white-space:nowrap; background:var(--mint); color:var(--on-accent)}
+.ws-rank.r-B{background:var(--sky)} .ws-rank.r-A{background:var(--lemon)} .ws-rank.r-S{background:var(--danger); color:#fff}
+.ws-oi{font-size:1.3rem}
+.ws-ot{min-width:0}
+.ws-ot b{display:block; font-size:.85rem; line-height:1.2}
+.ws-ot small{display:block; font-size:.73rem; opacity:.75}
+.ws-foot{margin:6px 2px 0; font-size:.73rem; line-height:1.3}
+
+/* коврик для пайки */
+.ws-bench{display:flex; flex-direction:column; gap:10px; padding:12px; min-width:0; min-height:0; overflow:auto; background-color:#2c6e55;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(0deg,rgba(255,255,255,.07) 1px,transparent 1px); background-size:22px 22px}
+.ws-client{display:flex; gap:10px; align-items:flex-start}
+.ws-av{flex:none; width:46px; height:46px; display:grid; place-items:center; font-size:1.7rem; background:var(--paper); border:3px solid var(--line); border-radius:50%}
+.ws-quote{flex:1; min-width:0; padding:8px 12px; background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:4px 14px 14px 14px; box-shadow:3px 3px 0 var(--shadow)}
+.ws-quote b{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.ws-quote p{margin:2px 0 0; font-size:.92rem; line-height:1.4}
+.ws-stage{flex:1 0 auto}
+.ws-stage>div{display:grid; grid-template-columns:minmax(0,1.2fr) minmax(200px,.85fr); gap:12px; align-items:start; max-width:860px; margin:0 auto}
+.ws-aside{display:grid; gap:8px; align-content:start; min-width:0; padding:10px; background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:12px; box-shadow:3px 3px 0 var(--shadow)}
+.ws-say{padding:8px 12px; min-height:3em; background:var(--lemon); color:var(--on-accent); border:3px solid var(--line); border-radius:10px; font-weight:700; font-size:.9rem; line-height:1.35}
+.ws-bar{display:flex; gap:8px; flex-wrap:wrap}
+.ws-back{display:none}
+.ws-blank,.ws-done{margin:auto; width:100%; max-width:480px; display:grid; justify-items:center; gap:10px; text-align:center; padding:20px; background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:14px; box-shadow:5px 5px 0 var(--shadow)}
+.ws-blank p,.ws-done p{margin:0; line-height:1.45}
+.ws-kit{font-size:3.2rem; line-height:1}
+.ws-kitrow{font-size:1.5rem; letter-spacing:.25em}
+.ws-done .ws-client{text-align:left; width:100%}
+.ws-done .ws-bar{justify-content:center}
+.ws-up{font-weight:700}
+.ws-note{margin:0; font-size:.85rem; line-height:1.4}
+.ws-acts{display:grid; gap:8px; justify-items:start}
+.ws-tools{display:flex; flex-wrap:wrap; gap:5px}
+.ws-tool{padding:5px 9px; border:2px solid var(--line); border-radius:8px; background:var(--paper-2); cursor:pointer; font-weight:700; font-size:.82rem}
+.ws-tool.on{background:var(--lemon); color:var(--on-accent); box-shadow:2px 2px 0 var(--shadow)}
+.ws-lcd{padding:5px 10px; font:700 1.1rem var(--mono); text-align:right; background:#b9c9a3; color:#1c2a14; border:3px solid var(--line); border-radius:8px}
+.ws-temp{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.ws-temp.ok{color:var(--ok)} .ws-temp.hot{color:var(--danger)}
+.ws-prog{height:14px; border:3px solid var(--line); border-radius:8px; background:var(--field); overflow:hidden}
+.ws-prog i{display:block; height:100%; width:0; background:var(--mint)}
+.ws-cap{display:block; margin-top:6px; color:#d9f0e4 !important; text-align:center}
+
+/* заказ 1: задняя стенка системника */
+.ws-rear{display:grid; gap:8px; padding:10px; background:#3b3b4a; border:4px solid #15121d; border-radius:10px; box-shadow:5px 5px 0 rgba(0,0,0,.3)}
+.ws-rear small{display:block; color:#cfcadf; font-size:.62rem; letter-spacing:.08em; font-weight:700}
+.ws-psu{display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:center; padding:8px; background:#2a2a36; border:2px solid #15121d; border-radius:6px}
+.ws-fan{width:72px; height:72px; border-radius:50%; border:3px solid #15121d;
+  background:radial-gradient(circle,#15121d 0 16%,transparent 17%),conic-gradient(#666 0 12%,#26262e 12% 25%,#666 25% 37%,#26262e 37% 50%,#666 50% 62%,#26262e 62% 75%,#666 75% 87%,#26262e 87%)}
+.ws-fan.spin{animation:spin 1s linear infinite}
+.ws-fan.fast{animation-duration:.22s}
+.ws-psu-r{display:grid; gap:6px; justify-items:start}
+.ws-switch{display:grid; grid-template-rows:1fr 1fr; width:36px; height:54px; padding:0; border:3px solid #15121d; border-radius:6px; background:#111; cursor:pointer; overflow:hidden; outline:2px dashed #ffe680; outline-offset:2px}
+.ws-switch i{display:grid; place-items:center; font-style:normal; font-weight:800; font-size:.8rem; color:#777; background:#2d2d2d}
+.ws-switch i:last-child,.ws-switch.on i:first-child{background:#c0392b; color:#fff}
+.ws-switch.on i:last-child{background:#2d2d2d; color:#777}
+.ws-inlet{width:44px; height:28px; border:3px solid #15121d; border-radius:5px 5px 10px 10px; background:#0c0c10}
+.ws-io{padding:6px 8px 20px; background:#9aa0b0; border:2px solid #15121d; border-radius:4px}
+.ws-io small{color:#22202c}
+.ws-ports{display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin-top:5px}
+.ws-port{display:inline-block; flex:none; width:22px; height:16px; background:#15121d; border:2px solid #15121d; border-radius:3px}
+.ws-port.ps2{width:16px; border-radius:50%; background:#7a4fd0} .ws-port.usb{width:26px; height:12px; background:#2659b8}
+.ws-port.lan{height:18px; background:#333} .ws-port.aud{width:14px; height:14px; border-radius:50%; background:#58c26c}
+.ws-port.dp{width:30px; height:13px; background:#222; border-radius:2px 7px 2px 2px}
+button.ws-port.hdmi{position:relative; width:46px; height:24px; padding:0; background:#0c0c10; border-radius:3px 3px 8px 8px; cursor:pointer; outline:2px dashed #ffe680; outline-offset:2px}
+.ws-plug{display:none; position:absolute; inset:-4px -3px -6px; background:#e9e4f5; border:2px solid #15121d; border-radius:4px}
+.ws-plug::after{content:""; position:absolute; left:50%; top:100%; width:7px; height:14px; margin-left:-3.5px; background:#15121d; border-radius:0 0 4px 4px}
+.ws-port.in .ws-plug{display:block}
+.ws-mon{width:100%; max-width:300px; justify-self:center; aspect-ratio:16 / 10; display:grid; place-items:center; border:5px solid #15121d; border-radius:8px; background:#050507; color:#444; font-family:var(--mono); font-size:.8rem; text-align:center}
+.ws-mon.nosig{color:#b9b4cc}
+.ws-mon.on{background:linear-gradient(160deg,#ffd6e8,#c7e8ff); color:#2b2140; font-weight:800; font-family:inherit; font-size:1rem}
+
+/* заказ 2: плёнка на подошве кулера */
+.ws-coolview{display:grid; place-items:center; min-height:240px}
+.ws-cooler-top{display:grid; justify-items:center; gap:8px; padding:18px 22px; background:#9aa0b0; border:4px solid #15121d; border-radius:14px; box-shadow:5px 5px 0 rgba(0,0,0,.3)}
+.ws-cooler-top .ws-fan{width:130px; height:130px}
+.ws-cooler-top small{font-weight:800; color:#15121d}
+.ws-base{position:relative; width:min(100%,280px); aspect-ratio:1; display:grid; place-items:center; background:#9aa0b0; border:4px solid #15121d; border-radius:14px; box-shadow:5px 5px 0 rgba(0,0,0,.3)}
+.ws-copper{width:68%; aspect-ratio:1; display:grid; place-items:end center; border:3px solid #15121d; border-radius:8px; background:linear-gradient(135deg,#e39a63,#b86a34 55%,#f0b384)}
+.ws-copper small{padding:4px; color:#4a2508; font-weight:800; font-size:.7rem}
+.ws-pasteblob{position:absolute; z-index:2; left:31%; top:30%; width:38%; height:38%; border-radius:46% 54% 50% 50%; background:#d9dbe3; border:2px solid #8c8fa0; pointer-events:none}
+.ws-filmtab{position:absolute; z-index:1; left:16%; top:16%; width:68%; height:68%; padding:6px; display:grid; place-items:start center; border:2px dashed #fff; border-radius:8px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(190,225,255,.3)); color:#a11b14; font-weight:800; font-size:.66rem; line-height:1.2; clip-path:inset(0 0 0 calc(var(--p,0) * 100%))}
+.ws-filmtab:active{cursor:grabbing}
+.ws-filmtab.off{display:none}
+.ws-corner{position:absolute; right:-2px; bottom:-2px; padding:1px 8px; font-style:normal; background:#ffe680; color:#2b2140; border:2px solid #15121d; border-radius:8px 0 6px 0; animation:pawBlink 1.2s steps(2) infinite}
+.ws-film-scene .ws-temp{font-size:1.9rem; font-weight:800}
+
+/* заказ 3: сокет LGA */
+.ws-socket{position:relative; width:min(100%,290px); aspect-ratio:1; padding:10px; margin:0 auto; background:#1f4d39; border:4px solid #15121d; border-radius:10px; box-shadow:5px 5px 0 rgba(0,0,0,.3); transition:width .2s}
+.ws-socket.zoom{width:min(100%,380px)}
+.ws-pins{display:grid; grid-template-columns:repeat(9,1fr); grid-template-rows:repeat(9,1fr); gap:1px; width:100%; height:100%; padding:5px; background:#d9c58a; border:3px solid #15121d; border-radius:6px}
+.ws-pin{display:grid; place-items:center; min-width:0; min-height:0; padding:0; border:0; border-radius:3px; background:none; cursor:pointer}
+.ws-pin i{display:block; width:3px; height:68%; background:#7a5a12; border-radius:2px; transform:rotate(18deg)}
+.ws-pin.hole{background:#8f7d46; cursor:default; border-radius:0}
+.ws-pin.bent i{transform:rotate(var(--a,60deg)) scaleY(.85)}
+.ws-socket.zoom .ws-pin.bent i{background:#e8445a; box-shadow:0 0 0 2px rgba(232,68,90,.35)}
+.ws-pin.sel{background:rgba(255,255,255,.6); outline:2px solid #15121d}
+.ws-hair{position:absolute; z-index:2; width:36%; height:16px; padding:0; border:0; background:none; cursor:pointer; transform:rotate(var(--r,0deg))}
+.ws-hair::before{content:""; position:absolute; left:0; right:0; top:3px; height:12px; border-top:2.5px solid #14161f; border-radius:50% 50% 0 0 / 100% 100% 0 0}
+.ws-gauge{position:relative; height:22px; border:3px solid var(--line); border-radius:12px; overflow:hidden;
+  background:linear-gradient(90deg,#ff6b8b 0 24%,#fff3a8 24% 37%,#7ddc9a 37% 63%,#fff3a8 63% 76%,#ff6b8b 76%)}
+.ws-mark{position:absolute; top:-2px; bottom:-2px; left:0; width:6px; margin-left:-3px; background:#15121d; border-radius:3px}
+
+/* заказ 4: конденсаторы и дроссели */
+.ws-pcb{display:grid; grid-template-columns:repeat(4,1fr); gap:12px 6px; padding:14px 8px; background:#1f6b4a; border:4px solid #15121d; border-radius:10px; box-shadow:5px 5px 0 rgba(0,0,0,.3);
+  background-image:linear-gradient(90deg,transparent 48%,rgba(231,199,106,.4) 48% 52%,transparent 52%); background-size:25% 100%}
+.ws-el{position:relative; display:grid; justify-items:center; gap:5px; padding:6px 2px; background:none; border:2px dashed transparent; border-radius:8px; cursor:pointer}
+.ws-el:hover{border-color:rgba(255,255,255,.7)}
+.ws-el.known{border-color:#ff6b8b; border-style:solid; background:rgba(255,107,139,.25)}
+.ws-can{position:relative; display:block; width:46px; height:46px; border-radius:50%; border:3px solid #15121d}
+.ws-can.s-l{background:linear-gradient(90deg,#f1ecff 0 26%,#4a3fa0 26%)}
+.ws-can.s-r{background:linear-gradient(270deg,#f1ecff 0 26%,#4a3fa0 26%)}
+.ws-can::before{content:""; position:absolute; inset:7px; border-radius:50%; background:linear-gradient(135deg,#e9e9f1,#a9a9bb)}
+.ws-can::after{content:"+"; position:absolute; inset:0; display:grid; place-items:center; color:#77778a; font-weight:800; font-size:.95rem; line-height:1}
+.ws-el.swollen .ws-can::before{inset:3px; background:radial-gradient(circle at 40% 35%,#fff,#c9a86a 65%,#8a6a2a)}
+.ws-el.swollen .ws-can::after{content:"✕"; color:#6a4a12}
+.ws-el.blown .ws-can::before{background:#1c1c22}
+.ws-el.blown .ws-can::after{content:"💥"; font-size:1.1rem}
+.ws-el.new .ws-can{box-shadow:0 0 0 3px rgba(125,220,154,.75)}
+.ws-pads{display:block; width:46px; height:46px; border-radius:50%; border:3px dashed #e8d9a0; background:radial-gradient(circle at 32% 50%,#e7c76a 0 5px,transparent 6px),radial-gradient(circle at 68% 50%,#e7c76a 0 5px,transparent 6px)}
+.ws-silk{display:flex; align-items:center; gap:4px; font:700 .68rem var(--mono); color:#e8f5e0}
+.ws-silk.m-l::before,.ws-silk.m-r::before{content:""; width:14px; height:14px; border-radius:50%; border:2px solid #e8f5e0}
+.ws-silk.m-l::before{background:linear-gradient(90deg,#e8f5e0 50%,transparent 50%)}
+.ws-silk.m-r::before{background:linear-gradient(270deg,#e8f5e0 50%,transparent 50%)}
+.ws-choke{position:relative; display:block; width:46px; height:46px; border-radius:8px; border:3px solid #15121d; background:#3a3a44}
+.ws-choke::before{content:"1R0"; position:absolute; inset:0; display:grid; place-items:center; color:#cfcadf; font:700 .66rem var(--mono)}
+.ws-el.whistle .ws-choke{animation:wsBuzz .09s linear infinite}
+.ws-el.whistle::after{content:"♪"; position:absolute; right:2px; top:-6px; color:#fff; font-weight:800; animation:zzz 1.2s ease-in-out infinite}
+@keyframes wsBuzz{50%{transform:translateX(1.5px)}}
+.ws-tape{position:absolute; inset:11px -8px; background:#2f6fd6; border:2px solid #15121d; transform:rotate(-12deg)}
+.ws-hand{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:.8rem}
+.ws-hand .ws-can{width:34px; height:34px}
+.ws-hand .ws-can::before{inset:5px}
+
+/* заказ 5: прищепка CH341A */
+.ws-flash-area{position:relative; display:grid; justify-items:center; align-content:center; gap:30px; min-height:290px; padding:70px 16px 40px; overflow:hidden; background:#1f4d39; border:4px solid #15121d; border-radius:10px; box-shadow:5px 5px 0 rgba(0,0,0,.3)}
+.ws-clip{position:relative; z-index:2; width:176px; height:70px; border:4px solid #15121d; border-radius:10px 10px 4px 4px; background:#3a3a55; transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.ws-clip::before{content:"CH341A"; position:absolute; inset:0; display:grid; place-items:center; color:#cfc9e6; font:700 .72rem var(--mono)}
+.ws-clip::after{content:""; position:absolute; left:22px; right:22px; bottom:100%; height:70px; background:repeating-linear-gradient(90deg,#9a9aa8 0 6px,#6f6f82 6px 8px)}
+.ws-clip.on{transform:translateY(96px)}
+.ws-wire{position:absolute; z-index:1; top:-74px; bottom:0; width:12px; background:#e8445a; border:2px solid #15121d; border-radius:3px}
+.ws-clip.r-l .ws-wire{left:10px} .ws-clip.r-r .ws-wire{right:10px}
+.ws-soic{position:relative; order:2; width:150px; height:84px; display:grid; place-items:center; background:#22222c; border:3px solid #0c0c10; border-radius:5px; color:#9a9aa8; font:700 .85rem var(--mono)}
+.ws-soic::before,.ws-soic::after{content:""; position:absolute; left:10px; right:10px; height:18px; background:repeating-linear-gradient(90deg,#c9c9d6 0 16px,transparent 16px 36px)}
+.ws-soic::before{top:-21px} .ws-soic::after{bottom:-21px}
+.ws-dot{position:absolute; width:11px; height:11px; border-radius:50%; background:#77778a; box-shadow:inset 0 0 0 2px #3a3a44}
+.ws-soic.p-l .ws-dot{left:8px; bottom:8px}
+.ws-soic.p-r .ws-dot{right:8px; top:8px}
+.ws-soic.p-r span{transform:rotate(180deg)}
+.ws-smoke{position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 60%,rgba(200,208,235,.96),rgba(130,140,180,.65) 40%,transparent 70%)}
+.ws-smoke.go{animation:wsSmoke 1.7s ease-out}
+@keyframes wsSmoke{0%{opacity:0; transform:scale(.3)} 25%{opacity:1} 100%{opacity:0; transform:scale(1.7) translateY(-40px)}}
+.ws-dump{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.ws-dump small{flex-basis:100%}
+.ws-dump code{padding:2px 8px; border:2px dashed var(--line); border-radius:6px; font-family:var(--mono); opacity:.6}
+.ws-dump code.got{border-style:solid; background:var(--lemon); color:var(--on-accent); opacity:1}
+.ws-write{touch-action:none; user-select:none; -webkit-user-select:none}
+.ws-brick-scene .ws-prog{width:100%}
+
+/* заказ 6: видеокарта */
+.ws-card{position:relative; display:grid; gap:8px; justify-items:center; padding:14px 14px 26px; background:#1d5a43; border:4px solid #15121d; border-radius:10px; box-shadow:5px 5px 0 rgba(0,0,0,.3)}
+.ws-card.glitch::after{content:""; position:absolute; right:8px; top:8px; width:46px; height:30px; border:2px solid #0c0c10; border-radius:3px;
+  background:repeating-conic-gradient(#ff4fd8 0 25%,#35e0ff 0 50%) 0 0 / 12px 12px; animation:wsGlitch .5s steps(2) infinite}
+@keyframes wsGlitch{50%{background-position:6px 6px; filter:hue-rotate(90deg)}}
+.ws-memrow,.ws-memmid{display:flex; gap:8px; align-items:center}
+.ws-mem{width:52px; height:34px; padding:0; border:2px solid #0c0c10; border-radius:4px; background:#22222c; color:#9a9aa8; font:700 .7rem var(--mono); cursor:pointer}
+.ws-mem.bad{outline:3px solid #ff6b8b; color:#ffb3c2}
+.ws-mem.flux{box-shadow:0 0 0 6px rgba(255,214,102,.6)}
+.ws-mem.new{background:#2d3d5c; color:#b8f0d8; outline:3px solid #7ddc9a}
+.ws-gpuchip{width:104px; height:104px; display:grid; place-items:center; border:3px solid #0c0c10; border-radius:6px; background:linear-gradient(135deg,#d6d6e2,#8d93a3); color:#22222c; font-weight:800}
+.ws-fingers{position:absolute; left:16%; right:30%; bottom:0; height:12px; background:repeating-linear-gradient(90deg,#e7c76a 0 5px,transparent 5px 8px)}
+.ws-rails{display:flex; flex-wrap:wrap; gap:5px}
+.ws-rail{padding:3px 9px; border:2px solid var(--line); border-radius:14px; background:var(--paper-2); font:700 .78rem var(--mono); cursor:pointer}
+.ws-rail.seen{background:var(--mint); color:var(--on-accent)}
+.ws-heat{display:grid; gap:6px; padding:8px; border:2px dashed var(--line); border-radius:8px; font-size:.85rem}
+.ws-heat label{display:grid; gap:2px}
+.ws-heat input{width:100%; accent-color:#e8445a}
+.ws-log{margin:0; max-height:150px; overflow:auto; padding:8px; background:#050507; color:#8dff9e; border:3px solid var(--line); border-radius:8px; font:12px/1.4 var(--mono); white-space:pre-wrap}
+
+@media (max-width:700px){
+  .ws{grid-template-columns:1fr}
+  .ws-board{border-right:0}
+  .ws.working .ws-board{display:none}
+  .ws:not(.working) .ws-bench{display:none}
+  .ws-back{display:inline-flex}
+  .ws-stage>div{grid-template-columns:1fr}
+  .rack-bolt{bottom:calc(22% + 92px)}
+}

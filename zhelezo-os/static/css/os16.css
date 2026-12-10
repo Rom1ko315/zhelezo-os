@@ -1,0 +1,38 @@
+/* ============================================================ ЖелезоOS 1.6: сборочный стол в Верстаке
+   Стол стоит на коврике для пайки, поэтому лежит на своей бумажной подложке. Ширина Верстака меньше окна,
+   так что колонки стола считаются от ширины контейнера, а не окна. */
+.asm-order{display:grid; gap:10px; max-width:900px; width:100%; margin:0 auto}
+.asm-wrap{container-type:inline-size; min-width:0; background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:12px; box-shadow:3px 3px 0 var(--shadow)}
+.pc.asm{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); grid-template-areas:"parts box" "run run"; min-height:0; padding:10px; gap:10px}
+.pc.asm .asm-parts{grid-area:parts} .pc.asm .asm-box{grid-area:box}
+.pc.asm .asm-run{grid-area:run; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); grid-template-areas:"h screen" "checks screen" "totals screen" "acts screen"; align-content:start; gap:8px 12px}
+.pc.asm .asm-run>h4{grid-area:h} .pc.asm .asm-run>.pc-checks{grid-area:checks} .pc.asm .asm-run>.pc-totals{grid-area:totals} .pc.asm .asm-run>.pc-acts{grid-area:acts}
+.pc.asm .asm-run>.pc-screen{grid-area:screen; min-height:170px; max-height:260px}
+.pc.asm .pc-mb{min-height:190px}
+/* цена в шайбах длиннее, чем была в рублях: ставим её в строку с названием, а не поверх описания */
+.pc.asm .pc-item{grid-template-columns:minmax(0,1fr) auto; column-gap:8px}
+.pc.asm .pc-item small{grid-column:1 / -1}
+.pc.asm .pc-price{grid-column:2; grid-row:1; margin-top:0; white-space:nowrap}
+.asm-over{color:var(--danger); font-weight:700}
+.pc-acts .btn:disabled{opacity:.5; cursor:not-allowed; transform:none; box-shadow:none}
+@container (max-width:600px){
+  .pc.asm{grid-template-columns:minmax(0,1fr); grid-template-areas:"parts" "box" "run"}
+  .pc.asm .asm-run{grid-template-columns:minmax(0,1fr); grid-template-areas:"h" "checks" "totals" "acts" "screen"}
+}
+
+/* бланк заказа: бюджет и то, что клиент уже сказал, когда возвращал сборку */
+.asm-form{display:grid; gap:6px; padding:9px 12px; background:#fffbe6; color:#2b2140; border:3px solid var(--line); border-radius:4px; box-shadow:3px 3px 0 var(--shadow);
+  background-image:repeating-linear-gradient(0deg,transparent 0 22px,rgba(43,33,64,.08) 22px 23px)}
+.asm-form-h{display:flex; flex-wrap:wrap; gap:4px 14px; justify-content:space-between; align-items:baseline}
+.asm-form ul{margin:0; padding:0; list-style:none; display:grid; gap:3px; font-size:.88rem; font-family:var(--mono)}
+.asm-form p{margin:0; font-size:.85rem}
+.asm-form .muted{color:#6b5f86}
+
+/* накладные: шесть отметок не должны распирать доску заказов */
+.ws-sheet.bsheet{min-width:0}
+.ws-sheet.bsheet div{flex-wrap:wrap; justify-content:flex-end; gap:3px}
+.ws-sheet.bsheet .ws-stamp{width:24px; height:24px; font-size:.8rem}
+
+/* карточка «Свой стенд» на доске заказов */
+.ws-order.stand{background:color-mix(in srgb,var(--mint) 30%,var(--paper))}
+.ws-order.stand.on{background:var(--lemon)}

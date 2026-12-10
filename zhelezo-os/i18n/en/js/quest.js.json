@@ -1,0 +1,17 @@
+[
+{"ru": "https://лишний.болт", "en": "https://leftover.bolt"},
+{"ru": "шляпка", "en": "head"},
+{"ru": "Лежит там, куда просили не заглядывать. Обычный ls её не покажет.", "en": "It's lying where you were asked not to look. A plain ls won't show it."},
+{"ru": "шлиц", "en": "slot"},
+{"ru": "Звякнет, если потрясти системный блок ещё до загрузки системы.", "en": "It'll clink if you give the PC case a shake before the system even boots."},
+{"ru": "стержень", "en": "shank"},
+{"ru": "Застрял в файле, который невозможно удалить.", "en": "Stuck in a file that can't be deleted."},
+{"ru": "резьба", "en": "thread"},
+{"ru": "Её держит процесс, который нельзя завершить.", "en": "Held by a process that can't be killed."},
+{"ru": "шайба", "en": "washer"},
+{"ru": "Закатилась под серверную стойку в далёком северном городе.", "en": "Rolled under a server rack in a faraway northern city."},
+{"ru": "Найдена часть болтика: ${part.name} (${got.length} из ${PARTS.length})", "en": "Bolt piece found: ${part.name} (${got.length} of ${PARTS.length})"},
+{"ru": "Болтик собран! Неси его на ${SECRET_URL.replace('https://', '')} в ЖелезоНавигаторе.", "en": "The bolt is complete! Take it to ${SECRET_URL.replace('https://', '')} in IronNavigator."},
+{"ru": "Откуда она тут? Загляни в ЖелезоПочту: кое-кто что-то знает.", "en": "What's it doing here? Check IronMail: somebody knows something."},
+{"ru": "Остальные части где-то рядом.", "en": "The other pieces are somewhere nearby."}
+]

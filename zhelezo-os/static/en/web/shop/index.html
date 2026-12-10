@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Swap Meet · stall 42-B</title>
+<style>
+  :root{--ink:#2a2118; --line:#8a7850; --paper:#fffdf2; --row:#fbf5dc; --tag:#ffe24a; --red:#c0392b; --green:#2e7d32; --head:#d9822b; --head2:#a85a12}
+  *{box-sizing:border-box}
+  body{margin:0; padding:14px 10px 40px; font:13px/1.45 Tahoma,Verdana,"DejaVu Sans",sans-serif; color:var(--ink);
+    background:#e6dbbd repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 10px,transparent 10px 20px)}
+  .wrap{max-width:860px; margin:0 auto; background:var(--paper); border:2px solid var(--line); box-shadow:4px 4px 0 #b8a67a}
+  .top{display:flex; gap:14px; align-items:center; padding:12px 16px; color:#fff; background:linear-gradient(var(--head),var(--head2)); border-bottom:3px solid #6e3a0a}
+  .logo{font-size:44px; line-height:1; filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35))}
+  h1{margin:0; font:bold 23px/1.1 "Trebuchet MS",Tahoma,sans-serif; letter-spacing:.03em; text-shadow:1px 1px 0 #6e3a0a}
+  .tag{margin:3px 0 0; font-size:11px; opacity:.95}
+  .nav{display:flex; flex-wrap:wrap; gap:4px 14px; padding:6px 16px; background:#f3e8c6; border-bottom:1px solid var(--line); font-size:11px}
+  .nav span{color:#8a4a0e; text-decoration:underline; cursor:not-allowed}
+  .marq{overflow:hidden; white-space:nowrap; background:#6e3a0a; color:#ffe680; font-size:11px; padding:3px 0}
+  .marq span{display:inline-block; padding-left:100%; animation:marq 28s linear infinite}
+  @keyframes marq{to{transform:translateX(-100%)}}
+  .purse{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding:8px 16px; background:#fffbe0; border-bottom:1px solid #e3d79a; font-size:12px}
+  .purse b{color:var(--red); font-size:15px}
+  .seller{display:grid; grid-template-columns:64px minmax(0,1fr); gap:12px; align-items:start; margin:12px 10px 0; padding:10px; border:1px solid var(--line); background:var(--row)}
+  .seller .av{font-size:44px; line-height:1; text-align:center}
+  .seller .av small{display:block; font-size:10.5px; font-weight:bold; margin-top:2px}
+  .bubble{position:relative; padding:9px 12px; background:#fff; border:2px solid var(--ink); border-radius:4px 12px 12px 12px; box-shadow:3px 3px 0 var(--ink); min-height:3.2em}
+  .tabs{display:flex; flex-wrap:wrap; gap:4px; margin:12px 10px 0}
+  .tabs button{border-radius:6px 6px 0 0; border-bottom:0}
+  .tabs button.on{background:linear-gradient(#fff3a8,#ffd84a)}
+  .list{margin:0 10px; border:1px solid var(--line)}
+  .item{display:grid; grid-template-columns:54px minmax(0,1fr) auto; gap:10px; align-items:center; padding:9px 10px; border-top:1px dashed var(--line); background:#fff}
+  .item:first-child{border-top:0}
+  .item:nth-child(even){background:var(--row)}
+  .item .ic{font-size:34px; text-align:center; line-height:1}
+  .item h3{margin:0 0 2px; font:bold 13px Tahoma,sans-serif; color:#8a4a0e}
+  .item p{margin:0 0 3px; font-size:12px}
+  .item .perk{color:#445; font-size:11px}
+  .item.have h3::after{content:" ✔ bought"; color:var(--green)}
+  .buy{display:grid; gap:5px; justify-items:end; text-align:right}
+  .price{display:inline-block; padding:2px 9px; background:var(--tag); border:2px solid var(--ink); border-radius:3px 10px 10px 3px; font-weight:bold; font-size:13px; white-space:nowrap; transform:rotate(-3deg)}
+  .price s{font-weight:normal; opacity:.6; margin-right:4px}
+  .price.up{background:#ffb3a1}
+  button{font:bold 11.5px Tahoma,sans-serif; color:var(--ink); padding:5px 10px; border:1px solid #8a7850; border-radius:3px; cursor:pointer; background:linear-gradient(#fff,#eadfbf)}
+  button:hover{background:linear-gradient(#fffbe0,#ffe680)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.5; cursor:not-allowed}
+  button.go{background:linear-gradient(#e9f9e4,#b9e5ad)}
+  .cat{margin:14px 10px 0; border:1px solid var(--line)}
+  .cat>h2{margin:0; padding:6px 10px; font:bold 12px Tahoma,sans-serif; color:#fff; background:linear-gradient(#7a6a4a,#5a4c30); letter-spacing:.03em}
+  .none{display:grid; grid-template-columns:34px minmax(0,1fr); gap:8px; align-items:center; padding:7px 10px; border-top:1px dashed var(--line); background:var(--row); color:#556; font-size:12px}
+  .none b{color:var(--ink)}
+  .none .ic{font-size:20px; text-align:center; filter:grayscale(1)}
+  .btns{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:12px 10px 0}
+  .note{font-size:11px; color:#667}
+  .foot{margin:14px 10px 10px; padding:8px 10px; border:1px solid var(--line); background:var(--row); font-size:11px; color:#445}
+  .foot p{margin:0 0 4px}
+  .cpy{text-align:center; font-size:10.5px; color:#778; padding:4px 0 12px}
+  #extra:empty{display:none}
+  @media (max-width:600px){
+    .item{grid-template-columns:40px minmax(0,1fr)} .item .ic{font-size:26px}
+    .buy{grid-column:1 / -1; display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:8px}
+    .seller{grid-template-columns:48px minmax(0,1fr)} .seller .av{font-size:34px}
+  }
+  @media (prefers-reduced-motion:reduce){ .marq span{animation:none; padding-left:10px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🛒</div>
+    <div>
+      <h1>THE SWAP MEET</h1>
+      <p class="tag">Hall 5, stall 42-B. Ask for Palych. In business since 1998, online since 2005.</p>
+    </div>
+  </header>
+  <div class="nav"><span>Price list (in Excel 97)</span><span>Directions</span><span>Warranty</span><span>Suggestion box (lost)</span><span>Shopping cart (by the entrance)</span></div>
+  <div class="marq"><span>★ Washers accepted ★ Bolts not accepted: every one of them has a job ★ Open to offers, but Palych holds a grudge ★ Returns and exchanges accepted only up to the market gate ★ No blue electrical tape, now or ever ★</span></div>
+  <div class="purse">In your wallet: <b id="coins">0</b> <span id="cur">washers</span><span class="note" id="purseNote"></span></div>
+
+  <div class="seller">
+    <div class="av">👴<small>Palych</small></div>
+    <div class="bubble" id="says" aria-live="polite">…</div>
+  </div>
+
+  <div id="extra"></div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="list" id="list"></div>
+
+  <section class="cat">
+    <h2>🚫 OUT OF STOCK</h2>
+    <div id="none"></div>
+  </section>
+
+  <div class="btns">
+    <button type="button" data-open="workshop">🧰 To the Bench: earn washers</button>
+    <button type="button" data-open="pet">🌸 To Server-tan: try it on</button>
+    <span class="note" id="openNote">These buttons work when the Swap Meet is open in IronNavigator.</span>
+  </div>
+
+  <div class="foot">
+    <p><b>Where washers come from:</b> Repair Bench customers pay in them. A first-time repair pays in full, a repeat pays a tip. The Job of the Day pays best of all.</p>
+    <p>Your purchases and your wallet are stored in your browser. Nothing is sent anywhere: Palych doesn't even own a cash register.</p>
+    <p>You are customer #000042 today. You were the forty-second yesterday, too.</p>
+  </div>
+  <div class="cpy">Site built by Palych's nephew in 2005 for two soldering irons · best viewed at the swap meet</div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

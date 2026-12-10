@@ -1,0 +1,54 @@
+# Значения «Турбо-режим» и «Напряжение ЦП» лежат в zos:settings и общие с русской версией:
+# в хранилище остаются русские строки, по-английски они только показываются.
+<<<<<<<
+const BIOS_TABS = [
+=======
+const EN_VAL = v => ({ '{{u:Вкл}}': 'On', '{{u:Очень вкл}}': 'Very On', '{{u:Выкл}}': 'Off', '{{u:Авто}}': 'Auto', '{{u:1,35 В}}': '1.35 V', '{{u:1,50 В}}': '1.50 V', '{{u:На все деньги}}': 'Send It' })[v] || v;
+const BIOS_TABS = [
+>>>>>>>
+<<<<<<<
+opts: ['Вкл', 'Очень вкл', 'Выкл'], help:
+=======
+opts: ['{{u:Вкл}}', '{{u:Очень вкл}}', '{{u:Выкл}}'], fmt: EN_VAL, help:
+>>>>>>>
+<<<<<<<
+opts: ['Авто', '1,35 В', '1,50 В', 'На все деньги'], when: flashed,
+=======
+opts: ['{{u:Авто}}', '{{u:1,35 В}}', '{{u:1,50 В}}', '{{u:На все деньги}}'], fmt: EN_VAL, when: flashed,
+>>>>>>>
+<<<<<<<
+    line(`  Турбо-режим: ${settings.turbo}    RGB:
+=======
+    line(`  Турбо-режим: ${EN_VAL(settings.turbo)}    RGB:
+>>>>>>>
+<<<<<<<
+      const v = settings.vcore || 'Авто';
+      line(`  Напряжение ЦП: ${v}${v === 'На все деньги' ?
+=======
+      const v = settings.vcore || '{{u:Авто}}';
+      line(`  Напряжение ЦП: ${EN_VAL(v)}${v === '{{u:На все деньги}}' ?
+>>>>>>>
+<<<<<<<
+vcore: settings.vcore || 'Авто', quantum: !!settings.quantum };
+=======
+vcore: settings.vcore || '{{u:Авто}}', quantum: !!settings.quantum };
+>>>>>>>
+<<<<<<<
+{ ram: '3200', turbo: 'Вкл', rgb: false, crt: false, fastboot: false, _sound: true, vcore: 'Авто', quantum: false }
+=======
+{ ram: '3200', turbo: '{{u:Вкл}}', rgb: false, crt: false, fastboot: false, _sound: true, vcore: '{{u:Авто}}', quantum: false }
+>>>>>>>
+
+# Системная дата в BIOS — как в настоящем: Thu 11/12/2026
+<<<<<<<
+info: () => new Date().toLocaleDateString('ru-RU'), help:
+=======
+info: () => new Date().toLocaleDateString('en-US', { weekday: 'short', month: '2-digit', day: '2-digit', year: 'numeric' }).replace(',', ''), help:
+>>>>>>>
+
+# Коды остановки синего экрана записаны транслитом
+<<<<<<<
+const STOP_CODES = ['LISHNIY_BOLTIK_EXCEPTION', 'KTO_TO_SDELAL_RM_RF', 'TERMOPASTA_NOT_FOUND', 'KABEL_NA_POLU', 'RGB_OVERFLOW', 'IRQL_NOT_LESS_OR_EQUAL_KOFE'];
+=======
+const STOP_CODES = ['LEFTOVER_BOLT_EXCEPTION', 'SOMEBODY_RAN_RM_RF', 'THERMAL_PASTE_NOT_FOUND', 'CABLE_ON_THE_FLOOR', 'RGB_OVERFLOW', 'IRQL_NOT_LESS_OR_EQUAL_COFFEE'];
+>>>>>>>

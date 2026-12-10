@@ -1,0 +1,71 @@
+/* ============================================================ ЖелезоOS: сезонные события (Новый год)
+   Отдельный файл по правилу кеша: подключается из js/season.js через needCss. */
+
+/* ------------------------------------------------------------ снег на рабочем столе */
+#snow{position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden}
+#snow i{position:absolute; top:-30px; font-style:normal; line-height:1; color:#fff; text-shadow:1px 1px 0 rgba(43,33,64,.4); animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translate(var(--dx),112vh) rotate(300deg)}}
+/* сугроб на панели задач: растёт сам, сметается кликом */
+#drift{position:absolute; left:0; right:0; bottom:var(--taskbar-h); z-index:1; height:0; padding:0; border:0; cursor:default; transition:height 1.4s ease; filter:drop-shadow(0 -3px 0 var(--line));
+  background:radial-gradient(ellipse 42px 100% at 50% 100%,#fff 97%,transparent 100%) 0 100% / 68px 100% repeat-x,linear-gradient(#fff,#fff) 0 100% / 100% 42% no-repeat}
+#drift.deep{cursor:pointer}
+#drift:focus-visible{outline:3px solid #fff; outline-offset:-3px}
+#drift.swept{animation:driftSweep .5s ease-out}
+@keyframes driftSweep{0%{transform:translateX(0); opacity:1} 60%{transform:translateX(-40px); opacity:.2} 100%{transform:translateX(0); opacity:1}}
+/* снежные шапки на значках */
+body.ny .dicon .ico{position:relative}
+body.ny .dicon .ico::before{content:""; position:absolute; left:-4px; right:-4px; top:-7px; height:11px; background:#fff; border:3px solid var(--line); border-radius:9px 12px 6px 10px}
+
+/* ------------------------------------------------------------ комната Сервер-тян: гирлянда и ёлка */
+.ny-string{position:absolute; left:0; right:0; top:0; z-index:3; height:44px; padding:0; border:0; background:none; cursor:pointer}
+.ny-string::before{content:""; position:absolute; left:-6%; right:-6%; top:-26px; height:44px; border:3px solid #2b2140; border-top:0; border-radius:0 0 50% 50% / 0 0 100% 100%}
+.ny-string i{position:absolute; width:12px; height:16px; margin-left:-6px; border:2.5px solid #2b2140; border-radius:50% 50% 50% 50% / 42% 42% 58% 58%; background:#5a556e}
+.ny-string:focus-visible{outline:3px solid #fff; outline-offset:-3px}
+.ny-string.dead i:nth-child(3n){background:#2b2140}
+.ny-string.fx-run i{animation:nyRun 1.6s steps(1) infinite; animation-delay:calc(var(--i) * -.4s)}
+.ny-string.fx-rainbow i{background:#ff5a7a; animation:nyHue 3.2s linear infinite; animation-delay:calc(var(--i) * -.35s)}
+.ny-string.fx-warm i{background:#ffd9a0; box-shadow:0 0 8px #ffd9a0; animation:nyTwinkle 2.6s ease-in-out infinite; animation-delay:calc(var(--i) * -.55s)}
+@keyframes nyRun{0%{background:#ff5a7a; box-shadow:0 0 8px #ff5a7a} 25%{background:#ffd84a; box-shadow:0 0 8px #ffd84a} 50%{background:#5ad8ff; box-shadow:0 0 8px #5ad8ff} 75%{background:#7dff9a; box-shadow:0 0 8px #7dff9a}}
+@keyframes nyHue{to{filter:hue-rotate(360deg)}}
+@keyframes nyTwinkle{50%{opacity:.45}}
+.ny-tree{position:absolute; left:66px; bottom:22%; z-index:1; padding:0; border:0; background:none; font-size:46px; line-height:1; cursor:pointer; filter:drop-shadow(2px 2px 0 var(--line)); transform-origin:50% 100%}
+.ny-tree:focus-visible{outline:3px solid #fff; outline-offset:2px; border-radius:8px}
+.ny-tree.jump{animation:nyTree .5s}
+@keyframes nyTree{30%{transform:rotate(-7deg) scale(1.06)} 65%{transform:rotate(5deg)}}
+/* гирлянда из обрезка ленты на самой Сервер-тян */
+.av-svg[data-outfit~="garland"] [data-o="garland"]{display:inline}
+.av-bulb{animation:avBulb 1.6s steps(1) infinite}
+.av-bulb:nth-child(3n){animation-delay:-.5s} .av-bulb:nth-child(3n+1){animation-delay:-1s}
+@keyframes avBulb{50%{opacity:.35}}
+
+/* ------------------------------------------------------------ сезонные достижения */
+.badge.season{background:#dff1ff; color:#2b2140}
+.badge.season.locked{background:var(--paper-2); color:var(--muted)}
+.ach-sub{margin:14px 2px 6px; font-weight:800; font-size:.9rem}
+
+/* ------------------------------------------------------------ сезонный заказ: RGB-лента */
+.ws-strip-wrap{position:relative; overflow:hidden; padding:18px 8px; background:#1f4d39; border:4px solid #15121d; border-radius:10px; box-shadow:5px 5px 0 rgba(0,0,0,.3)}
+.ws-strip{display:flex; align-items:stretch; justify-content:center}
+.ws-led{flex:1 1 0; min-width:0; max-width:44px; aspect-ratio:1 / 1.7; padding:0; display:grid; grid-template-rows:1fr auto; place-items:center; background:#f1ecff; border:solid #15121d; border-width:3px 0; cursor:pointer}
+.ws-led:first-child{border-left-width:3px; border-radius:4px 0 0 4px} .ws-led:last-child{border-right-width:3px; border-radius:0 4px 4px 0}
+.ws-led i{display:block; width:64%; aspect-ratio:1; border:2px solid #15121d; border-radius:3px; background:#d6d0e6}
+.ws-led.on i{background:var(--c); box-shadow:0 0 10px 2px var(--c)}
+.ws-led.dead i{background:#3a2a1c; border-radius:40% 55% 45% 60%; box-shadow:0 0 0 2px rgba(58,42,28,.35)}
+.ws-led u{font-size:.55rem; line-height:1.3; text-decoration:none; color:#5a3ea8; font-weight:800}
+.ws-cut{flex:0 0 9px; position:relative; z-index:1; padding:0; border:solid #15121d; border-width:3px 0; background:#e7c76a; cursor:pointer}
+/* пунктир линии реза; сам псевдоэлемент шире кнопки, чтобы по линии было легче попасть пальцем */
+.ws-cut::before{content:""; position:absolute; left:-5px; right:-5px; top:-17px; bottom:0; background:repeating-linear-gradient(#15121d 0 4px,transparent 4px 8px) 50% 17px / 2px calc(100% - 17px) no-repeat}
+.ws-cut::after{content:"✂"; position:absolute; left:50%; top:-17px; transform:translateX(-50%); font-size:.62rem; color:#fff}
+.ws-cut:hover,.ws-cut:focus-visible{background:#ffe680; outline:2px solid #fff}
+.ws-led:focus-visible{outline:2px solid #fff; outline-offset:-2px}
+.ws-psus{display:grid; gap:4px}
+.ws-psus .ws-tool{text-align:left}
+.ws-bright{display:grid; grid-template-columns:auto auto 1fr; gap:6px; align-items:center; font-size:.85rem}
+.ws-bright input{width:100%; accent-color:#e8445a}
+.ws-tree{position:relative; width:150px; height:170px; margin:14px auto 0}
+.ws-tree::before{content:""; position:absolute; inset:0 0 18px; background:#15121d; clip-path:polygon(50% 0,100% 100%,0 100%)}
+.ws-tree b{position:absolute; inset:9px 9px 22px; background:linear-gradient(#2a9a60,#1c6a40); clip-path:polygon(50% 0,100% 100%,0 100%)}
+.ws-tree::after{content:""; position:absolute; left:50%; bottom:0; width:18px; height:20px; margin-left:-9px; background:#7a4a1e; border:3px solid #15121d; border-radius:2px}
+.ws-tree i{position:absolute; z-index:1; width:12px; height:12px; margin:-6px 0 0 -6px; border:2px solid #15121d; border-radius:50%; background:#3a3a44}
+
+@media (prefers-reduced-motion:reduce){ .ny-string i,.av-bulb{animation:none !important} }

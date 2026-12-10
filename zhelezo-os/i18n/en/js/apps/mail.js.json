@@ -1,0 +1,23 @@
+[
+{"ru": "ЖелезоПочта", "en": "IronMail"},
+{"ru": "Письма", "en": "Messages"},
+{"ru": "Готово", "en": "Ready"},
+{"ru": "📥 Получить почту", "en": "📥 Get Mail"},
+{"ru": "✏️ Написать", "en": "✏️ Write"},
+{"ru": "🗑️ Удалить", "en": "🗑️ Delete"},
+{"ru": "Входящие", "en": "Inbox"},
+{"ru": "Спам", "en": "Spam"},
+{"ru": "ЖелезоПочта (${unread()})", "en": "IronMail (${unread()})"},
+{"ru": "Спама пока нет. Подозрительно.", "en": "No spam yet. Suspicious."},
+{"ru": "Писем нет. Попробуй «Получить почту».", "en": "No messages. Try \"Get Mail\"."},
+{"ru": "Выбери письмо слева", "en": "Pick a message on the left"},
+{"ru": "Что-то пошло не так. Почта, что с неё взять.", "en": "Something went wrong. It's mail. What did you expect."},
+{"ru": "← К списку", "en": "← Back to list"},
+{"ru": "⚠️ Письмо похоже на спам. Оно и есть спам.", "en": "⚠️ This message looks like spam. That's because it is spam."},
+{"ru": "Письмо удалено. Насовсем: корзина занята болтиком.", "en": "Message deleted. For good: the Recycle Bin is taken. By the bolt."},
+{"ru": "Новое письмо", "en": "New Message"},
+{"ru": "Исходящая почта не работает: почтовый голубь ушёл за кофе и не вернулся. Письма сюда только приходят.", "en": "Outgoing mail is down: the carrier pigeon stepped out for coffee and never came back. Mail only comes in here."},
+{"ru": "Звоню на почтовый сервер… пииии-шшшш…", "en": "Dialing the mail server… beeeep-kshhhh…"},
+{"ru": "Получено новых писем: 1", "en": "New messages received: 1"},
+{"ru": "Новых писем нет. Даже спама. Обидно.", "en": "No new messages. Not even spam. Ouch."}
+]

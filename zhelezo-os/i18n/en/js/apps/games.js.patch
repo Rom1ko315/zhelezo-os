@@ -1,0 +1,24 @@
+# Уровень «Конденсаторов» и рекорды лежат в localStorage под русским названием уровня (swLevel, swBest)
+# и общие с русской версией: ключи остаются русскими, по-английски уровень только показывается.
+<<<<<<<
+const LEVELS = { 'Новичок': [9, 9, 10], 'Энтузиаст': [12, 12, 24], 'Оверклокер': [16, 12, 40] };
+=======
+const LEVELS = { '{{u:Новичок}}': [9, 9, 10], '{{u:Энтузиаст}}': [12, 12, 24], '{{u:Оверклокер}}': [16, 12, 40] };
+const LEVEL_EN = { '{{u:Новичок}}': 'Rookie', '{{u:Энтузиаст}}': 'Enthusiast', '{{u:Оверклокер}}': 'Overclocker' };
+>>>>>>>
+<<<<<<<
+    let level = store.get('swLevel', 'Новичок');
+=======
+    let level = store.get('swLevel', '{{u:Новичок}}');
+    if (!LEVELS[level]) level = '{{u:Новичок}}';
+>>>>>>>
+<<<<<<<
+onclick: () => { level = l; store.set('swLevel', l); reset(); } }, l)));
+=======
+onclick: () => { level = l; store.set('swLevel', l); reset(); } }, LEVEL_EN[l])));
+>>>>>>>
+<<<<<<<
+      dialog({ title: `Зал славы: ${level}`,
+=======
+      dialog({ title: `Зал славы: ${LEVEL_EN[level]}`,
+>>>>>>>

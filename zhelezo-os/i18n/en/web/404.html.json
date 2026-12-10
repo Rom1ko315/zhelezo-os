@@ -1,0 +1,11 @@
+[
+{"ru": "<title>Страница не найдена</title>", "en": "<title>Page not found</title>"},
+{"ru": "<h1><span>🔌</span> Не удаётся открыть страницу</h1>", "en": "<h1><span>🔌</span> The page cannot be displayed</h1>"},
+{"ru": "<p>ЖелезоНавигатор ходит только по Железной паутине, а такого адреса в ней нет.</p>", "en": "<p>IronNavigator only surfs the Iron Web, and there is no such address on it.</p>"},
+{"ru": "<p>Попробуйте следующее:</p>", "en": "<p>Please try the following:</p>"},
+{"ru": "<li>Проверьте, не лежит ли сетевой кабель на полу.</li>", "en": "<li>Check that the network cable isn't lying on the floor.</li>"},
+{"ru": "<li>Выключите и включите роутер. Три раза.</li>", "en": "<li>Turn the router off and on again. Three times.</li>"},
+{"ru": "<li>Убедитесь, что адрес набран правильно. Например: <b>технокоты.кот</b></li>", "en": "<li>Make sure the address is spelled correctly. For example: <b>technocats.cat</b></li>"},
+{"ru": "<li>Вернитесь на <a href=\"home.html\">домашнюю страницу</a>.</li>", "en": "<li>Go back to the <a href=\"home.html\">home page</a>.</li>"},
+{"ru": "<p class=\"small\">Ошибка 404: КАБЕЛЬ_НА_ПОЛУ · ЖелезоНавигатор 1.0</p>", "en": "<p class=\"small\">Error 404: CABLE_ON_THE_FLOOR · IronNavigator 1.0</p>"}
+]

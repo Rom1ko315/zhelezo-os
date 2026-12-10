@@ -1,0 +1,23 @@
+[
+{"ru": "<title>ЖелезоOS</title>", "en": "<title>IronOS</title>"},
+{"ru": "<meta name=\"description\" content=\"ЖелезоOS — ретро-операционка в браузере: BIOS, терминал, игры, ремонт компьютеров и Сервер-тян, тамагочи со своим сервером. Покорми её, пока процессор не перегрелся.\">", "en": "<meta name=\"description\" content=\"IronOS is a retro operating system that runs in your browser: BIOS, a terminal, games, PC repair, and Server-tan, a tamagotchi with a server of her own. Feed her before the CPU overheats.\">"},
+{"ru": "<meta property=\"og:title\" content=\"ЖелезоOS — внутри живёт Сервер-тян\">", "en": "<meta property=\"og:title\" content=\"IronOS — Server-tan lives inside\">"},
+{"ru": "<meta property=\"og:description\" content=\"Ретро-ОС в браузере: BIOS, терминал, 8-битная приставка, симулятор ремонта, интернет-радио и Сервер-тян — тамагочи со своим сервером.\">", "en": "<meta property=\"og:description\" content=\"A retro OS in your browser: BIOS, a terminal, an 8-bit console, a repair simulator, internet radio, and Server-tan, a tamagotchi with a server of her own.\">"},
+{"ru": "<meta property=\"og:site_name\" content=\"ЖелезоOS\">", "en": "<meta property=\"og:site_name\" content=\"IronOS\">"},
+{"ru": "<meta property=\"og:image:alt\" content=\"Рабочий стол ЖелезоOS: окно Сервер-тян и терминал nyash\">", "en": "<meta property=\"og:image:alt\" content=\"The IronOS desktop: Server-tan's window and the nyash terminal\">"},
+{"ru": "<button id=\"powerBtn\" class=\"power-btn\" type=\"button\" aria-label=\"Включить ЖелезоOS\"><svg viewBox=\"0 0 24 24\" width=\"64\" height=\"64\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M12 2.5v9\"/><path d=\"M6.2 5.8a8.5 8.5 0 1 0 11.6 0\"/></svg></button>", "en": "<button id=\"powerBtn\" class=\"power-btn\" type=\"button\" aria-label=\"Power on IronOS\"><svg viewBox=\"0 0 24 24\" width=\"64\" height=\"64\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M12 2.5v9\"/><path d=\"M6.2 5.8a8.5 8.5 0 1 0 11.6 0\"/></svg></button>"},
+{"ru": "<p class=\"power-hint\">Нажми, чтобы включить ЖелезоOS</p>", "en": "<p class=\"power-hint\">Press to power on IronOS</p>"},
+{"ru": "<p class=\"power-sub\">🔊 со звуком · лучше с компьютера, но телефон тоже потянет</p>", "en": "<p class=\"power-sub\">🔊 sound on · best on a desktop, but a phone can handle it</p>"},
+{"ru": "<div class=\"lang\" id=\"lang\" role=\"group\" aria-label=\"Язык / Language\">", "en": "<div class=\"lang\" id=\"lang\" role=\"group\" aria-label=\"Язык / Language\">", "cyr": true},
+{"ru": "<a data-lang=\"ru\" lang=\"ru\" href=\"./\" class=\"on\" aria-current=\"true\">Русский</a>", "en": "<a data-lang=\"ru\" lang=\"ru\" href=\"../\">Русский</a>", "cyr": true},
+{"ru": "<button type=\"button\" id=\"postSkip\">[ESC] Пропустить</button>", "en": "<button type=\"button\" id=\"postSkip\">[ESC] Skip</button>"},
+{"ru": "<div class=\"loader-logo\"><span>Железо</span><b>OS</b><i>🌸</i></div>", "en": "<div class=\"loader-logo\"><span>Iron</span><b>OS</b><i>🌸</i></div>"},
+{"ru": "<p id=\"loaderText\">Уговариваю вентиляторы…</p>", "en": "<p id=\"loaderText\">Sweet-talking the fans…</p>"},
+{"ru": "<nav id=\"icons\" aria-label=\"Значки рабочего стола\"></nav>", "en": "<nav id=\"icons\" aria-label=\"Desktop icons\"></nav>"},
+{"ru": "<button id=\"startBtn\" type=\"button\" aria-haspopup=\"true\" aria-expanded=\"false\"><span>🌸</span> Пуск</button>", "en": "<button id=\"startBtn\" type=\"button\" aria-haspopup=\"true\" aria-expanded=\"false\"><span>🌸</span> Start</button>"},
+{"ru": "<span id=\"trayMode\" title=\"Связь с сервером\">●</span>", "en": "<span id=\"trayMode\" title=\"Server link\">●</span>"},
+{"ru": "<span id=\"trayOnline\" title=\"Гостей онлайн\">👥 1</span>", "en": "<span id=\"trayOnline\" title=\"Guests online\">👥 1</span>"},
+{"ru": "<span id=\"trayCpu\" title=\"Загрузка процессора сервера\">ЦП —</span>", "en": "<span id=\"trayCpu\" title=\"Server CPU load\">CPU —</span>"},
+{"ru": "<button id=\"traySound\" type=\"button\" title=\"Звук\">🔊</button>", "en": "<button id=\"traySound\" type=\"button\" title=\"Sound\">🔊</button>"},
+{"ru": "<noscript><p style=\"padding:24px;font:18px sans-serif\">ЖелезоOS не загрузится без JavaScript. Даже BIOS требует JavaScript в наше время.</p></noscript>", "en": "<noscript><p style=\"padding:24px;font:18px sans-serif\">IronOS won't boot without JavaScript. Even the BIOS needs JavaScript these days.</p></noscript>"}
+]

@@ -1,0 +1,19 @@
+# ник в zos:nick лежит таким, каким его дал сервер (по-русски): показываем по-английски
+<<<<<<<
+import { PARTS, ORDER } from '../../js/pcparts.js';
+=======
+import { PARTS, ORDER } from '../../js/pcparts.js';
+import { enNick } from '../../js/l10n.js';
+>>>>>>>
+<<<<<<<
+const nick = () => String(get('nick', 'Гость')).slice(0, 40);
+=======
+const rawNick = () => String(get('nick', 'Гость')).slice(0, 40);
+const nick = () => enNick(rawNick());
+>>>>>>>
+# исход торга зависит от ника: считаем по тому же нику, что и русская версия
+<<<<<<<
+  const r = roll(`${h.day}|${it.id}|${nick()}`);
+=======
+  const r = roll(`${h.day}|${it.id}|${rawNick()}`);
+>>>>>>>

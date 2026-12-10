@@ -1,0 +1,19 @@
+[
+{"ru": "Бегущий огонь", "en": "Chase"},
+{"ru": "Радуга", "en": "Rainbow"},
+{"ru": "Тёплый белый", "en": "Warm white"},
+{"ru": "Вместо гирлянды", "en": "Deck the Halls with RGB"},
+{"ru": "Починил RGB-ленту к Новому году", "en": "Fixed an RGB strip in time for New Year's"},
+{"ru": "Зимой на Верстак приходит особый клиент", "en": "In winter a special customer comes to the Bench"},
+{"ru": "С Новым кодом", "en": "Auld Lang Sync"},
+{"ru": "Зашёл в ЖелезоOS 31 декабря или 1 января", "en": "Dropped into IronOS on December 31 or January 1"},
+{"ru": "Некоторые встречают Новый год у сервера", "en": "Some people ring in the New Year next to a server"},
+{"ru": "Дворник при серверной", "en": "Server Room Janitor"},
+{"ru": "Пять раз смёл сугроб с панели задач", "en": "Swept the snowdrift off the taskbar five times"},
+{"ru": "Снег сам себя не уберёт", "en": "The snow won't sweep itself"},
+{"ru": "Сезонное достижение: ${a.title}", "en": "Seasonal achievement: ${a.title}"},
+{"ru": "Сугроб. Можно смести", "en": "A snowdrift. You can sweep it off"},
+{"ru": "Смести сугроб с панели задач", "en": "Sweep the snowdrift off the taskbar"},
+{"ru": "С Новым ${y} годом!", "en": "Happy New Year ${y}!"},
+{"ru": "Сервер-тян не спала ради этой минуты. Аптайм в подарок.", "en": "Server-tan stayed up for this very minute. The uptime is her gift."}
+]

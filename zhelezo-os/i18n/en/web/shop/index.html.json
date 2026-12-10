@@ -1,0 +1,18 @@
+[
+{"ru": "<title>Радиорынок · место 42-Б</title>", "en": "<title>Swap Meet · stall 42-B</title>"},
+{"ru": ".item.have h3::after{content:\" ✔ куплено\"; color:var(--green)}", "en": ".item.have h3::after{content:\" ✔ bought\"; color:var(--green)}"},
+{"ru": "<h1>РАДИОРЫНОК</h1>", "en": "<h1>THE SWAP MEET</h1>"},
+{"ru": "<p class=\"tag\">Павильон 5, место 42-Б. Спросить Палыча. Торгуем с 1998 года, сайт держим с 2005-го.</p>", "en": "<p class=\"tag\">Hall 5, stall 42-B. Ask for Palych. In business since 1998, online since 2005.</p>"},
+{"ru": "<div class=\"nav\"><span>Прайс (в Excel 97)</span><span>Как проехать</span><span>Гарантия</span><span>Книга жалоб (утеряна)</span><span>Корзина (тележка у входа)</span></div>", "en": "<div class=\"nav\"><span>Price list (in Excel 97)</span><span>Directions</span><span>Warranty</span><span>Suggestion box (lost)</span><span>Shopping cart (by the entrance)</span></div>"},
+{"ru": "<div class=\"marq\"><span>★ Принимаем шайбы ★ Болтики не принимаем: они все при деле ★ Торг уместен, но Палыч злопамятный ★ Товар обмену и возврату подлежит только до ворот рынка ★ Синей изоленты нет и не будет ★</span></div>", "en": "<div class=\"marq\"><span>★ Washers accepted ★ Bolts not accepted: every one of them has a job ★ Open to offers, but Palych holds a grudge ★ Returns and exchanges accepted only up to the market gate ★ No blue electrical tape, now or ever ★</span></div>"},
+{"ru": "<div class=\"purse\">В кошельке: <b id=\"coins\">0</b> <span id=\"cur\">шайб</span><span class=\"note\" id=\"purseNote\"></span></div>", "en": "<div class=\"purse\">In your wallet: <b id=\"coins\">0</b> <span id=\"cur\">washers</span><span class=\"note\" id=\"purseNote\"></span></div>"},
+{"ru": "<div class=\"av\">👴<small>Палыч</small></div>", "en": "<div class=\"av\">👴<small>Palych</small></div>"},
+{"ru": "<h2>🚫 НЕТ В НАЛИЧИИ</h2>", "en": "<h2>🚫 OUT OF STOCK</h2>"},
+{"ru": "<button type=\"button\" data-open=\"workshop\">🧰 На Верстак: заработать</button>", "en": "<button type=\"button\" data-open=\"workshop\">🧰 To the Bench: earn washers</button>"},
+{"ru": "<button type=\"button\" data-open=\"pet\">🌸 К Сервер-тян: примерить</button>", "en": "<button type=\"button\" data-open=\"pet\">🌸 To Server-tan: try it on</button>"},
+{"ru": "<span class=\"note\" id=\"openNote\">Кнопки работают, если рынок открыт в ЖелезоНавигаторе.</span>", "en": "<span class=\"note\" id=\"openNote\">These buttons work when the Swap Meet is open in IronNavigator.</span>"},
+{"ru": "<p><b>Откуда берутся шайбы:</b> ими расплачиваются клиенты Верстака. За первый ремонт платят сполна, за повторный — чаевые. Щедрее всего оплачивается заказ дня.</p>", "en": "<p><b>Where washers come from:</b> Repair Bench customers pay in them. A first-time repair pays in full, a repeat pays a tip. The Job of the Day pays best of all.</p>"},
+{"ru": "<p>Покупки и кошелёк хранятся в твоём браузере. Никуда не отправляются: у Палыча даже кассового аппарата нет.</p>", "en": "<p>Your purchases and your wallet are stored in your browser. Nothing is sent anywhere: Palych doesn't even own a cash register.</p>"},
+{"ru": "<p>Вы 000042-й покупатель за сегодня. Вчера тоже были сорок вторым.</p>", "en": "<p>You are customer #000042 today. You were the forty-second yesterday, too.</p>"},
+{"ru": "<div class=\"cpy\">Сайт сделал племянник Палыча в 2005 году за два паяльника · лучше всего смотрится на рынке</div>", "en": "<div class=\"cpy\">Site built by Palych's nephew in 2005 for two soldering irons · best viewed at the swap meet</div>"}
+]

@@ -1,0 +1,26 @@
+<<<<<<<
+<meta property="og:url" content="https://rom1ko315.github.io/zhelezo-os/">
+=======
+<meta property="og:url" content="https://rom1ko315.github.io/zhelezo-os/en/">
+>>>>>>>
+<<<<<<<
+<meta property="og:image" content="https://rom1ko315.github.io/zhelezo-os/og.jpg">
+=======
+<meta property="og:image" content="https://rom1ko315.github.io/zhelezo-os/og-en.jpg">
+>>>>>>>
+<<<<<<<
+<meta name="twitter:image" content="https://rom1ko315.github.io/zhelezo-os/og.jpg">
+=======
+<meta name="twitter:image" content="https://rom1ko315.github.io/zhelezo-os/og-en.jpg">
+>>>>>>>
+<<<<<<<
+<meta property="og:locale" content="ru_RU">
+=======
+<meta property="og:locale" content="en_US">
+>>>>>>>
+# в английской версии колпачок перемычки по умолчанию стоит на English (lang.js потом всё равно расставит сам)
+<<<<<<<
+        <a data-lang="en" lang="en" href="en/">English</a>
+=======
+        <a data-lang="en" lang="en" href="./" class="on" aria-current="true">English</a>
+>>>>>>>

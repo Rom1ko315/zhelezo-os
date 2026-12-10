@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ironheads Forum</title>
+<style>
+  :root{--ink:#1c2a44; --bar:#3d6aa8; --bar2:#274c82; --row:#eef2f8; --row2:#dfe6f1; --line:#98a9c4; --hot:#c0392b; --gold:#b8860b}
+  *{box-sizing:border-box}
+  body{margin:0; padding:14px 10px 40px; font:13px/1.45 Verdana,Tahoma,"DejaVu Sans",sans-serif; color:var(--ink);
+    background:#c9d4e6 linear-gradient(#b7c6de,#dbe3f0 220px) no-repeat}
+  .wrap{max-width:900px; margin:0 auto; background:#fff; border:1px solid #6d82a6; box-shadow:0 2px 0 #8fa1c0}
+  .top{padding:14px 16px; color:#fff; background:linear-gradient(#5a8bd0,#2f5fa3); border-bottom:3px solid #1d3f73; display:flex; gap:14px; align-items:center}
+  .logo{font-size:44px; line-height:1; filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35))}
+  h1{margin:0; font:bold 22px/1.1 "Trebuchet MS",Verdana,sans-serif; letter-spacing:.02em; text-shadow:1px 1px 0 #1d3f73}
+  .tag{margin:3px 0 0; font-size:11px; opacity:.9}
+  .nav{display:flex; flex-wrap:wrap; gap:4px 14px; padding:6px 16px; background:#e8eef7; border-bottom:1px solid var(--line); font-size:11px}
+  .nav span{color:#2f5fa3; text-decoration:underline; cursor:not-allowed}
+  .who{padding:8px 16px; background:#fffbe0; border-bottom:1px solid #e3d79a; font-size:12px}
+  .who b{color:var(--hot)}
+  .marq{overflow:hidden; white-space:nowrap; background:#1d3f73; color:#ffe680; font-size:11px; padding:3px 0}
+  .marq span{display:inline-block; padding-left:100%; animation:marq 30s linear infinite}
+  @keyframes marq{to{transform:translateX(-100%)}}
+  .cat{margin:12px 10px 0; border:1px solid var(--line)}
+  .cat>h2{margin:0; padding:6px 10px; font:bold 12px Verdana,sans-serif; color:#fff; background:linear-gradient(var(--bar),var(--bar2)); letter-spacing:.03em}
+  details.thread{border-top:1px solid var(--line); background:var(--row)}
+  details.thread:nth-of-type(even){background:var(--row2)}
+  summary{display:grid; grid-template-columns:28px minmax(0,1fr) 120px 58px; gap:8px; align-items:center; padding:7px 10px; cursor:pointer; list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{background:#fff8d6}
+  .ti{font-size:18px; text-align:center}
+  .tt b{color:#2f5fa3; font-size:13px}
+  details[open]>summary .tt b{color:var(--hot)}
+  .tt small{display:block; color:#667; font-size:10.5px}
+  .au{font-size:11px; color:#445; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .rc{text-align:center; font-size:10.5px; color:#445}
+  .rc b{display:block; font-size:13px; color:var(--ink)}
+  .pin,details.own{background:#fff3c4 !important}
+  .post{display:grid; grid-template-columns:148px minmax(0,1fr); border-top:1px dashed var(--line); background:#fff}
+  .post.mine{background:#f3fbf0}
+  .pa{padding:8px; background:#f1f4fa; border-right:1px solid #d5dceb; text-align:center; font-size:10.5px; color:#556}
+  .post.mine .pa{background:#e4f3de}
+  .pa .av{font-size:34px; line-height:1.15}
+  .pa b{display:block; font-size:12px; color:var(--ink); overflow-wrap:anywhere}
+  .pa b.me{color:var(--hot)}
+  .pa i{display:block; font-style:normal; color:var(--gold); font-weight:bold}
+  .pb{padding:9px 12px; overflow-wrap:anywhere}
+  .pb p{margin:0 0 8px; white-space:pre-line}
+  .pb .sig{margin-top:10px; padding-top:6px; border-top:1px solid #d5dceb; color:#889; font-size:10.5px}
+  .mod{color:#1e7d3c !important}
+  .typing{padding:8px 12px 8px 144px; border-top:1px dashed var(--line); background:#fff; color:#667; font-style:italic; animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.45}}
+  .acts{display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 12px; border-top:1px dashed var(--line); background:#fafbfe}
+  .board{display:grid; gap:8px; margin:6px 0 10px}
+  .q{border:2px solid var(--ink); border-radius:6px; padding:8px 10px; background:#fff; box-shadow:3px 3px 0 var(--ink)}
+  .q h3{margin:0 0 3px; font:bold 13px Verdana,sans-serif}
+  .q p{margin:0 0 5px; font-size:12px}
+  .q.e{background:#e3f7ea} .q.m{background:#fff6cf} .q.h{background:#fde3e3} .q.w{background:#e6eefc}
+  .lvl{display:inline-block; padding:0 7px; border:1px solid var(--ink); border-radius:10px; background:#fff; font-size:10.5px; font-weight:bold; margin-left:4px}
+  .prog{display:flex; align-items:center; gap:8px; font-size:11px; font-weight:bold}
+  .prog i{flex:1; max-width:220px; height:10px; border:1px solid var(--ink); background:#fff; border-radius:6px; overflow:hidden}
+  .prog i b{display:block; height:100%; width:0; background:#4caf6a}
+  .q.done .prog span::after{content:" ✔ done"; color:#1e7d3c}
+  .btns{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  button{font:bold 11.5px Verdana,sans-serif; color:var(--ink); padding:5px 10px; border:1px solid #6d82a6; border-radius:3px; cursor:pointer; background:linear-gradient(#fff,#d9e2f1)}
+  button:hover{background:linear-gradient(#fffbe0,#ffe680)}
+  button:active{transform:translateY(1px)}
+  .note{font-size:11px; color:#667}
+  .ask{padding:10px 12px; background:#fffdf0; border-top:1px solid var(--line)}
+  .ask p{margin:0 0 8px}
+  .ask form{display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; align-items:end; margin-bottom:8px}
+  .ask label{display:grid; gap:3px; font-size:11px; font-weight:bold; min-width:0}
+  .ask label.wide{grid-column:1 / -1}
+  .ask select,.ask textarea{width:100%; min-width:0; font:12px Verdana,sans-serif; color:var(--ink); padding:4px 6px; border:1px solid #6d82a6; border-radius:3px; background:#fff}
+  .ask textarea{resize:vertical}
+  .ask button{justify-self:start; padding:7px 14px; background:linear-gradient(#e9f9e4,#b9e5ad)}
+  #myThreads:empty{display:none}
+  .foot{margin:14px 10px 10px; padding:8px 10px; border:1px solid var(--line); background:var(--row); font-size:11px; color:#445}
+  .foot p{margin:0 0 4px}
+  .cpy{text-align:center; font-size:10.5px; color:#778; padding:4px 0 12px}
+  @media (max-width:640px){
+    summary{grid-template-columns:24px minmax(0,1fr) 48px} .au{display:none}
+    .post{grid-template-columns:1fr} .pa{display:flex; gap:8px; align-items:center; text-align:left; border-right:0; border-bottom:1px solid #d5dceb} .pa .av{font-size:24px}
+    .typing{padding-left:12px}
+    .ask form{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){ .marq span{animation:none; padding-left:10px} .typing{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🔧</div>
+    <div>
+      <h1>IRONHEADS FORUM</h1>
+      <p class="tag">We solder. We fix. We never throw anything out. Since 2006. Best viewed at 1024×768.</p>
+    </div>
+  </header>
+  <div class="nav"><span>Rules</span><span>Search (broken since 2009)</span><span>Members</span><span>Blue Electrical Tape FAQ</span><span>Private messages (0)</span></div>
+  <div class="marq"><span>★ Welcome to the forum! ★ Stuck on a quest? Start a thread and we'll help (and heckle) ★ Asking "which PSU should I get" without stating a budget earns you a warning ★ Blue electrical tape is not for sale. It is handed down ★</span></div>
+  <div class="who">Logged in as: <b id="who">Guest</b> · tech rank: <b id="rank">Screwdriver Intern</b> · posts: <b id="posts">0</b></div>
+
+  <section class="cat">
+    <h2>📌 ANNOUNCEMENTS</h2>
+    <details class="thread pin" open>
+      <summary><span class="ti">📌</span><span class="tt"><b>Quest board: everybody read this (newbies, twice)</b><small>Sticky · kept up to date by the moderator</small></span><span class="au">Seasoned_Senpai</span><span class="rc"><b>∞</b>replies</span></summary>
+      <div class="post">
+        <div class="pa"><div class="av">🧙</div><div><b class="mod">Seasoned_Senpai</b><i>Moderator</i>Posts: 9,001</div></div>
+        <div class="pb">
+          <p>Right, ironheads. So I don't have to answer "so what do you even do here" every single day, I'm putting up a board. Quests by rank, like in the good old days. I'm not telling you where anything is: that would spoil it. The forum peeks at your progress on its own.</p>
+          <div class="board">
+            <div class="q e" id="q-paws">
+              <h3>🐾 Operation "Paws on the Keyboard" <span class="lvl">for everyone</span></h3>
+              <p>Barsik Pro Max has escaped from TechnoCats and left paw prints in four places. You don't need a console. You need eyes. Look where it's warm.</p>
+              <div class="prog"><i><b></b></i><span></span></div>
+            </div>
+            <div class="q m" id="q-bolt">
+              <h3>🔩 The Mystery of the Leftover Bolt <span class="lvl">for the confident</span></h3>
+              <p>A classic. The bolt that was left over after the build isn't a leftover at all. A letter will hint at where to start. After that you're on your own, and if you get stuck, ask below. They say the system lets you get away with a lot once you've carried it to where it belongs.</p>
+              <div class="prog"><i><b></b></i><span></span></div>
+            </div>
+            <div class="q h" id="q-keys">
+              <h3>👻 Ghost of the Old BIOS <span class="lvl">for the red-eyed</span></h3>
+              <p>For people who read logs instead of closing them. The kernel is complaining about something, and that's where it all starts. There will be no hints. Well, almost none.</p>
+              <div class="prog"><i><b></b></i><span></span></div>
+            </div>
+            <div class="q w" id="q-work">
+              <h3>🧰 Repair Bench <span class="lvl">ranks E → S</span></h3>
+              <p>Six jobs from real (almost) customers. It starts with the trivial and ends with hot air and flux. Every job raises your rank.</p>
+              <div class="prog"><i><b></b></i><span></span></div>
+            </div>
+          </div>
+          <p>Stuck? Don't be a hero, start a thread in the section below. We'll help. We'll laugh, but we'll help.</p>
+          <div class="btns">
+            <button type="button" data-open="mail">✉️ Open Mail</button>
+            <button type="button" data-open="workshop">🧰 Open the Bench</button>
+            <button type="button" data-open="terminal">⌨️ Open Terminal</button>
+          </div>
+          <p class="note" id="openNote">The buttons work when the forum is open in IronNavigator.</p>
+          <div class="sig">Check the outlet first. Then the cable. Then post on the forum.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="cat" id="help">
+    <h2>🆘 STUCK? ASK THE FORUM</h2>
+    <div class="ask">
+      <p>Stuck on a quest or a job? Start a thread. The regulars will answer: with a nudge at first, and if it doesn't click, hit "Bump" and they'll put it more plainly. You will get heckled. It's tradition.</p>
+      <form id="askForm">
+        <label>Where you're stuck <select id="askQuest"></select></label>
+        <label>On what exactly <select id="askItem"></select></label>
+        <label class="wide">In your own words (optional) <textarea id="askText" rows="2" maxlength="300" placeholder="E.g.: I've clicked everything, I see it in my sleep now"></textarea></label>
+        <button type="submit">📨 Post new thread</button>
+      </form>
+      <p class="note">Newbies have been on probation since 2006, so only you can see your own threads. The text isn't sent anywhere and is kept in your browser.</p>
+    </div>
+    <div id="myThreads"></div>
+  </section>
+
+  <div id="sections"></div>
+
+  <div class="foot">
+    <p><b>Who is online:</b> 1 guest (that's you), 0 registered users, 4,000,000 bolts.</p>
+    <p>Most users ever online was 3 (2007, we were giving away thermal paste).</p>
+    <p>All characters are fictional. Any resemblance to your build is purely coincidental.</p>
+  </div>
+  <div class="cpy">Powered by phpBolt 2.0.6 · All times are "I'll fix it someday"</div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

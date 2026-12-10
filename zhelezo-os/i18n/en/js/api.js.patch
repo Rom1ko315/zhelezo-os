@@ -1,0 +1,63 @@
+# Сервер отдаёт ники, ошибки и название рисунка по-русски: в английской версии они переводятся при показе
+# (js/l10n.js есть только в английской сборке). В localStorage ник остаётся таким, каким его дал сервер,
+# чтобы русская версия и сайты «паутины» видели то же, что и раньше.
+<<<<<<<
+import { bus, store, pick } from './util.js';
+=======
+import { bus, store, pick } from './util.js';
+import { enNick, enPayload } from './l10n.js';
+>>>>>>>
+<<<<<<<
+function push(d) {
+  live.snap = d;
+=======
+function push(d) {
+  enPayload(d);
+  live.snap = d;
+>>>>>>>
+<<<<<<<
+async function post(path, body) {
+=======
+async function post(path, body, raw) {
+>>>>>>>
+<<<<<<<
+  return { ok: r.ok, status: r.status, ...j };
+=======
+  return { ok: r.ok, status: r.status, ...(raw ? j : enPayload(j)) };
+>>>>>>>
+<<<<<<<
+  live.nick = localNick;
+  await Promise.race([settled, new Promise(r => setTimeout(r, 6000))]);
+  if (live.mode === 'demo') { localAction('visit', live.nick); return live.nick; }
+  try {
+    const r = await post('api/hello', {});
+    live.nick = r.nick || localNick;
+  } catch { live.nick = localNick; }
+  if (live.nick) store.set('nick', live.nick);
+  return live.nick;
+=======
+  live.nick = enNick(localNick);
+  await Promise.race([settled, new Promise(r => setTimeout(r, 6000))]);
+  if (live.mode === 'demo') { localAction('visit', live.nick); return live.nick; }
+  try {
+    const r = await post('api/hello', {}, true);
+    if (r.nick) store.set('nick', r.nick);
+    live.nick = enNick(r.nick || localNick);
+  } catch { live.nick = enNick(localNick); }
+  return live.nick;
+>>>>>>>
+<<<<<<<
+  try { const r = await fetch('api/guestbook', { cache: 'no-store' }); return await r.json(); }
+=======
+  try { const r = await fetch('api/guestbook', { cache: 'no-store' }); return enPayload(await r.json()); }
+>>>>>>>
+<<<<<<<
+  try { const r = await fetch('api/scores', { cache: 'no-store' }); return await r.json(); }
+=======
+  try { const r = await fetch('api/scores', { cache: 'no-store' }); return enPayload(await r.json()); }
+>>>>>>>
+<<<<<<<
+  try { const r = await fetch('api/paint', { cache: 'no-store' }); return await r.json(); }
+=======
+  try { const r = await fetch('api/paint', { cache: 'no-store' }); return enPayload(await r.json()); }
+>>>>>>>

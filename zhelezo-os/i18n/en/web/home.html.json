@@ -1,0 +1,18 @@
+[
+{"ru": "<title>Железная паутина</title>", "en": "<title>The Iron Web</title>"},
+{"ru": "<h1>Железная <b>паутина</b> 🕸️</h1>", "en": "<h1>The Iron <b>Web</b> 🕸️</h1>"},
+{"ru": "<p class=\"sub\">Самые важные сайты интернета. Их ровно четыре. И ещё один, про который не говорят.</p>", "en": "<p class=\"sub\">The most important sites on the internet. All four of them. Plus one that nobody talks about.</p>"},
+{"ru": "<div class=\"search\"><div>🔎 Поиск временно не работает: поисковик ушёл за кофе</div></div>", "en": "<div class=\"search\"><div>🔎 Search is temporarily down: the search engine stepped out for coffee</div></div>"},
+{"ru": "<div class=\"ic\">🐱</div><h2>ТехноКоты</h2><code>https://технокоты.кот</code>", "en": "<div class=\"ic\">🐱</div><h2>TechnoCats</h2><code>https://technocats.cat</code>"},
+{"ru": "<p>Кибернетические коты нового поколения. Мурчат, мяукают и ломают кружки.</p>", "en": "<p>Next-generation cybernetic cats. They purr, they meow, they break mugs.</p>"},
+{"ru": "<div class=\"ic\">🌸</div><h2>Железячница-сама</h2><code>https://железячница.блог</code>", "en": "<div class=\"ic\">🌸</div><h2>Iron Lady-sama</h2><code>https://ironlady.blog</code>"},
+{"ru": "<p>Первый сайт Железячницы. Экспонат музея: когда-то он висел вместо ЖелезоOS.</p>", "en": "<p>Iron Lady's first website. A museum piece: it used to live here before IronOS moved in.</p>"},
+{"ru": "<div class=\"ic\">💬</div><h2>Форум железячников</h2><code>https://форум.железо</code>", "en": "<div class=\"ic\">💬</div><h2>Ironheads Forum</h2><code>https://forum.iron</code>"},
+{"ru": "<p>Работает с 2006 года. Барахолка, байки, синяя изолента и доска квестов от модератора.</p>", "en": "<p>Online since 2006. Classifieds, war stories, blue electrical tape and the moderator's quest board.</p>"},
+{"ru": "<div class=\"ic\">🛒</div><h2>Радиорынок</h2><code>https://радиорынок.железо</code>", "en": "<div class=\"ic\">🛒</div><h2>The Swap Meet</h2><code>https://swapmeet.iron</code>"},
+{"ru": "<p>Место 42-Б, спросить Палыча. Инструмент, обои и наряды. Принимают шайбы, торг уместен.</p>", "en": "<p>Stall 42-B, ask for Palych. Tools, wallpaper and outfits. Washers accepted, open to offers.</p>"},
+{"ru": "<div class=\"ic\">🔩</div><h2>Секретный сайт</h2><code>https://???.болт</code>", "en": "<div class=\"ic\">🔩</div><h2>Secret site</h2><code>https://???.bolt</code>"},
+{"ru": "<p>Вход только с болтиком. С целым. Подробности пришлют письмом.</p>", "en": "<p>Admission by bolt only. A whole one. Details to follow by mail.</p>"},
+{"ru": "<div class=\"construct\"><span>🚧 Интернет в разработке с 2005 года 🚧</span></div>", "en": "<div class=\"construct\"><span>🚧 Internet under construction since 2005 🚧</span></div>"},
+{"ru": "<p class=\"foot\">Лучше всего смотрится в ЖелезоНавигаторе 1.0 при разрешении 800×600</p>", "en": "<p class=\"foot\">Best viewed in IronNavigator 1.0 at 800×600</p>"}
+]

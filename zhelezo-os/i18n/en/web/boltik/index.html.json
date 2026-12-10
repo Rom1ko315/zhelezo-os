@@ -1,0 +1,6 @@
+[
+{"ru": "<title>Лишний болт</title>", "en": "<title>Leftover Bolt</title>"},
+{"ru": "<h1>лишний<b>.болт</b> 🔩</h1>", "en": "<h1>leftover<b>.bolt</b> 🔩</h1>"},
+{"ru": "<p class=\"sub\" id=\"sub\">Сайт одного болтика. Вход только с болтиком.</p>", "en": "<p class=\"sub\" id=\"sub\">One bolt's website. Admission by bolt only.</p>"},
+{"ru": "<svg class=\"bolt\" id=\"bolt\" viewBox=\"0 0 340 110\" role=\"img\" aria-label=\"Болтик из пяти частей\">", "en": "<svg class=\"bolt\" id=\"bolt\" viewBox=\"0 0 340 110\" role=\"img\" aria-label=\"A bolt in five pieces\">"}
+]

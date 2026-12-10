@@ -1,0 +1,18 @@
+# ник в zos:nick лежит таким, каким его дал сервер (по-русски): показываем по-английски
+<<<<<<<
+const get = (k, d) => { try { const v = localStorage.getItem('zos:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+=======
+import { enNick } from '../../js/l10n.js';
+const get = (k, d) => { try { const v = localStorage.getItem('zos:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+>>>>>>>
+<<<<<<<
+    const nick = String(get('nick', 'Неизвестный железячник')).slice(0, 40);
+=======
+    const nick = enNick(String(get('nick', 'Неизвестный железячник')).slice(0, 40));
+>>>>>>>
+# имя скачиваемого файла записано транслитом
+<<<<<<<
+  a.download = 'svidetelstvo-ne-lishniy-boltik.png';
+=======
+  a.download = 'certificate-not-a-leftover.png';
+>>>>>>>

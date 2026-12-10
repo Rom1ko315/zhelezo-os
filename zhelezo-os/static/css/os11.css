@@ -1,0 +1,180 @@
+/* ============================================================ ЖелезоOS 1.1: новые программы
+   Отдельный файл, чтобы свежий JS не оказался рядом со старым os.css из кеша. */
+
+/* ------------------------------------------------------------ app: Радар гостей */
+.rd{display:grid; grid-template-rows:auto 1fr; height:100%; min-height:0}
+.rd-screen{position:relative; padding:32px 10px 8px; background:#141026 radial-gradient(ellipse at 50% 0,#2c2256 0,transparent 72%); color:#d9d0f5; border-bottom:3px solid var(--line)}
+.rd-hud{position:absolute; left:12px; right:12px; top:8px; display:flex; gap:4px 18px; font:12px var(--mono); letter-spacing:.05em; color:#b8f0d8; white-space:nowrap; overflow:hidden}
+.rd-hud b{color:#ffb7d5; font-weight:400}
+.rd-map{position:relative; width:100%; aspect-ratio:144 / 58}
+.rd-map canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.rd-pins{position:absolute; inset:0}
+.rd-pin{position:absolute; width:0; height:0; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer}
+.rd-hit{position:absolute; left:-15px; top:-15px; width:30px; height:30px; border-radius:50%}
+.rd-dot{position:absolute; left:-6px; top:-6px; width:12px; height:12px; border-radius:50%; background:#ffb7d5; border:2px solid #141026; box-shadow:0 0 8px #ffb7d5}
+.rd-ring{position:absolute; left:-6px; top:-6px; width:12px; height:12px; border-radius:50%; border:2px solid #ffb7d5; animation:rdPing 2.4s ease-out infinite; pointer-events:none}
+@keyframes rdPing{from{transform:scale(1); opacity:.9} to{transform:scale(4.6); opacity:0}}
+.rd-tag{position:absolute; left:9px; top:-24px; padding:0 7px; border-radius:10px; background:rgba(20,16,38,.88); border:1px solid rgba(255,183,213,.65); color:#fff; font-size:.72rem; font-weight:700; line-height:1.55; white-space:nowrap}
+.rd-pin.blip .rd-dot{animation:rdBlip .7s ease-out}
+@keyframes rdBlip{30%{transform:scale(1.9); box-shadow:0 0 18px #fff}}
+.rd-pin.sel .rd-dot{background:#fff3a8; box-shadow:0 0 12px #fff3a8}
+.rd-pin.sel .rd-tag{border-color:#fff3a8; z-index:2}
+.rd-pin:focus-visible{outline:none}
+.rd-pin:focus-visible .rd-tag{outline:2px solid #fff; outline-offset:1px}
+.rd-server .rd-dot{left:-11px; top:-11px; width:22px; height:22px; display:grid; place-items:center; font-size:12px; line-height:1; background:#fff3a8; box-shadow:0 0 12px #fff3a8}
+.rd-server .rd-ring{border-color:#fff3a8; animation-duration:3.2s}
+.rd-server .rd-tag{left:14px; top:-9px; border-color:#fff3a8}
+.rd-seen{position:absolute; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; border:1.5px solid rgba(255,243,168,.75); pointer-events:none}
+.rd-info{min-height:3.1em; padding:8px 4px 0; font-size:.85rem; line-height:1.45}
+.rd-info .btn{margin-left:4px; vertical-align:baseline}
+.rd-panel{padding:12px 14px; overflow:auto; display:grid; gap:12px; align-content:start; min-height:0}
+.rd-h{display:flex; align-items:center; gap:8px; font-weight:800; margin-bottom:6px}
+.rd-list{list-style:none; margin:0; padding:0; display:grid; gap:4px}
+.rd-list button{display:grid; grid-template-columns:auto minmax(0,1fr) auto 84px; gap:10px; align-items:center; width:100%; padding:5px 10px; text-align:left; cursor:pointer;
+  background:var(--paper-2); border:2px solid var(--line); border-radius:8px; font-size:.9rem}
+.rd-list button:hover,.rd-list button.on{background:var(--lemon); color:var(--on-accent)}
+.rd-list button.on .muted,.rd-list button:hover .muted{color:inherit; opacity:.75}
+.rd-list b{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rd-list span:last-child{text-align:right; font-variant-numeric:tabular-nums; font-size:.82rem}
+.rd-empty{margin:0; font-size:.9rem}
+.rd-flags{display:flex; flex-wrap:wrap; gap:6px}
+.rd-flags span{display:inline-flex; align-items:center; gap:5px; padding:1px 8px; border:2px solid var(--line); border-radius:14px; background:var(--paper-2); font-size:1.05rem}
+.rd-flags small{font-size:.72rem; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums}
+@media (max-width:700px){
+  .rd{height:auto}
+  .rd-tag{font-size:.64rem}
+  .rd-list button{grid-template-columns:auto minmax(0,1fr) auto; }
+  .rd-list span:last-child{display:none}
+}
+
+/* ------------------------------------------------------------ app: Диспетчер задач */
+.tm{display:grid; grid-template-rows:auto 1fr auto; height:100%; min-height:0}
+.tm-pane{min-height:0; overflow:auto; display:flex; flex-direction:column}
+.tm-scroll{flex:1; overflow:auto; min-height:120px}
+.tm-table{width:100%; border-collapse:collapse; table-layout:fixed; font-size:.9rem}
+.tm-table th{position:sticky; top:0; z-index:1; padding:0; background:var(--paper-2); box-shadow:inset 0 -3px 0 var(--line); text-align:left}
+.tm-table th.num{width:92px}
+.tm-table th:nth-child(2){width:64px}
+.tm-table th button{width:100%; padding:6px 10px; background:none; border:0; font-weight:800; text-align:inherit; cursor:pointer; white-space:nowrap}
+.tm-table th button:hover{background:var(--lemon); color:var(--on-accent)}
+.tm-table .num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.tm-table td{padding:4px 10px; border-bottom:1px dashed color-mix(in srgb,var(--line) 22%,transparent)}
+.tm-table tbody tr{cursor:default}
+.tm-table tbody tr:hover{background:var(--paper-2)}
+.tm-table tbody tr.sel{background:var(--lemon); color:var(--on-accent)}
+.tm-table tbody tr:focus-visible{outline:3px solid var(--grape); outline-offset:-3px}
+.tm-cell{display:flex; gap:8px; align-items:center; min-width:0}
+.tm-ico{flex:none; width:24px; text-align:center; font-size:1.15rem}
+.tm-name{display:grid; min-width:0}
+.tm-name b{font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tm-name small{font-size:.74rem; opacity:.7; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tm-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 10px; border-top:3px solid var(--line); background:var(--paper-2)}
+.tm-btns{display:flex; gap:6px; flex-wrap:wrap; margin-left:auto}
+.tm-status{display:flex; gap:4px 18px; flex-wrap:wrap; padding:3px 10px; font-size:.78rem; color:var(--muted); border-top:3px solid var(--line); background:var(--paper-2); font-variant-numeric:tabular-nums}
+#desktop.no-shell #icons,#desktop.no-shell #taskbar,#desktop.no-shell #startmenu{visibility:hidden}
+@media (max-width:700px){ .tm-table th:nth-child(2),.tm-table td:nth-child(2){display:none} .tm-table th.num{width:78px} }
+
+/* ------------------------------------------------------------ app: ЖелезоПочта */
+#trayMail{font-weight:800; font-size:.85rem !important; white-space:nowrap; animation:mailPulse 1.6s ease-in-out 3}
+@keyframes mailPulse{50%{transform:scale(1.18)}}
+.ml{display:grid; grid-template-rows:auto 1fr auto; height:100%; min-height:0}
+.ml-bar{display:flex; gap:6px; flex-wrap:wrap; padding:7px 8px; border-bottom:3px solid var(--line); background:var(--paper-2)}
+.ml-main{display:grid; grid-template-columns:150px minmax(190px,250px) minmax(0,1fr); min-height:0}
+.ml-folders{display:grid; align-content:start; gap:4px; padding:8px 6px; border-right:3px solid var(--line); background:var(--paper-2)}
+.ml-folders button{display:flex; align-items:center; gap:6px; padding:6px 6px; font-size:.92rem; background:none; border:2px solid transparent; border-radius:8px; cursor:pointer; font-weight:700; text-align:left}
+.ml-folders button.on{background:var(--paper); border-color:var(--line)}
+.ml-folders button:hover{background:var(--lemon); color:var(--on-accent)}
+.ml-fname{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
+.ml-folders b{min-width:20px; padding:0 5px; border-radius:10px; background:var(--danger); color:#fff; font-size:.72rem; text-align:center}
+.ml-list{overflow:auto; border-right:3px solid var(--line); background:var(--field); min-height:0}
+.ml-item{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:1px 8px; width:100%; padding:7px 10px; background:none; border:0; border-bottom:1px dashed color-mix(in srgb,var(--line) 25%,transparent); cursor:pointer; text-align:left}
+.ml-item:hover{background:var(--paper-2)}
+.ml-item.on{background:var(--lemon); color:var(--on-accent)}
+.ml-ico{grid-row:1 / 3; align-self:center; font-size:1.3rem}
+.ml-from{font-size:.82rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ml-item time{font-size:.72rem; opacity:.7; font-variant-numeric:tabular-nums}
+.ml-subj{grid-column:2 / 4; font-size:.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.8}
+.ml-item.new .ml-from,.ml-item.new .ml-subj{font-weight:800; opacity:1}
+.ml-item.new .ml-from::before{content:"● "; color:var(--danger)}
+.ml-none{margin:0; padding:16px 12px; font-size:.9rem}
+.ml-view{overflow:auto; min-height:0; padding:14px 16px; display:grid; gap:12px; align-content:start}
+.ml-blank{display:grid; justify-items:center; gap:6px; padding:48px 12px; color:var(--muted); font-weight:700}
+.ml-blank div{font-size:3rem; opacity:.5}
+.ml-head{display:grid; gap:2px; padding-bottom:10px; border-bottom:3px solid var(--line); font-size:.88rem}
+.ml-head h3{margin:0 0 4px; font-size:1.2rem; line-height:1.25; overflow-wrap:anywhere}
+.ml-head .muted{overflow-wrap:anywhere}
+.ml-warn{padding:5px 10px; border:2px dashed var(--line); border-radius:8px; background:var(--peach); color:var(--on-accent); font-size:.85rem; font-weight:700}
+.ml-body p{margin:0 0 10px; line-height:1.5; overflow-wrap:anywhere}
+.ml-acts{display:flex; gap:8px; flex-wrap:wrap}
+.ml-out{min-height:1.4em; font-weight:700; font-family:var(--mono); font-size:.86rem}
+.ml-status{padding:3px 10px; font-size:.78rem; color:var(--muted); border-top:3px solid var(--line); background:var(--paper-2)}
+.ml-back{display:none; justify-self:start}
+@media (max-width:700px){
+  .ml-main{grid-template-columns:1fr; grid-template-rows:auto 1fr}
+  .ml-folders{display:flex; border-right:0; border-bottom:3px solid var(--line)}
+  .ml-list{border-right:0}
+  .ml-view{display:none}
+  .ml.reading .ml-list,.ml.reading .ml-folders{display:none}
+  .ml.reading .ml-view{display:grid; grid-row:1 / 3}
+  .ml-back{display:inline-flex}
+}
+
+/* ------------------------------------------------------------ app: Дневник Сервер-тян */
+.dy{display:grid; grid-template-columns:150px minmax(0,1fr); height:100%; min-height:0}
+.dy-side{display:grid; grid-template-rows:auto 1fr; min-height:0; border-right:3px solid var(--line); background:var(--paper-2)}
+.dy-title{display:flex; align-items:center; gap:4px 6px; flex-wrap:wrap; padding:10px 10px 6px; font-weight:800; white-space:nowrap}
+.dy-days{overflow:auto; display:grid; align-content:start; gap:4px; padding:4px 6px 10px; min-height:0}
+.dy-days button{display:flex; align-items:center; gap:8px; padding:5px 8px; background:none; border:2px solid transparent; border-radius:8px; cursor:pointer; text-align:left}
+.dy-days button:hover{background:var(--lemon); color:var(--on-accent)}
+.dy-days button.on{background:var(--paper); border-color:var(--line); box-shadow:2px 2px 0 var(--shadow)}
+.dy-days b{display:block; font-size:.9rem; line-height:1.15; white-space:nowrap}
+.dy-days small{display:block; font-size:.72rem; opacity:.7}
+.dy-em{font-size:1.25rem}
+/* страница всегда бумажная, даже в ночной теме */
+.dy-page{--text:#3a2a40; --muted:#7c6a86; --line:#2b2140; --shadow:#2b2140; --paper:#fffaf5; --paper-2:#fff0e4; --field:#fff; --ghost:#f3e8de; --on-accent:#2b2140;
+  --sakura:#ffb7d5; --sky:#9fd8ff; --lemon:#fff3a8; --peach:#ffd3b0; color-scheme:light;
+  overflow:auto; min-height:0; padding:16px 20px 16px 46px; color:var(--text);
+  background:linear-gradient(90deg,transparent 31px,rgba(232,68,90,.45) 31px 33px,transparent 33px), #fffdf2}
+.dy-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+.dy-head h3{margin:0; font-size:1.35rem; font-weight:800}
+.dy-head h3::first-letter{text-transform:uppercase}
+.dy-live{background:var(--lemon)}
+.dy-stamps{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+.dy-stamp{padding:1px 9px; border:2px solid var(--line); border-radius:14px; background:#fff; font-weight:800; font-size:.85rem; font-variant-numeric:tabular-nums; transform:rotate(-1.5deg)}
+.dy-stamp:nth-child(even){transform:rotate(1.2deg)}
+.dy-text{font-family:"Comic Sans MS","Comic Sans",var(--font); font-size:1.02rem; line-height:28px;
+  background:repeating-linear-gradient(transparent 0 27px,rgba(110,140,210,.28) 27px 28px)}
+.dy-text p{margin:0; text-indent:1.2em}
+.dy-sign{margin:6px 0 16px; text-align:right; font-family:"Comic Sans MS","Comic Sans",var(--font); font-weight:700}
+.dy-chart{padding:10px 12px; border:3px solid var(--line); border-radius:12px; background:#fff; box-shadow:3px 3px 0 var(--shadow)}
+.dy-chead{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+.dy-chead .seg button{padding:3px 9px; font-size:.8rem}
+.dy-bars{display:flex; align-items:flex-end; gap:2px; height:84px; border-bottom:2px solid color-mix(in srgb,var(--line) 35%,transparent)}
+.dy-bar{flex:1 1 0; min-width:0; height:100%; display:flex; align-items:flex-end; padding:0; background:none; border:0; border-radius:4px 4px 0 0; cursor:pointer}
+.dy-bar i{display:block; width:100%; border-radius:4px 4px 0 0; box-shadow:inset 0 0 0 1.5px rgba(43,33,64,.55)}
+.dy-bar:hover,.dy-bar:focus-visible{background:rgba(43,33,64,.08); outline:none}
+.dy-bar.on i{box-shadow:inset 0 0 0 3px var(--line)}
+.dy-gap{cursor:default; pointer-events:none}
+.dy-axis{display:flex; justify-content:space-between; gap:8px; margin-top:4px; font-size:.76rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.dy-read{color:var(--text); font-weight:700; text-align:center}
+.dy-nav{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px}
+.dy-nav small{text-align:center; line-height:1.3}
+.dy-none{display:grid; justify-items:center; gap:6px; padding:60px 16px; text-align:center}
+.dy-none p{margin:0; max-width:340px}
+.dy-big{font-size:3.4rem}
+@media (max-width:700px){
+  .dy{grid-template-columns:1fr; grid-template-rows:auto 1fr; height:100%}
+  .dy-side{grid-template-rows:auto; grid-template-columns:auto 1fr; border-right:0; border-bottom:3px solid var(--line)}
+  .dy-title{padding:8px 4px 8px 10px}
+  .dy-days{display:flex; overflow-x:auto; padding:6px}
+  .dy-days button{flex:none}
+  .dy-page{padding:14px 12px 14px 40px}
+}
+
+/* ------------------------------------------------------------ обои «Не лишний» (награда за квест) */
+#desktop[data-wall="bolts"]{background-color:#2b2140;
+  background-image:
+    radial-gradient(circle at 24px 24px,#2b2140 3px,#d9b95c 4px 7px,rgba(0,0,0,.3) 8px 9px,transparent 10px),
+    radial-gradient(circle at 80px 80px,#2b2140 3px,#a893d8 4px 7px,rgba(0,0,0,.3) 8px 9px,transparent 10px),
+    linear-gradient(135deg,rgba(255,255,255,.025) 25%,transparent 25% 50%,rgba(255,255,255,.025) 50% 75%,transparent 75%);
+  background-size:112px 112px,112px 112px,56px 56px}

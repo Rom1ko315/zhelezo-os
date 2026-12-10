@@ -1,0 +1,18 @@
+[
+{"ru": "Сокет процессора и платы должны совпадать. Тип памяти (DDR4 или DDR5) — тоже: у планок разный ключ, в чужой слот она не войдёт.\\n\\n", "en": "The CPU and the board have to share a socket. Same goes for RAM type (DDR4 or DDR5): the sticks are keyed differently and won't seat in the wrong slot.\\n\\n"},
+{"ru": "SSD формата M.2 ставят только в плату со слотом M.2. Диску SATA нужен свой кабель.\\n\\n", "en": "An M.2 SSD only goes in a board with an M.2 slot. A SATA drive needs a cable of its own.\\n\\n"},
+{"ru": "Процессору без встроенной графики нужна видеокарта, иначе монитору нечего показать. Даже серверу: систему ставят с монитором.\\n\\n", "en": "A CPU with no integrated graphics needs a graphics card, or the monitor has nothing to show. Even in a server: you install the OS with a monitor attached.\\n\\n"},
+{"ru": "Блок питания берут с запасом: сборка, которая занимает его на 80 % и больше, живёт на пределе. На пределе работает и кулер, если процессор греется почти на столько, сколько тот отводит.\\n\\n", "en": "Buy a PSU with headroom: a build that loads it to 80% or more is living on the edge. So is a cooler, if the CPU puts out nearly as much heat as it can handle.\\n\\n"},
+{"ru": "Клиент говорит своими словами. Что он имел в виду, иногда выясняется, только когда отдашь сборку. Его замечания записываются на бланк.", "en": "Customers speak in their own words. Sometimes what they meant only comes out once you hand the build over. Their complaints get written on the work order."},
+{"ru": "🧾 Бланк заказа", "en": "🧾 Work order"},
+{"ru": "Бюджет клиента: ", "en": "Customer's budget: "},
+{"ru": "Пожелания клиент высказал своими словами. Что он имел в виду, выяснится, когда отдашь ему сборку.", "en": "The customer put it in their own words. What they meant will come out when you hand the build over."},
+{"ru": "Сначала включи сборку: клиент берёт только то, что запустилось", "en": "Power on the build first: customers only take what posts"},
+{"ru": "📦 Отдать клиенту", "en": "📦 Hand it over"},
+{"ru": "Запустилась. Теперь можно отдавать клиенту. Или ещё подумать.", "en": "It posts. Now you can hand it over. Or think it over some more."},
+{"ru": "${o.client}: «Это ${money(j.cost)}, а у меня ${money(o.budget)}. Больше нету, хоть карманы выверну.»", "en": "${o.client}: \"That's ${money(j.cost)}, and I've got ${money(o.budget)}. That's all there is. I can turn out my pockets if you like.\""},
+{"ru": "Собери системник под задачу клиента, включи и отдай. Детали оплачивает он, из своего бюджета.", "en": "Build a PC for what the customer needs, power it on and hand it over. The parts come out of their budget."},
+{"ru": "Свой стенд: собирай что хочешь, никто не торопит и не платит. Цены — по прайсу Палыча, для сравнения.", "en": "Your own bench: build whatever you like. Nobody's rushing you and nobody's paying. Prices are off Palych's price list, for reference."},
+{"ru": "Свой стенд", "en": "Your own bench"},
+{"ru": "Без клиента, без бюджета и без спешки. Собери то, что давно хотел, и посмотри, включится ли.", "en": "No customer, no budget, no rush. Build the thing you've always wanted and see if it posts."}
+]

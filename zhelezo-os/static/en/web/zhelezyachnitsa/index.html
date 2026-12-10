@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iron Lady-sama | A PC Enthusiast's Blog</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b2140; --paper:#fffaf5; --sakura:#ffb7d5; --sky:#9fd8ff;
+    --lemon:#fff3a8; --mint:#b8f0d8; --grape:#cdb8ff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); font-family:"Rubik","Trebuchet MS",system-ui,sans-serif; line-height:1.55;
+    background-color:var(--sky);
+    background-image:radial-gradient(rgba(255,255,255,.55) 22%, transparent 24%);
+    background-size:18px 18px;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:24px 16px 64px; position:relative; z-index:1}
+  .panel{
+    background:var(--paper); border:4px solid var(--ink); border-radius:14px;
+    box-shadow:8px 8px 0 var(--ink); padding:22px; margin-bottom:34px;
+  }
+  h1,h2{margin:0 0 10px; font-weight:800; line-height:1.1}
+  h1{font-size:clamp(2rem,6vw,3.6rem)}
+  h2{font-size:1.7rem; display:inline-block; background:var(--lemon); border:3px solid var(--ink); padding:2px 12px; transform:rotate(-1.5deg)}
+  a{color:inherit}
+
+  
+  .hero{display:grid; grid-template-columns:240px 1fr; gap:26px; align-items:center; background:var(--sakura)}
+  .avatar{cursor:pointer; background:var(--paper); border:4px solid var(--ink); border-radius:50%; width:240px; height:240px; overflow:hidden; box-shadow:5px 5px 0 var(--ink)}
+  .avatar svg{width:100%; height:100%; display:block}
+  .avatar:focus-visible{outline:4px solid var(--ink); outline-offset:4px}
+  .eyes{transform-origin:120px 112px; animation:blink 5s infinite}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+  .bubble{
+    position:relative; background:#fff; border:3px solid var(--ink); border-radius:18px;
+    padding:12px 16px; margin-top:14px; font-weight:600; min-height:3.6em;
+  }
+  .bubble::before{content:""; position:absolute; left:-17px; top:22px; border:10px solid transparent; border-right:14px solid var(--ink)}
+  .bubble::after{content:""; position:absolute; left:-11px; top:25px; border:7px solid transparent; border-right:10px solid #fff}
+  .hint{font-size:.85rem; opacity:.75; margin:8px 0 0}
+
+  
+  .stats{display:grid; gap:14px}
+  .stat{display:grid; grid-template-columns:190px 1fr 70px; gap:12px; align-items:center; font-weight:600}
+  .bar{height:20px; border:3px solid var(--ink); border-radius:12px; background:#fff; overflow:hidden}
+  .bar i{display:block; height:100%; background:var(--c,var(--sakura)); border-right:3px solid var(--ink)}
+  .num{text-align:right}
+
+  
+  .quests{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; margin-top:6px}
+  .quest{border:3px solid var(--ink); border-radius:10px; padding:14px; background:var(--c); box-shadow:4px 4px 0 var(--ink)}
+  .quest:nth-child(1){--c:var(--mint)} .quest:nth-child(2){--c:var(--lemon)} .quest:nth-child(3){--c:var(--grape)} .quest:nth-child(4){--c:var(--sakura)}
+  .quest h3{margin:0 0 6px; font-size:1.1rem}
+  .quest p{margin:0; font-size:.95rem}
+  .rank{display:inline-block; margin-top:8px; font-weight:800; font-size:.85rem; border:2px solid var(--ink); border-radius:20px; padding:0 10px; background:#fff}
+
+  
+  .chat{display:grid; gap:10px; margin-top:10px}
+  .msg{max-width:78%; padding:10px 14px; border:3px solid var(--ink); border-radius:16px; font-weight:600}
+  .me{background:var(--sky); justify-self:start}
+  .it{background:var(--lemon); justify-self:end}
+
+  
+  .btnrow{display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:12px}
+  button.big{
+    font:inherit; font-weight:800; font-size:1.1rem; color:var(--ink); background:var(--mint);
+    border:4px solid var(--ink); border-radius:12px; padding:12px 20px; cursor:pointer; box-shadow:5px 5px 0 var(--ink);
+  }
+  button.big:hover{background:var(--lemon)}
+  button.big:active{transform:translate(4px,4px); box-shadow:1px 1px 0 var(--ink)}
+  button.big:focus-visible{outline:4px solid var(--ink); outline-offset:4px}
+  #verdict{font-weight:600; min-height:1.6em}
+
+  footer{text-align:center; font-weight:600}
+
+  
+  .petal{position:fixed; top:-30px; z-index:0; pointer-events:none; width:14px; height:11px; background:var(--sakura); border:2px solid var(--ink); border-radius:80% 0 80% 0; animation:fall linear infinite}
+  @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
+
+  @media (max-width:700px){
+    .hero{grid-template-columns:1fr; justify-items:center; text-align:center}
+    .bubble{text-align:left}
+    .bubble::before,.bubble::after{display:none}
+    .stat{grid-template-columns:1fr 60px}
+    .stat .bar{grid-column:1 / -1; order:3}
+    .msg{max-width:94%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .eyes{animation:none} .petal{display:none} html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="panel hero">
+    <div class="avatar" id="avatar" role="button" tabindex="0" aria-label="Give the avatar a headpat">
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <rect width="240" height="240" fill="#ffe3ef"/>
+        
+        <path d="M52 100 C10 120 14 200 40 228 C58 200 58 150 74 118Z" fill="#7bb8ff" stroke="#2b2140" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M188 100 C230 120 226 200 200 228 C182 200 182 150 166 118Z" fill="#7bb8ff" stroke="#2b2140" stroke-width="5" stroke-linejoin="round"/>
+        
+        <rect x="104" y="170" width="32" height="34" fill="#ffe0cf" stroke="#2b2140" stroke-width="5"/>
+        <path d="M50 240 C56 196 90 190 120 196 C150 190 184 196 190 240Z" fill="#fff" stroke="#2b2140" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M104 196 L120 214 L136 196" fill="#ff7aa8" stroke="#2b2140" stroke-width="4" stroke-linejoin="round"/>
+        
+        <ellipse cx="120" cy="116" rx="64" ry="62" fill="#ffe9dc" stroke="#2b2140" stroke-width="5"/>
+        
+        <path d="M54 112 C50 50 96 34 124 40 C166 36 194 66 186 112 C176 84 160 70 142 66 C120 84 84 88 54 112Z" fill="#7bb8ff" stroke="#2b2140" stroke-width="5" stroke-linejoin="round"/>
+        
+        <path d="M46 118 C36 40 204 40 194 118" fill="none" stroke="#2b2140" stroke-width="9" stroke-linecap="round"/>
+        <rect x="32" y="102" width="26" height="44" rx="10" fill="#ff7aa8" stroke="#2b2140" stroke-width="5"/>
+        <rect x="182" y="102" width="26" height="44" rx="10" fill="#ff7aa8" stroke="#2b2140" stroke-width="5"/>
+        
+        <g class="eyes">
+          <ellipse cx="94" cy="118" rx="15" ry="20" fill="#fff" stroke="#2b2140" stroke-width="4"/>
+          <ellipse cx="146" cy="118" rx="15" ry="20" fill="#fff" stroke="#2b2140" stroke-width="4"/>
+          <ellipse cx="96" cy="122" rx="10" ry="14" fill="#5a3ea8"/>
+          <ellipse cx="144" cy="122" rx="10" ry="14" fill="#5a3ea8"/>
+          <circle cx="92" cy="115" r="5" fill="#fff"/><circle cx="140" cy="115" r="5" fill="#fff"/>
+          <circle cx="99" cy="128" r="2.5" fill="#fff"/><circle cx="147" cy="128" r="2.5" fill="#fff"/>
+        </g>
+        
+        <ellipse cx="76" cy="146" rx="10" ry="5" fill="#ff9ab8" opacity=".7"/>
+        <ellipse cx="164" cy="146" rx="10" ry="5" fill="#ff9ab8" opacity=".7"/>
+        <path id="mouth" d="M110 152 Q120 162 130 152" fill="none" stroke="#2b2140" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Iron Lady-sama</h1>
+      <p>I build PCs, poke around in the BIOS and talk to my fans. My place is home to more cables than any one person needs, plus exactly one "leftover" bolt after every build.</p>
+      <div class="bubble" id="bubble" aria-live="polite">Nya! I'm here. Wanna talk hardware?</div>
+      <p class="hint">Poke the avatar and she'll say something.</p>
+    </div>
+  </header>
+
+  <section class="panel" id="stats">
+    <h2>My stats</h2>
+    <div class="stats">
+      <div class="stat"><span>Enthusiasm level</span><div class="bar"><i style="width:100%;--c:var(--sakura)"></i></div><span class="num">∞</span></div>
+      <div class="stat"><span>Coffee reserves</span><div class="bar"><i style="width:12%;--c:var(--lemon)"></i></div><span class="num">12%</span></div>
+      <div class="stat"><span>Patience during a BIOS flash</span><div class="bar"><i style="width:34%;--c:var(--mint)"></i></div><span class="num">34%</span></div>
+      <div class="stat"><span>Free space on the SSD</span><div class="bar"><i style="width:3%;--c:var(--grape)"></i></div><span class="num">3%</span></div>
+      <div class="stat"><span>Faith that "it'll fix itself"</span><div class="bar"><i style="width:77%;--c:var(--sky)"></i></div><span class="num">77%</span></div>
+    </div>
+  </section>
+
+  <section class="panel" id="quests">
+    <h2>Quest board</h2>
+    <div class="quests">
+      <article class="quest"><h3>Quest: "It Won't Turn On"</h3><p>Check the outlet. Then the cable. Then wish you had checked the outlet first.</p><span class="rank">Rank E</span></article>
+      <article class="quest"><h3>Quest: "Just a Couple of Cables, Nice and Tidy"</h3><p>Cable routing behind the back panel. Nobody will ever see it, but I'll know.</p><span class="rank">Rank B</span></article>
+      <article class="quest"><h3>Quest: "Overclock the RAM"</h3><p>Bump the frequency by 200 MHz. Get a blue screen. Put it back. Repeat.</p><span class="rank">Rank A</span></article>
+      <article class="quest"><h3>Quest: "Flash the Chip"</h3><p>Seat the clip, hold your breath, hit "Write". Flash and pray.</p><span class="rank">Rank S</span></article>
+    </div>
+  </section>
+
+  <section class="panel" id="support">
+    <h2>Chats with tech support</h2>
+    <div class="chat">
+      <div class="msg me">My internet isn't working.</div>
+      <div class="msg it">Have you tried turning it off and on again?</div>
+      <div class="msg me">I turned the router off and on again. Three times.</div>
+      <div class="msg it">And the PC?</div>
+      <div class="msg me">I've been in hardware for 15 years, senpai...</div>
+      <div class="msg it">Then check the cable.</div>
+      <div class="msg me">...the cable was lying on the floor. We are not going to talk about it.</div>
+    </div>
+  </section>
+
+  <section class="panel" id="button">
+    <h2>The most important button</h2>
+    <p>Press it to find out whether you should update your GPU driver right now.</p>
+    <div class="btnrow">
+      <button class="big" id="verdictBtn" type="button">Ask the oracle</button>
+      <div id="verdict" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer class="panel">
+    <p style="margin:0">This site was thrown together in one evening and runs on a prayer and a single nginx. 🌸<br>
+    If it's down, that's not a bug, it's a feature: "rest mode".</p>
+  </footer>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
