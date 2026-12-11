@@ -11,7 +11,9 @@
 
 ### [▶ Power on IronOS][demo-en] · [ЖелезоOS по-русски][demo]
 
-> **About this project.** IronOS was built as an experiment: a way to find out what Claude Code and the current models, Claude Opus 5.5 and Claude Fable 5.2, can actually do. The site first ran on a real server. Later the project was frozen and reworked into the showcase you see here, so that it could live on GitHub as an interesting exhibit of what Claude Code is capable of.
+> **About this project.** IronOS was conceived as a website on a real web server, not as a page on GitHub. It ran on its own domain: a small Linux server with nginx in front and a Python backend behind it. Server-tan felt that machine's actual CPU, memory, network and temperature, and every visitor shared one Server-tan, one guestbook, one hall of fame and one gallery, and saw the cursors of the other guests live.
+>
+> It was also an experiment: a way to find out what Claude Code and the current models, Claude Opus 5.5 and Claude Fable 5.2, can actually do. Later the project was frozen and reworked into the showcase you see here, so that it could live on GitHub as an exhibit of what Claude Code is capable of. GitHub Pages only serves files, so the server's part is now simulated right in your browser. The backend is still in the repository, and [The showcase and the live server](#the-showcase-and-the-live-server-what-changed) explains what changed.
 
 The original site is Russian and is called ЖелезоOS ("zhelezo" means both iron and hardware). IronOS is its full English localization. This page uses the English names.
 
@@ -615,7 +617,9 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 ### [▶ Включить ЖелезоOS][demo] · [IronOS in English][demo-en]
 
-> **О проекте.** ЖелезоOS делалась как эксперимент: хотелось оценить, на что на самом деле способны Claude Code и современные модели, Claude Opus 5.5 и Claude Fable 5.2. Сначала сайт работал на настоящем сервере. Потом проект был заморожен и переделан в витрину в нынешнем виде, чтобы лежать на GitHub как интересный экспонат возможностей Claude Code.
+> **О проекте.** ЖелезоOS задумывалась как сайт на настоящем веб-сервере, а не как страница на GitHub. Она работала на собственном домене: небольшой сервер на Linux, впереди nginx, за ним бэкенд на Python. Сервер-тян чувствовала настоящие процессор, память, сеть и температуру этой машины, а все посетители делили одну Сервер-тян, одну гостевую книгу, один зал славы и одну галерею и видели курсоры других гостей вживую.
+>
+> Заодно это был эксперимент: хотелось оценить, на что на самом деле способны Claude Code и современные модели, Claude Opus 5.5 и Claude Fable 5.2. Потом проект был заморожен и переделан в витрину в нынешнем виде, чтобы лежать на GitHub как экспонат возможностей Claude Code. GitHub Pages умеет только отдавать файлы, поэтому роль сервера теперь играет имитация прямо в твоём браузере. Бэкенд остался в репозитории, а что изменилось — в разделе [Витрина и живой сервер](#витрина-и-живой-сервер-что-изменилось).
 
 ## Содержание
 
