@@ -5,7 +5,7 @@
 
 **A retro operating system that lives in your browser.** A power button, POST, BIOS Setup, a desktop with windows, 27 programs, five websites inside a built-in browser, an 8-bit console, a PC repair simulator, four quests and 69 achievements. And Server-tan: a tamagotchi that used to feel a real server.
 
-**English** · [Русский](#ru)
+**🇬🇧 English** · [🇷🇺 Русский](#ru)
 
 ![The IronOS desktop: Server-tan's window and the nyash terminal](docs/screenshots/en-desktop.jpg)
 
@@ -611,7 +611,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 **Ретро-операционная система, которая живёт в браузере.** Кнопка питания, POST, BIOS Setup, рабочий стол с окнами, 27 программ, пять сайтов во встроенном браузере, восьмибитная приставка, симулятор ремонта компьютеров, четыре квеста, 69 достижений. И Сервер-тян: тамагочи, которая чувствовала настоящий сервер.
 
-[English](#en) · **Русский**
+[🇬🇧 English](#en) · **🇷🇺 Русский**
 
 ![Рабочий стол ЖелезоOS: окно Сервер-тян и терминал nyash](docs/screenshots/ru-desktop.jpg)
 
