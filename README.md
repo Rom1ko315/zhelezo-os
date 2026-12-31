@@ -585,6 +585,8 @@ IronOS is distributed under the [GNU Affero General Public License, version 3](L
 
 In short: you may run, study, modify and redistribute the project. A modified version has to stay open under the same license, including when it is not handed out but simply run as a website for other people.
 
+**Server-tan (her name, her look, her drawings) is a character of [Rom1ko315](https://github.com/Rom1ko315), created with the help of AI: Claude drew her.** She has a license of her own, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may use her and change her, in commercial work too, as long as you say whose character she is and note your changes. For example: “Server-tan by Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0”. The program code, including the code that shows her, stays under the AGPL.
+
 Third-party material in the repository keeps its own licenses, both compatible with the AGPL:
 
 - the country-flag font `TwemojiCountryFlags.woff2`: code under MIT, flag artwork under CC BY 4.0; the license text sits next to the font;
@@ -1188,6 +1190,8 @@ node tools/buildcheck.mjs      # баланс сборок под заказ
 ЖелезоOS распространяется по лицензии [GNU Affero General Public License версии 3](LICENSE) (AGPL-3.0).
 
 Коротко: проект можно запускать, изучать, изменять и распространять. Изменённая версия должна оставаться открытой под той же лицензией, в том числе если её не раздают, а просто держат как сайт для других людей.
+
+**Сервер-тян (имя, внешность, рисунки) — персонаж [Rom1ko315](https://github.com/Rom1ko315), создана с помощью ИИ: её нарисовал Claude.** У неё своя лицензия, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ru): её можно брать и переделывать, в том числе для коммерческих работ, если указать, чей это персонаж, и отметить свои изменения. Например: «Сервер-тян, автор Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0». Программный код, в том числе тот, что её показывает, остаётся под AGPL.
 
 Сторонние материалы в репозитории сохраняют свои лицензии, обе совместимы с AGPL:
 
