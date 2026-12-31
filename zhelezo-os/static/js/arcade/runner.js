@@ -1,4 +1,5 @@
 // «Бег по плате»: Сервер-тян бежит по материнке
+// Её спрайты — персонаж Rom1ko315, AGPL на них не распространяется: условия в CHARACTER.md в корне репозитория.
 import { W, H, PAL, spr, rect, text, hit, rnd, pad0, SFX } from './engine.js';
 
 const GROUND = 140;

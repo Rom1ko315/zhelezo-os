@@ -581,9 +581,11 @@ The solutions to the repairs and the builds are not given here: the forum inside
 
 ## License
 
-IronOS is distributed under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0).
+The IronOS code is distributed under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0). Server-tan is not covered by it: see below.
 
-In short: you may run, study, modify and redistribute the project. A modified version has to stay open under the same license, including when it is not handed out but simply run as a website for other people.
+In short: you may run, study, modify and redistribute the code. A modified version has to stay open under the same license, including when it is not handed out but simply run as a website for other people.
+
+**Server-tan** (her name, appearance and drawings) is a character by Rom1ko315, created with the help of AI. The AGPL does not cover her. Screenshots and fan art are allowed with credit to the author; anything else requires permission. Details are in [CHARACTER.md](CHARACTER.md).
 
 Third-party material in the repository keeps its own licenses, both compatible with the AGPL:
 
@@ -1185,9 +1187,11 @@ node tools/buildcheck.mjs      # баланс сборок под заказ
 
 ## Лицензия
 
-ЖелезоOS распространяется по лицензии [GNU Affero General Public License версии 3](LICENSE) (AGPL-3.0).
+Код ЖелезоOS распространяется по лицензии [GNU Affero General Public License версии 3](LICENSE) (AGPL-3.0). На Сервер-тян она не распространяется, о ней ниже.
 
-Коротко: проект можно запускать, изучать, изменять и распространять. Изменённая версия должна оставаться открытой под той же лицензией, в том числе если её не раздают, а просто держат как сайт для других людей.
+Коротко: код можно запускать, изучать, изменять и распространять. Изменённая версия должна оставаться открытой под той же лицензией, в том числе если её не раздают, а просто держат как сайт для других людей.
+
+**Сервер-тян** (имя, внешность, рисунки) — персонаж Rom1ko315, создан с помощью ИИ. AGPL на неё не распространяется. Скриншоты и фан-арт можно с указанием автора, остальное по согласованию. Подробности в [CHARACTER.md](CHARACTER.md).
 
 Сторонние материалы в репозитории сохраняют свои лицензии, обе совместимы с AGPL:
 
