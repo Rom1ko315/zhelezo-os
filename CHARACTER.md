@@ -6,12 +6,17 @@
 
 Server-tan (her name, appearance and drawings) is a character by [Rom1ko315](https://github.com/Rom1ko315), created with the help of AI.
 
-**The AGPL does not cover her.** The [LICENSE](LICENSE) file applies to the IronOS code; Server-tan is not part of the material licensed under it.
+She is licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0, [full text](https://creativecommons.org/licenses/by/4.0/legalcode)). The AGPL in the [LICENSE](LICENSE) file applies to the IronOS code, not to her.
 
-- **Allowed, with credit to the author:** screenshots and fan art. For example: "Server-tan is a character by Rom1ko315, https://github.com/Rom1ko315/zhelezo-os".
-- **Everything else requires the author's permission.** To ask, open an [issue](https://github.com/Rom1ko315/zhelezo-os/issues).
+In short, you may share, change and use her in your own projects, including commercial ones, as long as you:
 
-If you publish your own version of IronOS, replace Server-tan with your own character or get permission first. The code around her stays under the AGPL.
+- credit the author;
+- link to the license;
+- say so if you changed anything.
+
+For example: "Server-tan by Rom1ko315 (https://github.com/Rom1ko315/zhelezo-os), CC BY 4.0". If you changed her, add "modified".
+
+This is a summary; the license text is what counts.
 
 Where her drawings are (paths inside `zhelezo-os/static/`, plus the same files in the English build, `zhelezo-os/static/en/`):
 
@@ -24,12 +29,17 @@ Where her drawings are (paths inside `zhelezo-os/static/`, plus the same files i
 
 Сервер-тян (имя, внешность, рисунки) — персонаж [Rom1ko315](https://github.com/Rom1ko315), создан с помощью ИИ.
 
-**AGPL на неё не распространяется.** Файл [LICENSE](LICENSE) относится к коду ЖелезоOS; Сервер-тян не входит в материалы, которые по нему лицензируются.
+Она распространяется по лицензии [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/deed.ru) (CC BY 4.0, [полный текст](https://creativecommons.org/licenses/by/4.0/legalcode)). AGPL из файла [LICENSE](LICENSE) относится к коду ЖелезоOS, а не к ней.
 
-- **Можно с указанием автора:** скриншоты и фан-арт. Например: «Сервер-тян — персонаж Rom1ko315, https://github.com/Rom1ko315/zhelezo-os».
-- **Всё остальное — по согласованию с автором.** Чтобы спросить, откройте [issue](https://github.com/Rom1ko315/zhelezo-os/issues).
+Коротко: её можно распространять, изменять и использовать в своих проектах, в том числе коммерческих, если вы:
 
-Если вы публикуете свою версию ЖелезоOS, замените Сервер-тян своим персонажем или сначала получите разрешение. Код вокруг неё остаётся под AGPL.
+- указали автора;
+- дали ссылку на лицензию;
+- отметили, что внесли изменения, если они есть.
+
+Например: «Сервер-тян, автор Rom1ko315 (https://github.com/Rom1ko315/zhelezo-os), CC BY 4.0». Если вы её изменили, добавьте «с изменениями».
+
+Это краткий пересказ, юридическую силу имеет текст лицензии.
 
 Где лежат её рисунки (пути внутри `zhelezo-os/static/` и те же файлы в английской сборке, `zhelezo-os/static/en/`):
 

@@ -414,6 +414,6 @@ registerApp({
         h('div', {}, `Mode: ${live.mode === 'live' ? 'connected to the real server' : live.wasLive ? 'demo' : 'standalone (a showcase with no server)'}`))),
       h('p', { style: { margin: 0 } }, 'A retro OS in the browser by Iron Lady-sama. No frameworks, no images: everything is drawn in code, all music is synthesized on the fly, the backend is plain Python.'),
       h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Built together with Claude Code. Country flags: Twemoji (CC-BY 4.0). Radio: Radio Paradise; Claude FM is Anthropic\'s stream on YouTube. Weather: Open-Meteo. Land outlines on the radar: Natural Earth (public domain).'),
-      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'The source code is open: ', h('a', { href: 'https://github.com/Rom1ko315/zhelezo-os', target: '_blank', rel: 'noopener' }, 'github.com/Rom1ko315/zhelezo-os'), '. Code license: GNU AGPL version 3. Server-tan is a character by Rom1ko315, created with the help of AI and not covered by the AGPL: see CHARACTER.md for the terms.')));
+      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'The source code is open: ', h('a', { href: 'https://github.com/Rom1ko315/zhelezo-os', target: '_blank', rel: 'noopener' }, 'github.com/Rom1ko315/zhelezo-os'), '. Code license: GNU AGPL version 3. Server-tan is a character by Rom1ko315, created with the help of AI and licensed under CC BY 4.0: see CHARACTER.md for details.')));
   },
 });

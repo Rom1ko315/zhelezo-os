@@ -585,7 +585,7 @@ The IronOS code is distributed under the [GNU Affero General Public License, ver
 
 In short: you may run, study, modify and redistribute the code. A modified version has to stay open under the same license, including when it is not handed out but simply run as a website for other people.
 
-**Server-tan** (her name, appearance and drawings) is a character by Rom1ko315, created with the help of AI. The AGPL does not cover her. Screenshots and fan art are allowed with credit to the author; anything else requires permission. Details are in [CHARACTER.md](CHARACTER.md).
+**Server-tan** (her name, appearance and drawings) is a character by Rom1ko315, created with the help of AI. The AGPL does not cover her: she is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may use and change her freely, including commercially, with credit to the author. Details are in [CHARACTER.md](CHARACTER.md).
 
 Third-party material in the repository keeps its own licenses, both compatible with the AGPL:
 
@@ -1191,7 +1191,7 @@ node tools/buildcheck.mjs      # баланс сборок под заказ
 
 Коротко: код можно запускать, изучать, изменять и распространять. Изменённая версия должна оставаться открытой под той же лицензией, в том числе если её не раздают, а просто держат как сайт для других людей.
 
-**Сервер-тян** (имя, внешность, рисунки) — персонаж Rom1ko315, создан с помощью ИИ. AGPL на неё не распространяется. Скриншоты и фан-арт можно с указанием автора, остальное по согласованию. Подробности в [CHARACTER.md](CHARACTER.md).
+**Сервер-тян** (имя, внешность, рисунки) — персонаж Rom1ko315, создан с помощью ИИ. AGPL на неё не распространяется: её лицензия — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ru). Её можно свободно использовать и изменять, в том числе в коммерческих проектах, с указанием автора. Подробности в [CHARACTER.md](CHARACTER.md).
 
 Сторонние материалы в репозитории сохраняют свои лицензии, обе совместимы с AGPL:
 
