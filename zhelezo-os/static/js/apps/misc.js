@@ -411,6 +411,6 @@ registerApp({
         h('div', {}, `Режим: ${live.mode === 'live' ? 'подключена к настоящему серверу' : live.wasLive ? 'демо' : 'автономный (витрина без сервера)'}`))),
       h('p', { style: { margin: 0 } }, 'Ретро-ОС в браузере от Железячницы-сама. Без фреймворков и без картинок: всё нарисовано кодом, вся музыка синтезируется на лету, бэкенд написан на чистом Python.'),
       h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Собрано вместе с Claude Code. Флаги стран — Twemoji (CC-BY 4.0). Радио — Radio Paradise, Claude FM — эфир Anthropic на YouTube. Погода — Open-Meteo. Очертания суши на радаре — Natural Earth (общественное достояние).'),
-      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Исходный код открыт: ', h('a', { href: 'https://github.com/Rom1ko315/zhelezo-os', target: '_blank', rel: 'noopener' }, 'github.com/Rom1ko315/zhelezo-os'), '. Лицензия — GNU AGPL версии 3.')));
+      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Исходный код открыт: ', h('a', { href: 'https://github.com/Rom1ko315/zhelezo-os', target: '_blank', rel: 'noopener' }, 'github.com/Rom1ko315/zhelezo-os'), '. Лицензия кода — GNU AGPL версии 3. Сервер-тян — персонаж Rom1ko315, создан с помощью ИИ, лицензия CC BY 4.0: подробности в файле CHARACTER.md.')));
   },
 });

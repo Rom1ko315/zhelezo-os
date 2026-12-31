@@ -1,4 +1,5 @@
 // Сервер-тян в SVG. Выражение лица переключается data-атрибутами.
+// Рисунок — персонаж Rom1ko315, лицензия CC BY 4.0, не AGPL: условия в CHARACTER.md в корне репозитория.
 const INK = '#2b2140';
 
 export function avatarSVG(cls = '') {
