@@ -1,0 +1,78 @@
+/* Ретро-вирус и антивирус «Доктор Болт» (js/wow/prank.js). Палитра своя: вирус 2004 года одинаков в любую эпоху и тему */
+.pr-box{--line:#2b2140; --shadow:#2b2140; --ink:#2b2140; color:var(--ink); font-family:"Twemoji Country Flags","Rubik","Trebuchet MS",system-ui,sans-serif; text-shadow:none; letter-spacing:normal; line-height:1.35}
+.pr-box button{font:inherit; color:inherit; cursor:pointer}
+.pr-box button:focus-visible{outline:3px solid #7a4fd0; outline-offset:2px}
+body.pr-on #desktop iframe{pointer-events:none}
+#wow-prank-back canvas,#wow-prank-front canvas{position:absolute; left:0; top:0; display:block}
+#wow-prank-ui>*{pointer-events:auto}
+
+/* ------------------------------------------------------------ «установка» */
+.pr-win{position:absolute; left:50%; top:42%; width:min(430px,calc(100% - 24px)); transform:translate(-50%,-50%); border:3px solid var(--ink); border-radius:12px; overflow:hidden; background:#fffaf5; box-shadow:7px 7px 0 var(--ink); animation:prPop .18s ease-out}
+@keyframes prPop{from{transform:translate(-50%,-46%) scale(.94); opacity:0}}
+.pr-win header{display:flex; align-items:center; gap:8px; padding:5px 6px 5px 12px; background:#ffe14d; border-bottom:3px solid var(--ink)}
+.pr-win header b{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pr-x{flex:none; width:30px; height:28px; display:grid; place-items:center; padding:0; border:2px solid var(--ink); border-radius:7px; background:#fff; font-weight:800; line-height:1}
+.pr-x:hover{background:#ff8fa8}
+.pr-in{padding:16px 16px 12px; display:grid; gap:12px}
+.pr-stick svg{display:block; width:100%}
+.pr-chip{opacity:.13} .pr-chip.on{opacity:1} .pr-chip :is(.legs,.eye){opacity:0}
+.pr-chip.wake{animation:prWake .32s steps(2) infinite; animation-delay:calc(var(--i)*-.07s)} .pr-chip.wake :is(.legs,.eye){opacity:1}
+@keyframes prWake{50%{transform:translateY(-3px)}}
+.pr-bar{height:20px; border:3px solid var(--ink); border-radius:7px; overflow:hidden; background:#fff}
+.pr-bar i{display:block; height:100%; width:0; background:repeating-linear-gradient(90deg,#ff8fbd 0 12px,#ffb7d5 12px 18px)}
+.pr-row{display:flex; gap:12px; align-items:baseline; justify-content:space-between} .pr-row p{margin:0; font-weight:600} .pr-row b{flex:none; font-size:1.2rem; font-variant-numeric:tabular-nums}
+.pr-win footer,.pr-tag{padding:4px 12px; text-align:center; font-size:.78rem; font-weight:700; background:#b8f0d8; border-top:3px solid var(--ink)}
+.pr-win.broken header{background:#ff8fa8} .pr-win.broken .pr-in{padding-bottom:66px}
+.pr-big{display:flex; align-items:center; gap:14px} .pr-big canvas{flex:none} .pr-big p{margin:0; font-size:1.02rem}
+.pr-run{position:absolute; z-index:2; padding:8px 18px; border:3px solid var(--ink); border-radius:10px; background:#9fd8ff; box-shadow:3px 3px 0 var(--ink); font-weight:800!important; white-space:nowrap; transition:left .16s cubic-bezier(.3,1.5,.5,1),top .16s cubic-bezier(.3,1.5,.5,1)}
+.pr-run::before,.pr-run::after{content:""; position:absolute; bottom:-12px; width:5px; height:10px; background:var(--ink); border-radius:0 0 3px 3px} .pr-run::before{left:22%} .pr-run::after{right:22%}
+.pr-run.tired{background:#b8f0d8}
+.pr-stop{position:absolute; right:12px; top:12px; display:flex; align-items:center; gap:9px; padding:5px 12px 5px 6px; border:3px solid var(--ink); border-radius:12px; background:#fffaf5; box-shadow:3px 3px 0 var(--ink); font-weight:700!important; font-size:.88rem!important}
+.pr-stop b{padding:2px 9px; border:2px solid var(--ink); border-radius:7px; background:#fff3a8; box-shadow:0 2px 0 var(--ink); font-size:.8rem}
+.pr-stop:hover{background:#ffe3ee}
+
+/* ------------------------------------------------------------ доктор, банка, Сервер-тян */
+.pr-hud{position:absolute; left:50%; bottom:calc(var(--taskbar-h) + 12px); transform:translateX(-50%); width:min(720px,calc(100% - 24px)); display:flex; align-items:stretch; gap:12px; padding:8px 12px 8px 122px; border:3px solid var(--ink); border-radius:16px; background:#fffaf5; box-shadow:6px 6px 0 var(--ink); user-select:none; -webkit-user-select:none; animation:prIn .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes prIn{from{transform:translate(-50%,170%)}}
+.pr-doc{position:absolute; left:-8px; bottom:0; width:132px} .pr-doc svg{display:block; width:100%; overflow:visible}
+.pr-net{transform-origin:122px 138px; animation:prNet 1.3s ease-in-out infinite} @keyframes prNet{50%{transform:rotate(-9deg)}}
+.pr-mid{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px} .pr-mid header{display:flex; gap:8px; align-items:baseline} .pr-mid header b{font-size:1.05rem} .pr-mid header span{font-size:.76rem; color:#6b5f86; font-weight:600}
+.pr-say{flex:1; margin:0; min-height:2.7em; font-weight:600; font-size:.95rem} .pr-say.pop{animation:prSay .2s ease-out} @keyframes prSay{from{transform:translateY(5px); opacity:.2}}
+.pr-time{height:13px; border:2px solid var(--ink); border-radius:7px; overflow:hidden; background:#fff} .pr-time i{display:block; height:100%; background:#ffb7d5}
+.pr-jar,.pr-pet{position:relative; flex:none; width:86px; display:grid; justify-items:center; align-content:end; gap:1px; font-weight:800} .pr-jar small,.pr-pet small{font-size:.76rem}
+.pr-glass>b{position:absolute; right:-13px; top:-20px; min-width:25px; padding:0 6px; text-align:center; border:2px solid var(--ink); border-radius:13px; background:#ffe14d; font-size:.9rem}
+.pr-glass{position:relative; width:76px; height:70px; margin-top:12px; border:3px solid var(--ink); border-radius:9px 9px 15px 15px; background:linear-gradient(100deg,rgba(255,255,255,.9) 0 9%,transparent 10%),#cfeffb} .pr-glass canvas{position:absolute; left:-3px; top:-3px}
+.pr-glass::before{content:""; position:absolute; left:3px; right:3px; top:-13px; height:8px; border:3px solid var(--ink); border-radius:5px; background:#ff8fbd}
+.pr-face{width:76px; height:76px; border:3px solid var(--ink); border-radius:50%; overflow:hidden; background:#fff; transition:transform .12s} .pr-face svg{display:block; width:100%; height:100%}
+.pr-hud.aim .pr-pet .pr-face{box-shadow:0 0 0 4px #ff8fbd} .pr-pet.near .pr-face{transform:scale(1.18)}
+.yum{animation:prYum .32s} @keyframes prYum{40%{transform:scale(1.12) rotate(-3deg)}}
+
+/* ------------------------------------------------------------ баннер */
+.pr-ban{position:absolute; right:16px; top:16px; z-index:30; width:min(322px,calc(100% - 32px)); border:4px solid #d6202f; outline:3px solid var(--ink); background:#ffe600; box-shadow:9px 9px 0 rgba(43,33,64,.45); text-align:center; animation:prDrop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes prDrop{from{transform:translateY(-130%) rotate(-5deg)}}
+.pr-ban .pr-tag{margin-right:40px; text-align:left; border:0; border-bottom:3px solid var(--ink); border-right:3px solid var(--ink); padding:8px 7px; white-space:nowrap; font-size:.72rem}
+.pr-ban .pr-x{position:absolute; right:3px; top:2px; width:32px; height:31px; background:#fff}
+.pr-ad{display:flex; align-items:center; gap:6px; padding:12px 12px 6px; background:conic-gradient(from 8deg at 18% 60%,#fff27a 0 10deg,transparent 0 20deg,#fff27a 0 30deg,transparent 0 40deg,#fff27a 0 50deg,transparent 0 60deg,#fff27a 0 70deg,transparent 0 80deg,#fff27a 0 90deg,transparent 0 100deg,#fff27a 0 110deg,transparent 0 120deg,#fff27a 0 130deg,transparent 0 140deg,#fff27a 0 150deg,transparent 0 160deg)}
+.pr-ad div{flex:1; display:grid} .pr-ad small{font-weight:800; color:#b0101e; font-size:.76rem; white-space:nowrap} .pr-ad b{font-size:2.15rem; font-weight:900; line-height:1.02; letter-spacing:-.03em; color:#d6202f; -webkit-text-stroke:1px var(--ink); text-shadow:3px 3px 0 #fff} .pr-ad i{font-style:normal; font-weight:700; font-size:.86rem; color:#1a2f8a}
+.pr-get{display:block; width:calc(100% - 24px); margin:4px 12px 6px; padding:9px; border:3px solid var(--ink); border-radius:8px; background:linear-gradient(#8dff7a,#1fae3a); box-shadow:0 4px 0 var(--ink); font-weight:900!important; font-size:1.12rem!important; animation:prPulse 1.1s ease-in-out infinite}
+.pr-get:hover{filter:brightness(1.08)} .pr-get:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)} @keyframes prPulse{50%{transform:scale(1.025)}}
+.pr-never{padding:3px 8px 8px; border:0; background:none; font-size:.8rem!important; text-decoration:underline; color:#4a3a10!important}
+
+/* ------------------------------------------------------------ отчёт */
+.pr-rep{background:#eef3fb; font-family:Tahoma,Verdana,"Rubik",sans-serif}
+.pr-logo{display:flex; align-items:center; gap:10px; height:86px; padding:0 14px 0 8px; overflow:hidden; color:#fff; background:linear-gradient(100deg,#0b3aa0,#2a78e0 60%,#7fc0ff)} .pr-logo>div:first-child{flex:none; width:88px; align-self:end} .pr-logo svg{display:block; width:100%} .pr-logo .pr-net{animation:none}
+.pr-logo b{display:block; font-size:1.55rem; font-style:italic; letter-spacing:-.02em; text-shadow:2px 2px 0 #06245f} .pr-logo span{font-size:.84rem}
+.pr-sum{display:flex; align-items:center; gap:12px; margin:12px 14px; padding:10px 12px; border:1px solid #5aa35f; background:linear-gradient(#f4fff4,#d5f4d6)} .pr-sum>b{flex:none; width:42px; height:42px; display:grid; place-items:center; border-radius:50%; background:#1f9a3a; color:#fff; font-size:1.5rem} .pr-sum div b{display:block; font-size:1.08rem; color:#0c5a20}
+.pr-sum.meh{border-color:#c79a2e; background:linear-gradient(#fffdf0,#ffeeb8)} .pr-sum.meh>b{background:#b87400} .pr-sum.meh div b{color:#6a4300}
+.pr-rep table{width:calc(100% - 28px); margin:0 14px; border-collapse:collapse; background:#fff; font-size:.88rem} .pr-rep :is(th,td){padding:5px 9px; border:1px solid #b9c9e2; text-align:left; font-weight:400; vertical-align:top} .pr-rep th{width:38%; background:#e3ecfa; color:#123a7a; font-weight:700}
+.pr-foot{margin:10px 14px; font-size:.78rem; color:#4a5570}
+.pr-acts{display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin:0 14px 12px} .pr-acts button{padding:6px 16px; border:1px solid #5b6f95; border-radius:4px; background:linear-gradient(#fff,#dbe5f6)} .pr-acts button:hover{background:linear-gradient(#fffbe8,#ffe28a)} .pr-acts .pr-go{font-weight:700}
+.pr-rep .pr-tag{border-width:1px 0 0}
+
+@media (max-width:700px){
+  .pr-hud{gap:8px; padding:7px 8px 8px 84px; width:calc(100% - 16px); border-radius:13px} .pr-doc{width:92px} .pr-mid header span{display:none} .pr-say{font-size:.82rem; min-height:4em; line-height:1.3}
+  .pr-jar,.pr-pet{width:64px} .pr-glass,.pr-face{transform-origin:50% 100%} .pr-glass{zoom:.8} .pr-face{width:62px; height:62px} .pr-jar small,.pr-pet small{font-size:.7rem}
+  .pr-stop{right:8px; top:44px} .pr-ban{right:50%; transform:translateX(50%); animation:none}
+  .pr-rep th{width:44%}
+}
+@media (prefers-reduced-motion:reduce){ .pr-run{transition:none} }

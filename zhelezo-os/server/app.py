@@ -748,6 +748,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.static(path)
         self.send_json(404, {"error": "not found"})
 
+    # страница сверяет часы по заголовку Date (static/js/wow/nettime.js): его ставит send_response
+    def do_HEAD(self):
+        self.send_response(200)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_POST(self):
         path = urlparse(self.path).path
         ip = self.client_ip()

@@ -5,6 +5,7 @@ import { h, sleep, pick } from '../util.js';
 import { sfx, tone } from '../sound.js';
 import { unlock } from '../achievements.js';
 import { needCss } from '../extra.js';
+import { askCalc } from '../wow/ask-calc.js';
 import { hasPaw, findPaw, meow } from '../os12.js';
 import { money } from '../wallet.js';
 import { PARTS, ORDER, CABLES, fromIds, toIds, analyze, costOf, markOf } from '../pcparts.js';
@@ -33,6 +34,9 @@ export function assembly({ ids = {}, cables: saved = [], save = () => {}, budget
     h('section', { class: 'pc-col asm-box' }, h('h4', {}, '2. Case'), caseEl, h('h4', {}, '3. Plug in cables'), cablesEl),
     h('section', { class: 'pc-col asm-run' }, h('h4', {}, '4. Check and power on'), checks, totals, h('div', { class: 'pc-acts' }, powerBtn, resetBtn, ...extra), screen)));
 
+  
+  el.peek = () => ({ ids: toIds(build), cables: [...cables], cat, booting });
+  const step = code => el.dispatchEvent(new CustomEvent('asm', { detail: code }));
   const keep = () => { save(toIds(build), [...cables]); onChange(); };
 
   function renderTabs() {
@@ -41,7 +45,7 @@ export function assembly({ ids = {}, cables: saved = [], save = () => {}, budget
   }
   function renderList() {
     list.replaceChildren(...PARTS[cat].items.map(it => h('button', { type: 'button', class: 'pc-item' + (build[cat]?.id === it.id ? ' on' : ''),
-      onclick: () => { build[cat] = it; sfx.click(); tone(300, 0.05, { type: 'square', vol: 0.06 }); const next = ORDER.find(k => !build[k]); if (next) cat = next; keep(); renderAll(); } },
+      onclick: () => { if (booting) return; build[cat] = it; sfx.click(); tone(300, 0.05, { type: 'square', vol: 0.06 }); const next = ORDER.find(k => !build[k]); if (next) cat = next; keep(); renderAll(); } },
     h('b', {}, it.name), h('small', {}, it.note), h('span', { class: 'pc-price' }, it.price ? money(it.price) : 'free'))));
   }
   function slot(k, cls) {
@@ -71,7 +75,7 @@ export function assembly({ ids = {}, cables: saved = [], save = () => {}, budget
   function renderCables() {
     const { needCables } = analyze(build, cables);
     cablesEl.replaceChildren(...needCables.map(c => h('button', { type: 'button', class: 'pc-cable' + (cables.has(c.id) ? ' on' : ''),
-      onclick: () => { cables.has(c.id) ? cables.delete(c.id) : cables.add(c.id); tone(cables.has(c.id) ? 700 : 300, 0.06, { type: 'square', vol: 0.05 }); keep(); renderAll(); } },
+      onclick: () => { if (booting) return; cables.has(c.id) ? cables.delete(c.id) : cables.add(c.id); tone(cables.has(c.id) ? 700 : 300, 0.06, { type: 'square', vol: 0.05 }); keep(); renderAll(); } },
     cables.has(c.id) ? '🟢 ' : '⚪ ', c.name)));
     if (!needCables.length) cablesEl.textContent = '—';
   }
@@ -85,7 +89,7 @@ export function assembly({ ids = {}, cables: saved = [], save = () => {}, budget
     checks.replaceChildren(...items);
     const price = costOf(build);
     totals.replaceChildren(
-      h('div', { class: budget && price > budget ? 'asm-over' : '' }, 'Price: ', h('b', {}, money(price)), budget ? ` of ${money(budget)}` : ''),
+      h('div', { class: budget && price > budget ? 'asm-over' : '' }, 'Price: ', h('b', {}, money(price)), budget ? ` of ${money(budget)}` : '', price ? askCalc(ORDER.map(k => build[k]?.price).filter(Boolean).join('+')) : null),
       h('div', {}, 'Power draw: ', h('b', {}, `~${a.draw} W`)),
       h('div', {}, 'IronMark: ', h('b', {}, markOf(build).toLocaleString('en-GB'))));
   }
@@ -98,29 +102,29 @@ export function assembly({ ids = {}, cables: saved = [], save = () => {}, budget
     const out = (txt) => { screen.textContent += txt + '\n'; screen.scrollTop = screen.scrollHeight; };
     screen.textContent = '';
     screen.className = 'pc-screen';
-    const finish = (cls) => { booting = false; powerBtn.disabled = false; if (!alive()) return; screen.classList.add(cls); onBoot(cls); };
+    const finish = (cls) => { booting = false; powerBtn.disabled = false; if (!alive()) return; step(cls); screen.classList.add(cls); onBoot(cls); };
     const wait = async ms => { await sleep(ms); return alive(); };
-    sfx.click();
-    if (a.issues.some(i => i.code === 'missing')) { out('You press the button… but the build isn\'t finished yet.'); out(a.issues[0].t); return finish('dead'); }
-    if (!cables.has('fp')) { out('You press the power button…'); if (!await wait(900)) return finish('dead'); out('…nothing.'); if (!await wait(700)) return finish('dead'); out('The case button isn\'t connected to anything. A classic.'); unlock('blackscreen'); return finish('dead'); }
-    if (a.issues.some(i => i.code === 'psu')) { out('Click!'); tone(90, 0.4, { type: 'sawtooth', vol: 0.12 }); if (!await wait(800)) return finish('dead'); out('Smells burnt. The PSU rode off into the sunset.'); out('Tip: get a PSU with headroom.'); return finish('dead'); }
-    if (!cables.has('atx')) { out('The PSU fan twitched and stopped.'); out('No 24-pin, no start.'); unlock('blackscreen'); return finish('dead'); }
-    out('🌀 The fans spin up…');
+    sfx.click(); step('press');
+    if (a.issues.some(i => i.code === 'missing')) { step('missing'); out('You press the button… but the build isn\'t finished yet.'); out(a.issues[0].t); return finish('dead'); }
+    if (!cables.has('fp')) { step('nofp'); out('You press the power button…'); if (!await wait(900)) return finish('dead'); out('…nothing.'); if (!await wait(700)) return finish('dead'); out('The case button isn\'t connected to anything. A classic.'); unlock('blackscreen'); return finish('dead'); }
+    if (a.issues.some(i => i.code === 'psu')) { step('psu'); out('Click!'); tone(90, 0.4, { type: 'sawtooth', vol: 0.12 }); if (!await wait(800)) return finish('dead'); out('Smells burnt. The PSU rode off into the sunset.'); out('Tip: get a PSU with headroom.'); return finish('dead'); }
+    if (!cables.has('atx')) { step('noatx'); out('The PSU fan twitched and stopped.'); out('No 24-pin, no start.'); unlock('blackscreen'); return finish('dead'); }
+    out('🌀 The fans spin up…'); step('spin');
     if (!await wait(900)) return finish('dead');
-    if (!cables.has('eps')) { out(''); out('Fans are spinning. RGB is on. The screen… is black.'); if (!await wait(1200)) return finish('black'); out('You forgot the 8-pin CPU power. It happens to the best of us.'); unlock('blackscreen'); return finish('black'); }
-    if (a.issues.some(i => i.code === 'socket')) { out('The CPU wouldn\'t drop into the socket. You pushed, of course… Now the pins are bent.'); return finish('dead'); }
-    if (a.issues.some(i => i.code === 'ram')) { out('The RAM sticks wouldn\'t go into the slots. The board beeps:'); for (let i = 0; i < 3; i++) { tone(880, 0.35, { vol: 0.1, at: i * 0.5 }); } if (!await wait(1600)) return finish('dead'); out('beeep… beeep… beeep — no memory'); return finish('dead'); }
-    if (a.issues.some(i => i.code === 'video')) { out('The system is running, but there\'s no display: nothing to put out a picture with.'); unlock('blackscreen'); return finish('black'); }
-    if (b.gpu?.pins && !cables.has('pcie')) { out('The screen lights up with a message:'); out('"Please connect the PCIe power cable(s) for this graphics card". The card is offended.'); return finish('dead'); }
+    if (!cables.has('eps')) { step('noeps'); out(''); out('Fans are spinning. RGB is on. The screen… is black.'); if (!await wait(1200)) return finish('black'); out('You forgot the 8-pin CPU power. It happens to the best of us.'); unlock('blackscreen'); return finish('black'); }
+    if (a.issues.some(i => i.code === 'socket')) { step('socket'); out('The CPU wouldn\'t drop into the socket. You pushed, of course… Now the pins are bent.'); return finish('dead'); }
+    if (a.issues.some(i => i.code === 'ram')) { step('ram'); out('The RAM sticks wouldn\'t go into the slots. The board beeps:'); for (let i = 0; i < 3; i++) { tone(880, 0.35, { vol: 0.1, at: i * 0.5 }); } if (!await wait(1600)) return finish('dead'); out('beeep… beeep… beeep — no memory'); return finish('dead'); }
+    if (a.issues.some(i => i.code === 'video')) { step('video'); out('The system is running, but there\'s no display: nothing to put out a picture with.'); unlock('blackscreen'); return finish('black'); }
+    if (b.gpu?.pins && !cables.has('pcie')) { step('nopcie'); out('The screen lights up with a message:'); out('"Please connect the PCIe power cable(s) for this graphics card". The card is offended.'); return finish('dead'); }
     if (a.issues.some(i => i.code === 'm2')) { out('There\'s nowhere to put the SSD. It\'s lying next to the case.'); }
-    sfx.beep();
+    sfx.beep(); step('bios');
     out('IronBIOS: POST... OK');
     if (!await wait(500)) return finish('dead');
     out(`CPU: ${b.cpu.name}`); out(`Memory: ${b.ram.name}`); out(`Video: ${b.gpu.id === 'none' ? 'integrated graphics' : b.gpu.name}`);
     if (!await wait(600)) return finish('dead');
     const noDisk = (b.disk.bus === 'SATA' && !cables.has('sata')) || a.issues.some(i => i.code === 'm2');
-    if (noDisk) { out(''); out('No boot device found. Please insert a floppy.'); out('(the drive isn\'t connected)'); return finish('black'); }
-    if (a.issues.some(i => i.code === 'cool')) { out('Loading IronOS...'); if (!await wait(900)) return finish('dead'); out('🔥 CPU temperature: 101 °C!'); out('Emergency shutdown. The cooler clearly can\'t keep up.'); return finish('dead'); }
+    if (noDisk) { step('nodisk'); out(''); out('No boot device found. Please insert a floppy.'); out('(the drive isn\'t connected)'); return finish('black'); }
+    if (a.issues.some(i => i.code === 'cool')) { out('Loading IronOS...'); if (!await wait(900)) return finish('dead'); step('cool'); out('🔥 CPU temperature: 101 °C!'); out('Emergency shutdown. The cooler clearly can\'t keep up.'); return finish('dead'); }
     out('Loading IronOS...');
     if (!await wait(900)) return finish('dead');
     out(''); out(`🎉 It posts! IronMark: ${markOf(b).toLocaleString('en-GB')}`);
@@ -131,6 +135,7 @@ export function assembly({ ids = {}, cables: saved = [], save = () => {}, budget
   }
   powerBtn.addEventListener('click', boot);
   resetBtn.addEventListener('click', () => {
+    if (booting) return;                                     
     ORDER.forEach(k => delete build[k]); cables = new Set(); cat = 'cpu'; keep();
     screen.textContent = 'The case is empty. The bolt stays.'; screen.className = 'pc-screen'; renderAll();
   });

@@ -925,7 +925,7 @@
     if (!laserOn || pawShown || !e.target || !e.target.closest || !e.target.closest('#footerCat')) return;
     pawShown = true;
     let known = false;
-    try { known = localStorage.getItem('zos:pawLaser') === 'true'; localStorage.setItem('zos:pawLaser', 'true'); } catch {  }
+    try { known = localStorage.getItem('zos:pawLaser') === 'true'; globalThis.zosWorld.set('pawLaser', true); } catch {  }
     floatText(e.clientX, e.clientY - 30, '🐾 PAW PRINT!', 'catch');
     Sound.meow(1.5);
     toast(known ? '🐾 Same paw print. Barsik Pro Max already tracked through here.' : '🐾 <b>The laser lit up a paw print!</b><br>Barsik Pro Max came through here. IronOS already knows.');

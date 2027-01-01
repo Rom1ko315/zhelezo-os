@@ -33,6 +33,8 @@ import { initTouchMenu } from './touch.js';
 import './apps/passport.js';
 import { syncPrince } from './prince.js';
 import { syncBuilds } from './builds.js';
+// новые программы и эффекты (js/wow/): файл дожидается их загрузки, и только потом появляется экран включения
+import { initWow } from './os18.js';
 
 applySettings();
 bus.on('settings', applySettings);
@@ -51,7 +53,9 @@ setDesktopHandler(() => {
   initTouchMenu();
   syncPrince();
   syncBuilds();
-  const first = !store.get('welcomed', false);
+  // пришёл по общей ссылке (#track=…) — сразу показываем, что прислали, а приветствие подождёт следующего раза
+  const linked = initWow();
+  const first = !linked && !store.get('welcomed', false);
   if (first) {
     store.set('welcomed', true);
     setTimeout(() => open('welcome', isNarrow() ? {} : { x: 130, y: 40 }), 500);

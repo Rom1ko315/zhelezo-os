@@ -1,0 +1,21 @@
+[
+{"ru": "Без названия", "en": "Untitled"},
+{"ru": "${p}: посторонние знаки", "en": "${0}: stray characters"},
+{"ru": "уровень", "en": "level"},
+{"ru": "сетка", "en": "grid"},
+{"ru": "пустой уровень", "en": "empty level"},
+{"ru": "скорость", "en": "speed"},
+{"ru": "щётка", "en": "brush"},
+{"ru": "ни одного уровня", "en": "no levels at all"},
+{"ru": "лента длиннее заявленной", "en": "board strip longer than declared"},
+{"ru": "слишком много строк", "en": "too many lines"},
+{"ru": "Строк в программе: ${n}, а на картридж входит ${LIM.lines}. Сократи её или соедини короткие команды двоеточием.", "en": "The program has ${n} lines, and a cartridge holds ${LIM.lines}. Shorten it or join short commands with a colon."},
+{"ru": "Знаков в программе: ${src.length}, а на картридж входит ${LIM.src}. Табуляция считается за два.", "en": "The program has ${src.length} characters, and a cartridge holds ${LIM.src}. A tab counts as two."},
+{"ru": "Такой картридж потом не прочитается. Отмени последнюю правку и попробуй ещё раз.", "en": "This cartridge wouldn't be readable later. Undo the last edit and try again."},
+{"ru": "Болтик", "en": "Bolt"},
+{"ru": "Сердце", "en": "Heart"},
+{"ru": "Кулер", "en": "Fan"},
+{"ru": "Барсик", "en": "Barsik"},
+{"ru": "Радиатор", "en": "Heatsink"},
+{"ru": "Чип", "en": "Chip"}
+]

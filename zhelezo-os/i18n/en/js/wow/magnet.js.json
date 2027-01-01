@@ -1,0 +1,23 @@
+[
+{"ru": "🧲 Убрать магнит", "en": "🧲 Remove magnet"},
+{"ru": "Магнит от винчестера", "en": "Hard Drive Magnet"},
+{"ru": "Води пальцем по экрану. Кинескоп скажет спасибо.", "en": "Drag a finger over the screen. The CRT will thank you."},
+{"ru": "Поводи по экрану. Убрать — Esc или правый клик.", "en": "Wave it over the screen. Remove: Esc or right-click."},
+{"ru": "Пшик", "en": "Pfft"},
+{"ru": "Термистор ещё горячий. Полный удар — через ${Math.ceil(left / 1000)} с.", "en": "Thermistor's still hot. Full blast in ${0} s."},
+{"ru": "Эй! Я вообще-то внутри живу!", "en": "Hey! I actually live in here!"},
+{"ru": "Помогло?", "en": "Did that help?"},
+{"ru": "Значки можно хватать и швырять. Корзина, как всегда, сбежала. ", "en": "You can grab and fling the icons. The Recycle Bin ran off, as usual. "},
+{"ru": "🧹 Навести порядок", "en": "🧹 Tidy up"},
+{"ru": "Размагнитить кинескоп", "en": "Degauss the CRT"},
+{"ru": "DEGAUSS: размагнитить кинескоп", "en": "DEGAUSS: degauss the CRT"},
+{"ru": "🧲 Взять магнит от винчестера", "en": "🧲 Grab the hard drive magnet"},
+{"ru": "👢 Пнуть ещё раз", "en": "👢 Kick it again"},
+{"ru": "👢 Пнуть корпус", "en": "👢 Kick the case"},
+{"ru": "🧲 Инструменты хулигана", "en": "🧲 Troublemaker's tools"},
+{"ru": "Магнит от винчестера вместо курсора", "en": "Hard drive magnet as your cursor"},
+{"ru": "пнуть корпус (--undo — навести порядок)", "en": "kick the case (--undo to tidy up)"},
+{"ru": "Значки расходятся по местам и делают вид, что ничего не было.", "en": "The icons file back into place and act like nothing happened."},
+{"ru": "Убирать нечего: стол в порядке. Пока что.", "en": "Nothing to tidy: the desktop's fine. For now."},
+{"ru": "ТУМ. Диагностика методом удара завершена. Вернуть как было: kick --undo", "en": "THUD. Percussive diagnostics complete. Undo: kick --undo"}
+]

@@ -1,4 +1,10 @@
 // Общие помощники ЖелезоOS
+// Хранитель мира: поколение, честная запись, журнал. index.html уже запустил его до модулей; если страница из старого кеша,
+// он запустится сейчас, до первого чтения хранилища.
+import './world-boot.js';
+const world = globalThis.zosWorld;
+if (world.halted) throw new Error('ЖелезоOS ждёт ответа: показан экран возврата прежнего мира');
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -62,11 +68,12 @@ export function fmtUptime(s, short = false) {
 export const fmtTime = t => new Date(t * 1000).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 export const pct = (a, b) => (b ? (a / b) * 100 : 0);
 
-// localStorage с защитой от приватного режима
+// localStorage с защитой от приватного режима.
+// set и clear возвращают true, только если записано: места могло не хватить, а мир — смениться в соседнем окне.
 export const store = {
   get(k, d) { try { const v = localStorage.getItem('zos:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('zos:' + k, JSON.stringify(v)); } catch { /* ничего */ } },
-  clear() { try { Object.keys(localStorage).filter(k => k.startsWith('zos:')).forEach(k => localStorage.removeItem(k)); } catch { /* ничего */ } },
+  set(k, v) { return world.set(k, v); },
+  clear() { return world.clear(); },
 };
 
 // маленькая шина событий
@@ -78,13 +85,31 @@ export const bus = {
 
 // общие настройки системы
 const DEFAULTS = { theme: 'auto', wallpaper: 'dots', crt: false, petals: true, saver: true, rgb: false, fastboot: false, ram: '3200', turbo: 'Вкл', cursorsShow: true, cursorsShare: true };
+const rawSettings = () => world.read('zos:settings');
+let settingsRaw = rawSettings();
 export const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
+function adopt() {
+  settingsRaw = rawSettings();
+  const v = store.get('settings', null);
+  Object.keys(settings).forEach(k => delete settings[k]);
+  Object.assign(settings, DEFAULTS, v && typeof v === 'object' ? v : {});
+}
+const keepSettings = () => { if (store.set('settings', settings)) settingsRaw = rawSettings(); };
+// у каждого окна свой объект settings: соседнее могло успеть что-то поменять, поэтому правка ложится на свежее
 export function saveSettings(patch = {}) {
+  if (rawSettings() !== settingsRaw && rawSettings() != null) adopt();
   Object.assign(settings, patch);
-  store.set('settings', settings);
+  keepSettings();
   bus.emit('settings', settings);
 }
-export function resetSettings() { Object.keys(settings).forEach(k => delete settings[k]); Object.assign(settings, DEFAULTS); store.set('settings', settings); bus.emit('settings', settings); }
+export function resetSettings() { Object.keys(settings).forEach(k => delete settings[k]); Object.assign(settings, DEFAULTS); keepSettings(); bus.emit('settings', settings); }
+addEventListener('storage', e => {
+  if (e.key !== 'zos:settings' || rawSettings() === settingsRaw || rawSettings() == null || world.stale()) return;
+  adopt();
+  bus.emit('settings', settings);
+});
+// рабочий стол показан — новый мир прижился, экран возврата не понадобится
+bus.on('os:desktop', () => world.booted());
 
 export function cssVar(name, el = document.documentElement) { return getComputedStyle(el).getPropertyValue(name).trim(); }
 

@@ -8,6 +8,7 @@ import { closeAll } from './wm.js';
 import { findPart, questSeen } from './quest.js';
 import { boltHome, flashed } from './os12.js';
 import { nySeason } from './season.js';
+import { parcelText } from './wow/kit-core.js';
 
 const STAGES = ['power', 'post', 'bios', 'loader', 'desktop', 'bsod', 'shutdown'];
 export function show(stage) { for (const s of STAGES) $('#' + s).hidden = s !== stage; document.body.dataset.stage = stage; }
@@ -20,8 +21,20 @@ export function powerScreen() {
   show('power');
   const btn = $('#powerBtn');
   btn.focus({ preventScroll: true });
-  btn.onclick = () => { initAudio(); boot({ fast: settings.fastboot }); };
+  
+  btn.onclick = () => { initAudio(); boot({ fast: settings.fastboot || !!parcelText(location.hash) }); };
+  parcelNote();
+  
+  if (btn.hasAttribute('data-early')) { btn.removeAttribute('data-early'); $('.power-hint').textContent = 'Press to power on IronOS'; btn.click(); }
 }
+
+function parcelNote() {
+  const text = parcelText(location.hash);
+  $('#parcel')?.remove();
+  $('.power-hint').hidden = !!text;
+  if (text) $('#powerBtn').after(h('div', { id: 'parcel', role: 'status' }, h('span', { 'aria-hidden': 'true' }, '📦'), h('div', {}, h('b', {}, text), h('small', {}, 'Press to power on'))));
+}
+addEventListener('hashchange', () => { if (document.body.dataset.stage === 'power') parcelNote(); });
 
 
 let bootId = 0;

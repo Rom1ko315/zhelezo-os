@@ -1,0 +1,149 @@
+/* ЖелезоOS 2.0: осциллограф С1-9000 (js/wow/scope.js) и стол с платами (js/wow/scope-bench.js) */
+.osc{--body:#cfd6c8; --body-2:#b9c2b2; --ink:#2b2140; height:100%; min-height:0; display:grid; gap:10px; padding:10px; color:var(--ink);
+  grid-template:"top top" auto "crt panel" minmax(0,1fr) "low panel" auto / minmax(0,1fr) 312px;
+  background:radial-gradient(rgba(255,255,255,.28) 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(rgba(43,33,64,.06) 1px,transparent 1.6px) 3px 4px/7px 7px,linear-gradient(160deg,var(--body),var(--body-2))}
+:root[data-theme="dark"] .osc,:root[data-theme="phosphor"] .osc{--body:#9fab9c; --body-2:#838f82}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .osc{--body:#9fab9c; --body-2:#838f82} }
+.osc-wait{display:grid; place-items:center; grid-template:none; font-weight:800}
+.osc button{color:var(--ink)}
+.osc [role=slider]:focus-visible,.osc button:focus-visible{outline:3px solid #7a4fd0; outline-offset:2px}
+
+/* ------------------------------------------------------------ верх: входы и лампочка */
+.osc-top{grid-area:top; display:flex; align-items:center; gap:10px}
+.osc-tabs{flex:none; display:flex; flex-wrap:wrap; gap:0; border:3px solid var(--ink); border-radius:10px; overflow:hidden; box-shadow:3px 3px 0 var(--ink); background:#fffaf5}
+.osc-tabs button{padding:6px 12px; border:0; border-right:3px solid var(--ink); background:linear-gradient(#fffaf5,#e9e0d2); font-weight:800; cursor:pointer}
+.osc-tabs button:last-child{border-right:0}
+.osc-tabs button:hover{background:#fff3a8}
+.osc-tabs button.on{background:#b8f0d8; box-shadow:inset 0 4px 0 rgba(43,33,64,.25)}
+.osc-tabs button:focus-visible{outline-offset:-4px}
+.osc-lamp{flex:none; margin-right:4px; width:20px; height:20px; border:3px solid var(--ink); border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#ff6b6b 35%,#c9273f); box-shadow:0 0 12px rgba(255,90,90,.75)}
+
+/* ------------------------------------------------------------ экран */
+.osc-crt{grid-area:crt; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px}
+.osc-bezel{flex:1; min-height:0; padding:12px; border:3px solid var(--ink); border-radius:26px; background:linear-gradient(145deg,#4c4663,#2b2640); box-shadow:4px 4px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.22)}
+.osc-glass{position:relative; width:100%; height:100%; overflow:hidden; border-radius:18px/22px; background:radial-gradient(ellipse at 50% 45%,#0d2a1e,#061610 62%,#030b08); box-shadow:inset 0 0 0 3px #11101c}
+.osc-glass canvas{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.osc-glass::after{content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  background:linear-gradient(128deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 24%,transparent 34%); box-shadow:inset 0 0 46px rgba(0,0,0,.6)}
+.osc-glass.pen{cursor:crosshair; touch-action:none}
+.osc-blank{position:absolute; left:0; right:0; top:50%; margin:0; transform:translateY(-190%); text-align:center; color:#8dffb0; font:700 1.25rem var(--mono); letter-spacing:.14em; text-shadow:0 0 10px rgba(110,255,160,.8); pointer-events:none}
+.osc-vfd{flex:none; display:flex; flex-wrap:wrap; justify-content:center; gap:2px 22px; padding:4px 14px; border:3px solid var(--ink); border-radius:9px; background:#10131c; color:#7df3ff;
+  font:700 .95rem var(--mono); text-shadow:0 0 8px rgba(110,235,255,.65); min-height:2.1em; align-items:center}
+
+/* ------------------------------------------------------------ низ: чем управляет вход */
+.osc-low{grid-area:low; min-width:0; display:grid; gap:8px}
+.osc-deck{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px}
+.osc-figs{display:flex; flex-wrap:wrap; gap:6px}
+.osc-fig{display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border:2px solid var(--ink); border-radius:9px; background:#fffaf5; font-weight:700; font-size:.82rem; cursor:pointer; box-shadow:2px 2px 0 var(--ink)}
+.osc-fig:hover{background:#fff3a8}
+.osc-fig.on{background:#b8f0d8; transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink)}
+.osc-now{font-weight:800; flex:1 1 180px; min-width:0}
+.osc-say,.ob-talk{margin:0; font-size:.88rem; line-height:1.35}
+.osc-say{padding:6px 12px; min-height:3.2em; border:2px solid var(--ink); border-radius:4px; background:#fff3a8; color:var(--ink); transform:rotate(-.25deg)}
+.osc .btn{color:var(--ink); border-color:var(--ink); box-shadow:2px 2px 0 var(--ink)}
+
+/* ------------------------------------------------------------ панель с ручками */
+.osc-panel{grid-area:panel; min-height:0; overflow:auto; display:grid; grid-template-columns:1fr 1fr; gap:8px; align-content:start; padding-bottom:4px}
+.osc-grp{min-width:0; padding:4px 7px 5px; border:2px solid rgba(43,33,64,.55); border-radius:9px; background:rgba(255,255,255,.2)}
+.osc-grp>b{display:block; margin-bottom:4px; font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; opacity:.8}
+.g-mode,.g-time,.g-tube,.g-snd{grid-column:1/-1}
+.osc-row{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-around; gap:6px 8px}
+.osc-col{display:grid; gap:6px}
+.osc-deck .osc-row{justify-content:flex-start}
+.osc.xy .g-time{opacity:.45} .osc.single:not(.xy) .g-two{opacity:.45}
+.osc[data-src="chip"] .g-snd{display:none}
+.kn{width:62px; display:grid; justify-items:center; gap:1px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; border-radius:8px}
+.kn.hold{cursor:grabbing}
+.kn-lbl{font-size:.64rem; font-weight:700; white-space:nowrap}
+.kn-dial{position:relative; display:block; width:37px; height:37px; margin:2px; border:3px solid var(--ink); border-radius:50%; background:radial-gradient(circle at 36% 30%,#6c6488,#37304f 62%); box-shadow:2px 2px 0 rgba(43,33,64,.55); transform:rotate(var(--a,0deg))}
+.kn.stepped .kn-dial{background:radial-gradient(circle at 36% 30%,#fffdf6,#e5d8bd 68%)}
+.kn-dial i{position:absolute; left:50%; top:1px; width:4px; height:14px; margin-left:-2px; border-radius:2px; background:#fff3a8}
+.kn.stepped .kn-dial i{background:#e8445a}
+.kn:hover .kn-dial{filter:brightness(1.1)}
+.kn-val{font:700 .72rem var(--mono); white-space:nowrap}
+.tg{display:inline-flex; align-items:center; gap:7px; padding:2px; border:0; background:none; font-size:.78rem; font-weight:800; cursor:pointer; text-align:left}
+.tg i{position:relative; flex:none; width:38px; height:22px; border:3px solid var(--ink); border-radius:12px; background:#8b8598; box-shadow:inset 0 2px 0 rgba(0,0,0,.2); transition:background .12s}
+.tg i::after{content:""; position:absolute; left:1px; top:1px; width:14px; height:14px; border-radius:50%; background:#fffaf5; box-shadow:0 0 0 2px var(--ink); transition:transform .12s}
+.tg[aria-checked="true"] i{background:var(--c,#7de0b0)} .tg[aria-checked="true"] i::after{transform:translateX(16px)}
+.osc-auto{padding:5px 12px; border:3px solid var(--ink); border-radius:8px; background:#ffb7d5; font-weight:800; font-size:.8rem; cursor:pointer; box-shadow:2px 2px 0 var(--ink)}
+.osc-auto:active{transform:translate(2px,2px); box-shadow:none}
+.osc-panel.call .g-snd{animation:oscCall 1.6s ease-in-out infinite}
+@keyframes oscCall{50%{background:#ffd6e8; box-shadow:0 0 0 3px #ff7aa8}}
+.osc:not([data-src="figure"]) :is(.kn[aria-label="Нота"],.g-snd .osc-col .tg+.tg){display:none}
+.osc-plate{margin-left:auto; min-width:0; overflow:hidden; white-space:nowrap; display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; padding:4px 12px; border:2px solid var(--ink); border-radius:5px; background:linear-gradient(100deg,#e9e6f2,#b9b4c8 45%,#eceaf4); font-size:.58rem; line-height:1.3}
+.osc-plate b{grid-row:1/3; font-size:1.15rem; letter-spacing:.1em} .osc-plate i{font-style:normal; font-weight:800; color:#a3203a}
+
+/* ------------------------------------------------------------ «Прозвонка» */
+.osc-bench,.osc-read{display:none}
+.osc[data-src="bench"]{grid-template:"top top" auto "bench crt" minmax(170px,1fr) "bench read" auto "bench panel" auto / minmax(0,1fr) 322px}
+.osc[data-src="bench"] .osc-low{display:none}
+.osc[data-src="bench"] .osc-bench{grid-area:bench; display:flex; flex-direction:column; gap:8px; min-width:0; min-height:0}
+.osc[data-src="bench"] .osc-read{grid-area:read; display:grid}
+.osc[data-src="bench"] :is(.g-mode,.g-two,.g-tube,.g-snd,.g-time .tg+.tg){display:none}
+.osc[data-src="bench"] .osc-vfd{font-size:.78rem; gap:2px 14px; padding:4px 8px}
+.osc[data-src="bench"] .osc-bezel{padding:8px; border-radius:20px}
+.osc[data-src="bench"] .osc-panel{grid-template-columns:1fr 1fr}
+.osc[data-src="bench"] .g-time{grid-column:auto}
+.osc[data-src="bench"] .g-time .osc-col{display:none}
+.osc-read{gap:3px; padding:7px 10px; border:3px solid var(--ink); border-radius:10px; background:#fffaf5; box-shadow:3px 3px 0 var(--ink)}
+.or-head{display:flex; gap:8px; align-items:center; font-size:.85rem; line-height:1.2; min-height:2.1em}
+.or-head i{flex:none; width:22px; height:22px; display:grid; place-items:center; border:2px solid var(--ink); border-radius:50%; background:#e8e2f0; font-style:normal; font-weight:800; font-size:.8rem}
+.osc-read[data-ok="yes"] .or-head i{background:#7de0b0} .osc-read[data-ok="no"] .or-head i{background:#ff6b8b; color:#fff}
+.or-row{display:flex; gap:8px; align-items:baseline; font:700 .84rem var(--mono)} .or-row small{flex:none; width:84px; font:700 .7rem var(--font); opacity:.75}
+.osc-read[data-ok="no"] .or-row:last-child span{color:#b3123a}
+.ob-jobs{display:flex; gap:8px}
+.ob-job{flex:1 1 0; min-width:0; display:flex; align-items:center; gap:7px; padding:5px 9px; border:3px solid var(--ink); border-radius:10px; background:#fffaf5; cursor:pointer; text-align:left; font-size:.8rem; line-height:1.15}
+.ob-job>span{font-size:1.3rem} .ob-job.on{background:#fff3a8; box-shadow:3px 3px 0 var(--ink)} .ob-job.paid b::after{content:" ✅"}
+.ob-stage{position:relative; flex:1; min-height:0; border:3px solid var(--ink); border-radius:12px; overflow:hidden; background-color:#4a6a86;
+  background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px); background-size:20px 20px}
+.ob-view{position:absolute; inset:0; overflow:auto; display:grid; place-items:center; container-type:size}
+.ob-plate{position:relative; width:min(100cqw,calc(100cqh*var(--ratio,1.6))); flex:none}
+.ob-plate.jolt{animation:obJolt .3s}
+@keyframes obJolt{20%{transform:translate(-5px,3px) rotate(-.5deg)}50%{transform:translate(5px,-3px) rotate(.4deg)}80%{transform:translate(-2px,1px)}}
+.ob-svg{display:block; width:100%; height:auto; touch-action:manipulation; cursor:pointer; user-select:none; -webkit-user-select:none}
+.ob-svg{outline:0} .ob-svg:focus-visible .ob-pcb{stroke:#fff3a8}
+.ob-svg[data-tool="probe"],.ob-svg[data-tool="ohm"]{cursor:crosshair}
+.ob-fx{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.ob-pcb{fill:#1f6b4a; stroke:#2b2140; stroke-width:4} [data-board="console"] .ob-pcb{fill:#3d3f8f} [data-board="gpu"] .ob-pcb{fill:#7c2b45}
+.ob-screw{fill:#d9dbe8; stroke:#2b2140; stroke-width:3}
+.ob-trace{fill:none; stroke:#57b384; stroke-width:6; stroke-linejoin:round; stroke-linecap:round} .ob-trace.back{stroke:#2f8a63; stroke-dasharray:1 9}
+[data-board="console"] .ob-trace{stroke:#7f83e0} [data-board="gpu"] .ob-trace{stroke:#c9627f} [data-board="gpu"] .ob-trace.back{stroke:#a8506a}
+.ob-leg{stroke:#d9dbe8; stroke-width:5; stroke-linecap:round}
+.ob-pad{fill:#e7c76a; stroke:#2b2140; stroke-width:2} .ob-pad.gnd{fill:#c9c6d6} .ob-hole{fill:#2b2140} .ob-thermal{stroke:#c9c6d6; stroke-width:3; opacity:.55}
+.ob-t{font-family:"PT Mono",ui-monospace,monospace; font-weight:700; text-anchor:middle; pointer-events:none}
+.ob-t.l{text-anchor:start} .ob-t.r{text-anchor:end} .ob-t.on{fill:#fffaf5} .ob-t.dk{fill:#2b2140} .ob-t.silk{fill:#fffaf5} .ob-t.dim{opacity:.7}
+.ob-part{transition:filter .25s} .ob-part.burnt{filter:brightness(.28) saturate(.3)}
+.ob-svg[data-tool="swap"] .ob-part:hover{filter:brightness(1.15)}
+.ob-wire path{fill:none; stroke-linecap:round} .ob-wire .b{stroke:#2b2140; stroke-width:9} .ob-wire .f{stroke-width:4.5}
+.ob-svg[data-tool="wire"] .ob-wire:hover .b{stroke:#fff}
+.ob-hover{fill:none; stroke:#fff; stroke-width:3; pointer-events:none}
+.ob-flag{font:800 13px "Rubik",sans-serif; text-anchor:middle; fill:#fff; stroke:#2b2140; stroke-width:5; stroke-linejoin:round; paint-order:stroke; pointer-events:none}
+.ob-tip{pointer-events:none}
+.ob-mark{fill:none; stroke:#fff3a8; stroke-width:4; pointer-events:none; animation:obMark 1s ease-in-out infinite}
+@keyframes obMark{50%{stroke:#ff7aa8; stroke-width:7}}
+.ob-tools{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.ob-tool{display:inline-flex; align-items:center; gap:4px; padding:5px 7px; border:2px solid var(--ink); border-radius:9px; background:#fffaf5; font-weight:700; font-size:.8rem; cursor:pointer; box-shadow:2px 2px 0 var(--ink)}
+.ob-tool:hover{background:#fff3a8} .ob-tool.on{background:#b8f0d8; transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink)}
+.ob-power{padding:4px 10px 4px 6px; border:3px solid var(--ink); border-radius:10px; background:#ffd3b0} .ob-power.call{animation:oscCall 1s ease-in-out infinite}
+.ob-say{display:flex; align-items:center; gap:9px; padding:6px 10px; min-height:4.1em; border:3px solid var(--ink); border-radius:10px; background:#fffaf5; color:var(--ink)}
+.ob-pal{font-size:1.7rem; line-height:1} .ob-talk{flex:1; min-width:0}
+.ob-btns{display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end}
+.ob-done{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1px 12px; align-items:center; padding:7px 12px; min-height:4.1em; border:3px solid var(--ink); border-radius:10px; background:#fff3a8; color:var(--ink); font-size:.86rem; line-height:1.3; animation:obDone .35s}
+.ob-done b{font-size:.98rem} .ob-done b span{font-size:.86rem} .ob-done>span{grid-column:1} .ob-done .dim{font-size:.76rem; opacity:.8}
+.ob-done .ob-btns{grid-column:2; grid-row:1/4; display:grid}
+@keyframes obDone{from{transform:translateY(20px); opacity:0}}
+
+/* ------------------------------------------------------------ тесно */
+@media (max-width:700px){
+  .osc,.osc[data-src="bench"]{height:auto; min-height:100%; grid-template:none; grid-template-columns:minmax(0,1fr); padding:8px}
+  .osc>*,.osc[data-src="bench"]>*{grid-area:auto !important}
+  .osc-lamp,.osc-plate{display:none} .osc-tabs{width:100%} .osc-tabs{flex-wrap:nowrap} .osc-tabs button{flex:1 1 auto; padding:9px 2px; font-size:.68rem; border-right-width:2px}
+  .osc-bezel{height:78vw; flex:none} .osc[data-src="bench"] .osc-bezel{height:52vw}
+  .osc[data-src="bench"] .osc-crt{order:-1} .osc[data-src="bench"] .osc-read{order:-1} .osc-top{order:-2}
+  .osc-panel{overflow:visible}
+  .ob-stage{flex:none; height:66vw; order:1} .ob-tools{order:2} .ob-view{place-items:start; container-type:normal} .ob-plate{width:620px}
+  .ob-job{flex-direction:column; text-align:center; font-size:.68rem; gap:2px; padding:4px}
+  .ob-say{flex-wrap:wrap} .ob-say .ob-btns{width:100%; justify-content:flex-start} .ob-pal{display:none}
+  .ob-done{grid-template-columns:1fr} .ob-done .ob-btns{grid-column:1; grid-row:auto}
+}
+@media (prefers-reduced-motion:reduce){ .osc-panel.call .g-snd,.ob-power.call,.ob-mark,.ob-plate.jolt,.ob-done{animation:none} .osc-panel.call .g-snd{box-shadow:0 0 0 3px #ff7aa8} }

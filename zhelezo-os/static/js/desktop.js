@@ -1,5 +1,5 @@
 // Рабочий стол: значки, Пуск, трей, контекстное меню, тосты, заставка, пасхалки
-import { $, h, bus, settings, saveSettings, isTouch, reducedMotion, fmtUptime, plural, toast } from './util.js';
+import { $, $$, h, bus, store, settings, saveSettings, isTouch, reducedMotion, fmtUptime, plural, toast } from './util.js';
 import { sfx, isMuted, setMuted } from './sound.js';
 import { live } from './api.js';
 import { open, listApps, openWindows, minimize } from './wm.js';
@@ -10,11 +10,12 @@ import { initPresence } from './presence.js';
 import { questSeen } from './quest.js';
 import { masterRank, boltHome } from './os12.js';
 import { initDeskFiles, createFile } from './deskfiles.js';
+import { WATCH, wakeGate } from './wow/wake-core.js';
 
 export const ICONS = [
   { app: 'pet', label: 'Сервер-тян', icon: '🌸', c: 'sakura' },
   { app: 'diary', label: 'Дневник Сервер-тян', icon: '📔', c: 'sakura', api: 2 },
-  { app: 'monitor', label: 'Мой компьютер', icon: '🖥️', c: 'sky' },
+  { app: 'monitor', label: 'Мой компью­тер', icon: '🖥️', c: 'sky' },
   { app: 'terminal', label: 'Терминал', icon: '⌨️', c: 'grape' },
   { app: 'mail', label: 'Железо­Почта', icon: '✉️', c: 'lemon' },
   { app: 'arcade', label: 'Пиксель­Бокс-8', icon: '🕹️', c: 'peach' },
@@ -24,8 +25,8 @@ export const ICONS = [
   { app: 'paint', label: 'Железо­Пейнт', icon: '🎨', c: 'sakura' },
   { app: 'browser', label: 'Железо­Навигатор', icon: '🌐', c: 'sky' },
   { app: 'radar', label: 'Радар гостей', icon: '📡', c: 'mint' },
-  { app: 'sweeper', label: 'Конденсаторы', icon: '💣', c: 'mint' },
-  { app: 'paste', label: 'Термопаста', icon: '🧴', c: 'peach' },
+  { app: 'sweeper', label: 'Конден­саторы', icon: '💣', c: 'mint' },
+  { app: 'paste', label: 'Термо­паста', icon: '🧴', c: 'peach' },
   { app: 'player', label: 'ЧипАмп', icon: '🎵', c: 'grape' },
   { app: 'hwinfo', label: 'Железо­Инфо', icon: '🧾', c: 'sky' },
   { app: 'stress', label: 'Железо­Стресс', icon: '🔥', c: 'peach' },
@@ -33,8 +34,8 @@ export const ICONS = [
   { app: 'guestbook', label: 'Гостевая книга', icon: '📖', c: 'lemon' },
   { app: 'oracle', label: 'Оракул драйверов', icon: '🔮', c: 'sky' },
   { app: 'notepad', label: 'readme.txt', icon: '📝', c: 'paper', args: { file: 'readme.txt' } },
-  { app: 'achievements', label: 'Достижения', icon: '🏆', c: 'lemon' },
-  { app: 'settings', label: 'Панель управления', icon: '⚙️', c: 'mint' },
+  { app: 'achievements', label: 'Дости­жения', icon: '🏆', c: 'lemon' },
+  { app: 'settings', label: 'Панель управ­ления', icon: '⚙️', c: 'mint' },
   { app: 'trash', label: 'Корзина', icon: '🗑️', c: 'paper' },
 ];
 
@@ -42,39 +43,119 @@ export const ICONS = [
 const iconOk = ic => listApps().some(a => a.id === ic.app)
   && (!ic.api || (!!live.snap && (live.mode === 'demo' || (live.snap.api || 1) >= ic.api)));
 
+// Новое в этой версии: метка «новое» на значке и в «Пуске», пока программу ни разу не открыли (ключ opened пишет wm.js)
+const NEW = ['novinki', 'icq', 'case3d', 'scope', 'studio', 'demo', 'cartridge', 'defrag', 'disk', 'world', 'epochs'];
+const isNew = app => NEW.includes(app) && ![store.get('opened', [])].flat().includes(app);
+const newTag = () => h('span', { class: 'new-tag' }, 'новое');
+
+// «Пуск» по полкам. Порядок внутри — здесь; программа, которой тут нет, встаёт в конец «Системы»
+const GROUPS = [
+  ['Сервер-тян и почта', ['pet', 'diary', 'mail', 'icq', 'guestbook', 'radar']],
+  ['Игры', ['arcade', 'cartridge', 'sweeper', 'paste', 'oracle']],
+  ['Мастерская и приборы', ['workshop', 'case3d', 'scope', 'hwinfo', 'stress', 'fur']],
+  ['Творчество', ['paint', 'player', 'studio', 'demo']],
+  ['Система', ['browser', 'terminal', 'monitor', 'taskmgr', 'defrag', 'disk', 'world', 'epochs', 'settings', 'achievements', 'calc', 'notepad', 'about', 'welcome']],
+];
+
 let built = false;
 export function initDesktop() {
   if (built) return;
   built = true;
+  initFocus();
   buildIcons();
   initDeskFiles();          // свои файлы гостя встают после значков программ
   buildTaskbar();
   buildContextMenu();
+  initCutout();
   initSaver();
   initKonami();
   initPresence();
+}
+
+// ------------------------------------------------------------------ клавиатура: окна и меню
+// Открыл программу клавишей — фокус уходит в её окно, Esc возвращает туда, откуда пришли. Окно при этом не закрывается.
+// Здесь Esc занят самой программой, поэтому возвращает второй подряд
+const OWN_ESC = new Set(['case3d', 'defrag', 'demo', 'studio', 'cartridge']);
+const cameFrom = new Map();
+function enterWindow(w, back) {
+  if (!w) return;
+  cameFrom.set(w, back);
+  w.body.tabIndex = -1;
+  // программа могла занять фокус сама (Терминал, Блокнот) — тогда не мешаем
+  setTimeout(() => { if (w.el.isConnected && !w.el.contains(document.activeElement)) w.body.focus({ preventScroll: true }); }, 60);
+}
+function initFocus() {
+  // айфон двигает страницу под клавиатуру, а убрав её, вернуть забывает: панель задач уезжала за край
+  const settle = () => setTimeout(() => { if (!document.activeElement?.matches('input, textarea, iframe') && (scrollX || scrollY)) scrollTo(0, 0); }, 60);
+  addEventListener('focusout', settle);
+  visualViewport?.addEventListener('resize', settle);
+  let esc = null;
+  const goBack = w => { const b = cameFrom.get(w); if (b?.isConnected) b.focus({ preventScroll: true }); };
+  document.addEventListener('keydown', e => {
+    const w = e.key === 'Escape' && !e.defaultPrevented && $('#startmenu').hidden && $('#ctxmenu').hidden && openWindows().find(o => o.el.contains(document.activeElement));
+    const again = esc === w;
+    esc = w || null;
+    if (w && (again || !(OWN_ESC.has(w.app.id) || w.el.querySelector('.b3-see')))) goBack(w);
+  });
+  bus.on('wm:close', w => { if (w.el.contains(document.activeElement) || document.activeElement === document.body) goBack(w); cameFrom.delete(w); });
+}
+// Стрелки по кнопкам меню: вверх и вниз — по порядку, вбок — в соседнюю колонку. Возвращает true, если клавиша наша
+const ARROWS = { ArrowDown: 1, ArrowUp: -1, ArrowLeft: 0, ArrowRight: 0, Home: 0, End: 0 };
+function walkMenu(menu, e) {
+  if (!Object.hasOwn(ARROWS, e.key) || e.ctrlKey || e.altKey || e.metaKey) return false;
+  const all = $$('button', menu).filter(b => b.offsetParent), cur = all.indexOf(document.activeElement);
+  let to = null;
+  if (ARROWS[e.key]) to = all[cur < 0 ? (ARROWS[e.key] > 0 ? 0 : all.length - 1) : (cur + ARROWS[e.key] + all.length) % all.length];
+  else if (e.key === 'Home') to = all[0];
+  else if (e.key === 'End') to = all.at(-1);
+  else if (cur >= 0) {
+    const a = all[cur].getBoundingClientRect(), side = e.key === 'ArrowRight' ? 1 : -1;
+    const far = b => { const r = b.getBoundingClientRect(); return (r.left - a.left) * side > 8 ? Math.abs(r.top - a.top) : Infinity; };
+    to = all.reduce((best, b) => (far(b) < (best ? far(best) : Infinity) ? b : best), null);
+  }
+  e.preventDefault();
+  to?.focus();
+  return true;
 }
 
 // ------------------------------------------------------------------ icons
 function buildIcons() {
   const root = $('#icons');
   let selected = null;
-  for (const ic of ICONS) {
+  const make = ic => {
     // data-app: по нему файлы с рабочего стола находят значки Сервер-тян и корзины (js/deskfiles.js)
     const b = h('button', { class: 'dicon', type: 'button', 'data-app': ic.app, style: { '--c': `var(--${ic.c})` } },
-      h('span', { class: 'ico' }, ic.icon), h('span', { class: 'lbl' }, ic.label));
-    const launch = () => { sfx.click(); open(ic.app, ic.args || {}); };
+      h('span', { class: 'ico' }, ic.icon), h('span', { class: 'lbl' }, ic.label), isNew(ic.app) ? newTag() : null);
+    const launch = () => { sfx.click(); return open(ic.app, ic.args || {}); };
     b.addEventListener('click', () => {
       if (isTouch()) return launch();
       selected?.classList.remove('sel');
       b.classList.add('sel'); selected = b;
     });
     b.addEventListener('dblclick', launch);
-    b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launch(); } });
+    b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); enterWindow(launch(), b); } });
     b.hidden = !iconOk(ic);
     if (ic.api) { const sync = () => { b.hidden = !iconOk(ic); }; bus.on('snap', sync); bus.on('mode', sync); }
-    root.append(b);
-  }
+    return b;
+  };
+  // новые программы (js/wow/kit.js) дописывают себя в ICONS и присылают ui:icons, в том числе уже при показанном столе.
+  // desk: false — пункт есть только в «Пуске»
+  const made = new Map();
+  const place = () => {
+    let prev = null;
+    for (const ic of ICONS) {
+      if (ic.desk === false) continue;
+      let b = made.get(ic);
+      if (!b) { b = make(ic); made.set(ic, b); if (prev) prev.after(b); else root.prepend(b); }
+      prev = b;
+    }
+  };
+  place();
+  bus.on('ui:icons', place);
+  const tags = () => { for (const [ic, b] of made) { const t = $('.new-tag', b), on = isNew(ic.app); if (on && !t) b.append(newTag()); else if (!on) t?.remove(); } };
+  bus.on('wm:open', tags);
+  bus.on('reset', tags);
+  addEventListener('storage', e => { if (e.key === 'zos:opened') tags(); });
   $('#desktop').addEventListener('pointerdown', e => {
     if (!e.target.closest('.dicon')) { selected?.classList.remove('sel'); selected = null; }
   });
@@ -88,14 +169,23 @@ function buildTaskbar() {
     if (on) renderStart();
     menu.hidden = !on;
     startBtn.setAttribute('aria-expanded', String(on));
-    if (on) sfx.click();
+    if (on) { sfx.click(); menu.scrollTop = 0; $('.sm-item', menu)?.focus({ preventScroll: true }); }      // спрятанному меню фокус не дать
   };
   startBtn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
   document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#startmenu,#startBtn')) toggle(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) toggle(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { toggle(false); startBtn.focus({ preventScroll: true }); } });
+  menu.addEventListener('keydown', e => walkMenu(menu, e));
 
   function renderStart() {
-    const item = (icon, label, fn) => h('button', { class: 'sm-item', type: 'button', onclick: () => { toggle(false); fn(); } }, h('span', { class: 'i' }, icon), label);
+    // e.detail === 0 — нажали клавишей, а не мышью: фокус идёт в окно
+    const item = ({ app, icon, label, args }) => h('button', { class: 'sm-item', type: 'button', onclick: e => { toggle(false); const w = open(app, args || {}); if (!e.detail) enterWindow(w, startBtn); } },
+      h('span', { class: 'i' }, icon), h('span', { class: 'sm-t' }, label), isNew(app) ? newTag() : null);
+    const all = [...ICONS.filter(i => i.app !== 'trash' && iconOk(i)),
+      ...(listApps().some(a => a.id === 'taskmgr') ? [{ app: 'taskmgr', icon: '📊', label: 'Диспетчер задач' }] : []),
+      { app: 'about', icon: 'ℹ️', label: 'О ЖелезоOS' }, { app: 'welcome', icon: '👋', label: 'Приветствие' }];
+    const known = GROUPS.flatMap(g => g[1]), top = all.filter(i => i.app === 'novinki'), rest = all.filter(i => i.app !== 'novinki' && !known.includes(i.app));
+    const shelf = ([name, ids], n) => h('div', { class: 'sm-group', role: 'group', 'aria-label': name }, h('div', { class: 'sm-cap', 'aria-hidden': 'true' }, name),
+      ids.flatMap(id => all.filter(i => i.app === id)).concat(n === GROUPS.length - 1 ? rest : []).map(item));
     const s = live.snap;
     // награды видны только самому гостю: заколка у Сервер-тян, болтик у ника и звание мастера с Верстака
     const av = avatarEl();
@@ -106,15 +196,10 @@ function buildTaskbar() {
         h('div', {}, h('b', {}, live.nick || 'Гость', boltHome() ? ' 🔩' : ''), h('small', {}, s ? `Сервер-тян не спит уже ${fmtUptime(s.uptime, true)}` : 'Подключаюсь к серверу…'),
           rank.n ? h('small', { class: 'sm-rank' }, `🧰 ${rank.text}`) : null)),
       h('div', { class: 'sm-list' },
-        ICONS.filter(i => i.app !== 'trash' && iconOk(i)).map(i => item(i.icon, i.label, () => open(i.app, i.args || {}))),
-        h('div', { class: 'sm-sep' }),
-        listApps().some(a => a.id === 'taskmgr') ? item('📊', 'Диспетчер задач', () => open('taskmgr')) : null,
-        item('ℹ️', 'О ЖелезоOS', () => open('about')),
-        item('👋', 'Приветствие', () => open('welcome'))),
+        top.map(item), GROUPS.map(shelf)),
       h('div', { class: 'sm-foot' },
         h('button', { type: 'button', onclick: () => { toggle(false); reboot(); } }, '🔄 Перезагрузка'),
         h('button', { type: 'button', onclick: () => { toggle(false); shutdown(); } }, '⏻ Выключение')));
-    menu.querySelector('.sm-item')?.focus();
   }
 
   // трей
@@ -150,11 +235,14 @@ function buildContextMenu() {
     if (e.target.closest('.win, #startmenu')) return;
     const onBar = !!e.target.closest('#taskbar');
     const hasTaskmgr = listApps().some(a => a.id === 'taskmgr');
-    if (onBar && !hasTaskmgr) return;
+    const own = [];                                          // у значка в трее может быть своё меню: программа добавляет пункты сама
+    if (onBar) bus.emit('ui:traymenu', { target: e.target, add: (label, run) => own.push([label, run]) });
+    if (onBar && !hasTaskmgr && !own.length) return;
     e.preventDefault();
     const item = (label, fn) => h('button', { type: 'button', role: 'menuitem', onclick: () => { hide(); fn(); } }, label);
     const walls = questSeen() ? [...WALLS, 'bolts'] : WALLS;
-    if (onBar) {
+    if (own.length) menu.replaceChildren(...own.map(x => item(...x)));
+    else if (onBar) {
       menu.replaceChildren(
         item('📊 Диспетчер задач', () => open('taskmgr')),
         item('⬇️ Свернуть все окна', () => openWindows().forEach(w => { if (!w.minimized) minimize(w); })),
@@ -169,14 +257,42 @@ function buildContextMenu() {
         item('⌨️ Открыть терминал здесь', () => open('terminal')),
         hasTaskmgr ? item('📊 Диспетчер задач', () => open('taskmgr')) : null,
         item('⚙️ Свойства экрана', () => open('settings'))].filter(Boolean));
+      bus.emit('ui:deskmenu', { menu, item });          // пункты новых программ (js/wow/kit.js)
     }
     menu.hidden = false;
     const r = desk.getBoundingClientRect();
-    menu.style.left = Math.max(8, Math.min(e.clientX, r.width - menu.offsetWidth - 8)) + 'px';
-    menu.style.top = Math.max(8, Math.min(e.clientY, r.height - menu.offsetHeight - (onBar ? r.height - e.clientY + 4 : 60))) + 'px';
+    menu.style.left = Math.max(8, Math.min(e.clientX - r.left, r.width - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(e.clientY - r.top, r.height - menu.offsetHeight - (onBar ? r.height - (e.clientY - r.top) + 4 : 60))) + 'px';
   });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#ctxmenu')) hide(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  let back = null;                // откуда стрелка увела фокус в меню: Esc вернёт
+  document.addEventListener('keydown', e => {
+    if (menu.hidden) return;
+    const inside = menu.contains(document.activeElement);
+    if (e.key === 'Escape') { hide(); if (inside) back?.focus({ preventScroll: true }); return; }
+    const was = document.activeElement;
+    if (walkMenu(menu, e)) { if (!inside) back = was; e.stopPropagation(); }
+  }, true);
+}
+
+// ------------------------------------------------------------------ меню выше тостов
+// Тосты лежат поверх всего экрана, меню — внутри стола, и слоями их не поменять: тост забирал клики у пунктов под собой.
+// Поэтому, пока меню открыто, в тостах вырезана дыра по его размеру: и видно меню, и нажимается
+function initCutout() {
+  const box = $('#toasts'), menus = [$('#ctxmenu'), $('#startmenu')];
+  const cut = () => {
+    const open = menus.filter(m => !m.hidden);
+    if (!open.length || !box.childElementCount) { box.style.clipPath = ''; return; }
+    const t = box.getBoundingClientRect(), rect = (l, u, r, d) => `M${l} ${u}H${r}V${d}H${l}Z`;
+    // в бежевом мониторе тосты и так подрезаны краем стекла (css/wow-crt.css): край оставляем тот же
+    const edge = document.body.classList.contains('mon-on') ? [-20, -innerHeight, t.width + 10, t.height + 10] : [-innerWidth, -innerHeight, t.width + innerWidth, t.height + innerHeight];
+    const holes = open.map(m => { const r = m.getBoundingClientRect(); return rect(...[r.left - t.left - 2, r.top - t.top - 2, r.right - t.left + 8, r.bottom - t.top + 8].map(Math.round)); });
+    box.style.clipPath = `path(evenodd, "${rect(...edge.map(Math.round))}${holes.join('')}")`;
+  };
+  const mo = new MutationObserver(cut), ro = new ResizeObserver(cut);
+  for (const m of menus) { mo.observe(m, { attributes: true, attributeFilter: ['hidden', 'style'] }); ro.observe(m); m.addEventListener('animationend', cut); }
+  ro.observe(box);
+  addEventListener('resize', cut);
 }
 
 // ------------------------------------------------------------------ settings → DOM
@@ -212,23 +328,30 @@ bus.on('toast', ({ icon = 'ℹ️', title = '', text = '', kind = '', ms = 3800 
 const SAVER_AFTER = 10 * 60000;   // столько гость ничего не трогает, прежде чем полетят болтики
 const SAVER_WARN = 15000;         // последние секунды из них — предупреждение с обратным отсчётом
 const SAVER_FADE = 1400;          // болтики проявляются постепенно
+// Страж стоит на окне с самого начала, раньше всех слушателей: пока на экране заставка, нажатия под неё не проходят
+const saver = { on: () => false, wake() {} };
+const gate = wakeGate({ covered: () => saver.on(), wake: e => saver.wake(e) });
+for (const ev of WATCH) addEventListener(ev, gate, { capture: true, passive: /^(touch|wheel|pointermove)/.test(ev) });
+addEventListener('blur', gate.forget);
 function initSaver() {
   const cv = $('#saver'), ctx = cv.getContext('2d');
   let state = 'idle';             // idle → warn (предупреждение) → on (болтики)
   let idleAt = Date.now(), since = 0, raf = 0, px = -1, py = -1;
-  let W = 0, H = 0, dpr = 1, items = [], look = {};
+  let W = 0, H = 0, dpr = 1, items = [], look = {}, guest = null;      // guest — заставка из js/wow/savers.js вместо болтиков
   const allowed = () => settings.saver && document.body.dataset.stage === 'desktop' && !document.hidden;
 
-  const wake = e => {
+  let inside = null;              // фокус был внутри фрейма Навигатора: клавиши оттуда до нас не дошли бы
+  saver.on = () => state !== 'idle';
+  saver.wake = e => {
     if (e.type === 'pointermove' || e.type === 'pointerdown') {
       // когда под неподвижным курсором меняется картинка, браузер сам присылает «движение» — это не гость
       if (e.type === 'pointermove' && e.clientX === px && e.clientY === py) return;
       px = e.clientX; py = e.clientY;
     }
     idleAt = Date.now();
+    if (state === 'on' && guest?.keep(e)) return;              // гость рулит в лабиринте: это не «проснулся»
     if (state === 'warn' || (state === 'on' && Date.now() - since > 600)) stop();
   };
-  ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, wake, { passive: true }));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { if (state === 'warn') stop(); }      // отсчёт без зрителя не идёт
     else if (state === 'idle') idleAt = Date.now();             // вернулся на вкладку — тоже действие
@@ -241,13 +364,17 @@ function initSaver() {
   // и Claude FM, поэтому «подвигай мышкой» срабатывает где угодно
   function warn() {
     state = 'warn'; since = Date.now();
+    const ask = { what: 'полетят болтики' };
+    bus.emit('saver:warn', ask);
     dpr = Math.min(2, devicePixelRatio || 1);
     W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr);
     const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
-    look = { paper: v('--paper'), track: v('--paper-2'), text: v('--text'), muted: v('--muted'), line: v('--line'), bar: v('--sakura'), font: v('--font') };
+    look = { paper: v('--paper'), track: v('--paper-2'), text: v('--text'), muted: v('--muted'), line: v('--line'), bar: v('--sakura'), font: v('--font'), what: ask.what };
     cv.style.background = 'transparent';      // рабочий стол пока виден и постепенно темнеет
     cv.style.cursor = 'default';
     cv.hidden = false;
+    inside = document.activeElement?.tagName === 'IFRAME' ? document.activeElement : null;
+    inside?.blur();
     raf = requestAnimationFrame(frame);
   }
   function launch(now) {
@@ -255,11 +382,17 @@ function initSaver() {
     cv.style.background = ''; cv.style.cursor = '';
     items = Array.from({ length: 70 }, () => spawn(true));
     unlock('saver');
+    const job = { guest: null };
+    bus.emit('saver:launch', job);
+    guest = job.guest;
   }
   function stop() {
     cancelAnimationFrame(raf);
+    guest?.stop(); guest = null;
     cv.hidden = true; cv.style.background = ''; cv.style.cursor = '';
     state = 'idle'; idleAt = Date.now();
+    if (inside?.isConnected && document.activeElement === document.body) inside.focus({ preventScroll: true });
+    inside = null;
   }
   function frame() {
     const now = Date.now();
@@ -268,7 +401,7 @@ function initSaver() {
       const left = since + SAVER_WARN - now;
       if (left > 0) drawWarn(now - since, left); else launch(now);
     }
-    if (state === 'on') drawBolts(now - since);
+    if (state === 'on' && !guest) drawBolts(now - since);
     raf = requestAnimationFrame(frame);
   }
 
@@ -297,7 +430,7 @@ function initSaver() {
     const rows = [
       ['💤', font(40), 52, look.text],
       ['Сейчас запустится заставка', font(22, 800), 30, look.text],
-      [`Через ${secs} ${plural(secs, ['секунду', 'секунды', 'секунд'])} полетят болтики`, font(16), 24, look.text],
+      [`Через ${secs} ${plural(secs, ['секунду', 'секунды', 'секунд'])} ${look.what}`, font(16), 24, look.text],
       null,                                       // полоска оставшегося времени
       [isTouch() ? 'Коснись экрана, чтобы остаться на рабочем столе' : 'Подвигай мышкой или нажми любую клавишу, чтобы остаться на рабочем столе', font(14), 20, look.muted],
     ].map(r => r && { lines: wrap(r[0], r[1]), f: r[1], lh: r[2], c: r[3] });

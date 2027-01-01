@@ -1,0 +1,22 @@
+[
+{"ru": "музыка", "en": "music"},
+{"ru": "шейдеры", "en": "shaders"},
+{"ru": "Ж", "en": "I"},
+{"ru": "ЖелезоOS", "en": "IronOS"},
+{"ru": "сцены", "en": "scenes"},
+{"ru": "Распаковка…", "en": "Unpacking…"},
+{"ru": "90 секунд, 8 сцен, 0 картинок. Всё, что увидишь и услышишь, посчитано прямо сейчас.", "en": "90 seconds, 8 scenes, 0 images. Everything you see and hear is computed right now."},
+{"ru": "⚠️ Внутри мелькание и вспышки в такт музыке. Если от такого бывает плохо, включи мягкий режим или пройди мимо.", "en": "⚠️ Flicker and flashes in time with the music. If that makes you ill, use gentle mode or walk on by."},
+{"ru": "Мягкий режим: без вспышек и рывков", "en": "Gentle mode: no flashes or jolts"},
+{"ru": "▶ Запустить", "en": "▶ Run"},
+{"ru": "Перемотка", "en": "Seek"},
+{"ru": "${FILES.join(' + ')}: исходники с комментариями, без сжатия. Предел — ${LIMIT / 1024} КБ", "en": "${0}: commented source, uncompressed. Limit: ${1} KB"},
+{"ru": "размер: ${(weight() / 1024).toFixed(1)} КБ", "en": "size: ${0} KB"},
+{"ru": "Во весь экран (F)", "en": "Fullscreen (F)"},
+{"ru": "Во весь экран", "en": "Fullscreen"},
+{"ru": "Пауза", "en": "Pause"},
+{"ru": "Играть", "en": "Play"},
+{"ru": "demo: без музыки", "en": "demo: no music"},
+{"ru": "Не завелось", "en": "Didn't start"},
+{"ru": "Демке нужен WebGL2, а видеокарта отказалась. Попробуй другой браузер или поругай драйвер.", "en": "The demo needs WebGL2 and your GPU said no. Try another browser or yell at the driver."}
+]

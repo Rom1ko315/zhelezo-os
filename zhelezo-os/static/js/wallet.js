@@ -5,16 +5,19 @@ import { store, bus, plural } from './util.js';
 import { unlock } from './achievements.js';
 import { needCss } from './extra.js';
 import { ITEMS, CUR } from '../web/shop/catalog.js';
+import './world-boot.js';
 
 needCss('css/os14.css');
 
 export const SHOP_URL = 'https://радиорынок.железо';
-export const coins = () => Math.max(0, Math.floor(+store.get('coins', 0) || 0));
+// внутри tx давай сюда её get: сумму, прочитанную мимо него, сверка перед записью не увидит
+export const coins = (get = store.get) => Math.max(0, Math.floor(+get('coins', 0) || 0));
 export const money = n => `${n} ${plural(n, CUR)}`;
+// → сколько легло в кошелёк; 0 — не записалось ничего
 export function earn(n) {
   n = Math.max(0, Math.round(n));
-  if (!n) return 0;
-  store.set('coins', coins() + n);
+  // tx, а не store.set: сперва дописывается покупка погибшего окна, и только потом читается баланс
+  if (!n || !globalThis.zosWorld.tx(get => ({ coins: coins(get) + n }))) return 0;
   bus.emit('coins', coins());
   return n;
 }
@@ -57,9 +60,14 @@ bus.on('reset', () => setTimeout(() => { syncWallet(); bus.emit('coins', 0); bus
 const OLD = { power: 'E', film: 'D', socket: 'B', caps: 'A', brick: 'S', gpu: 'S', tea: 'C', ram: 'D', fans: 'D', standoff: 'B', drill: 'A', garland: 'B' };
 export function initWallet() {
   syncWallet();
-  if (store.get('walletInit', false)) return;
-  store.set('walletInit', true);
-  const done = ['repairs', 'repairs2', 'seasonal'].flatMap(k => { const v = store.get(k, []); return Array.isArray(v) ? v : []; }).filter(id => OLD[id]);
-  const sum = [...new Set(done)].reduce((s, id) => s + priceOf(OLD[id]), 0);
-  if (sum) { earn(sum); bus.emit('backpay', { sum, n: new Set(done).size }); }
+  // отметка и деньги — одной записью: порознь авария посередине отняла бы зарплату насовсем либо выдала бы её дважды
+  let sum = 0, n = 0;
+  const ok = globalThis.zosWorld.tx(get => {
+    sum = n = 0;
+    if (get('walletInit', false)) return null;
+    const done = new Set(['repairs', 'repairs2', 'seasonal'].flatMap(k => { const v = get(k, []); return Array.isArray(v) ? v : []; }).filter(id => OLD[id]));
+    n = done.size; sum = [...done].reduce((s, id) => s + priceOf(OLD[id]), 0);
+    return { walletInit: true, ...(sum ? { coins: coins(get) + sum } : null) };
+  });
+  if (ok && sum) { bus.emit('coins', coins()); bus.emit('backpay', { sum, n }); }
 }

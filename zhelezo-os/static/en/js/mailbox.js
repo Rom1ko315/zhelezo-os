@@ -240,6 +240,23 @@ export const TPL = {
       'The thermos is on the windowsill. No drinking tea over keyboards.', '— Iron Lady-sama'],
     acts: () => [{ label: '🧰 To the Bench', c: 'peach', run: () => open('workshop') }] },
 
+  lavka: { from: 'Palych · stall 42-B', addr: 'palych@swapmeet.iron', icon: '🏪',
+    subj: () => 'Heard you\'ve got a shelf now',
+    body: () => [`Hey there, ${me()}.`,
+      'Word is you\'re building to sell. Good business. Parts go at list price, no discounts: buying in bulk is the discount. Take one apart and I\'ll take the parts back at the same price.',
+      'Three tips. Don\'t skimp on the PSU. The film comes off the cooler BEFORE, not after. And listen to what a person says first: the rest is just politeness.',
+      'I don\'t like doing sums myself, I\'ve got someone for that. She has a temper, you have to coax her. They say it depends on her neighbor, but that\'s between the two of them.',
+      'Palych'],
+    acts: () => [{ label: '🏪 To the counter', c: 'peach', run: () => open('workshop', { order: 'shop' }) }] },
+
+  lavka_prince: { from: 'Faraway Bank', addr: 'denied@faraway-dc.spam', icon: '🔩',
+    subj: () => 'Transfer declined',
+    body: () => ['Dear recipient,',
+      'The transfer of 40,000 (forty thousand) bolts has been declined. Reason: there is no such currency as the "bolt".',
+      'Your PC is back on the shelf in one piece. The sender asked us to say that his heart is broken.',
+      'This message was generated automatically. So was the sympathy.'],
+    acts: () => [{ label: '🏪 To the counter', c: 'peach', run: () => open('workshop', { order: 'shop' }) }] },
+
   forum_talk: { from: 'Ironheads Forum', addr: 'notify@forum.iron', icon: '💬',
     subj: () => 'You\'ve been mentioned in a thread',
     body: () => [`Hello, ${me()}!`,
@@ -283,6 +300,13 @@ export const TPL = {
       'The customer pays for the parts. You get paid for labor, same as for a repair. Come in under budget and they usually let the tech keep the change. — Iron Lady-sama'],
     acts: () => [{ label: '🧰 To the Bench', c: 'peach', run: () => open('workshop') }] },
 
+  news20: { ...TYAN,
+    subj: () => 'IronOS 2.0: we\'ve got magic smoke',
+    body: () => [`${me()}, don't panic, nothing burned down. It's an update.`,
+      '🎁 There\'s a What\'s New display on the desktop now. Eighteen wonders: a thunderstorm, a magnet, the year 1995 and a monitor I fit inside, all of me.',
+      '👢 You can kick the case now. I\'m against it. But there\'s a button.',
+      '💾 And save me to a floppy, please. Browsers are forgetful. I\'m not.', 'Yours, Server-tan 🌸'],
+    acts: () => [{ label: '🎁 See What\'s New', c: 'lemon', run: () => open('novinki') }, { label: '💾 To a floppy', c: 'sky', run: () => bus.emit('disk:write', { type: 'save' }) }] },
   builds_done: { ...SAMA,
     subj: () => 'Six builds, zero returns',
     body: () => [`${me()}, I've been through the invoices. All six customers picked up their PCs and never came back. In our line of work, "never came back" is the highest praise there is.`,
@@ -358,7 +382,7 @@ export const TPL = {
       for (let i = 0; i <= 10; i++) { say(`Downloading RAM: ${'█'.repeat(i)}${'░'.repeat(10 - i)} ${i * 10}%`); await sleep(220); }
       say('Done! 16 GB of RAM downloaded. Unzip it into a free slot on your motherboard. Screwdriver not included.');
       unlock('ram');
-    } }] },
+    } }, { label: '💾 DOWNLOAD_128GB_RAM.exe (joke)', c: 'lemon', run: () => bus.emit('prank:run') }] },
 
   spam_fps: { spam: true, from: 'Dr. Framerate', addr: 'doc@plus30.spam', icon: '🌈',
     subj: () => 'Doctors are baffled: +30% FPS overnight',
@@ -417,22 +441,26 @@ export const TPL = {
 };
 
 
-const SCHEDULE = [['quest', 80], ['cats_lost', 170], ['spam_ram', 240], ['news12', 330], ['bios', 420], ['news13', 540], ['news14', 640], ['spam_fps', 720], ['news15', 800], ['news16', 900], ['spam_prince', 1200], ['spam_prize', 1800]];
+const SCHEDULE = [['quest', 80], ['news20', 130], ['cats_lost', 170], ['spam_ram', 240], ['news12', 330], ['bios', 420], ['news13', 540], ['news14', 640], ['spam_fps', 720], ['news15', 800], ['news16', 900], ['spam_prince', 1200], ['spam_prize', 1800]];
 
 
 const ready = tpl => tpl !== 'news15' || apiLevel() >= 3;
 
 const ON_ACH = { bsod: 'bsod', sudo: 'incident', oc_fail: 'dimm', oc_ok: 'dimm_ok', feed10: 'thanks', quest: 'quest_done', all: 'all', paws: 'barsik', flash: 'flash_done' };
 
-const load = () => { const v = store.get('mailbox', []); return Array.isArray(v) ? v.filter(m => m && TPL[m.tpl]) : []; };
+const load = () => { const v = store.get('mailbox', []); return Array.isArray(v) ? v.filter(m => m && Object.hasOwn(TPL, m.tpl)) : []; };
 let mails = load();
-const sent = new Set(store.get('mailSent', []));
+const loadSent = () => { const v = store.get('mailSent', []); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; };
+const sent = new Set(loadSent());
 const save = () => { store.set('mailbox', mails); store.set('mailSent', [...sent].slice(-200)); bus.emit('mail', mails); };
+
+const reread = () => { if (store.get('mailbox', null)) mails = load(); for (const x of loadSent()) sent.add(x); };
 
 export const box = () => mails;
 export const unread = () => mails.filter(m => !m.read).length;
 
 export function deliver(tpl, d = {}, id = tpl, quiet = false) {
+  reread();
   const T = TPL[tpl];
   if (!T || sent.has(id)) return false;
   sent.add(id);
@@ -445,18 +473,23 @@ export function deliver(tpl, d = {}, id = tpl, quiet = false) {
   return true;
 }
 export function markRead(id) {
+  reread();
   const m = mails.find(x => x.id === id);
   if (!m || m.read) return;
   m.read = true; save();
   unlock('mail');
 }
-export function removeMail(id) { mails = mails.filter(m => m.id !== id); save(); }
+export function removeMail(id) { reread(); mails = mails.filter(m => m.id !== id); save(); }
 
 
 export function checkMail() {
   const next = SCHEDULE.find(([tpl]) => !sent.has(tpl) && ready(tpl));
   return next && deliver(next[0]) ? 1 : 0;
 }
+
+
+const timers = new Set();
+function later(fn, ms) { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); }
 
 let started = false;
 export function initMail() {
@@ -471,8 +504,9 @@ export function initMail() {
   bus.on('mail', paint);
 
   
-  let clock = store.get('mailClock', 0) || 0;
-  setTimeout(() => deliver('welcome'), 9000);
+  let clock = store.get('mailClock', 0);
+  if (!Number.isFinite(clock)) clock = 0;
+  const hello = () => { later(() => deliver('welcome'), 9000); later(nyMail, 32000); };
   setInterval(() => {
     if (document.hidden || document.body.dataset.stage !== 'desktop') return;
     clock += 10; store.set('mailClock', clock);
@@ -481,55 +515,55 @@ export function initMail() {
   }, 10000);
 
   
-  bus.on('reset', () => { mails = []; sent.clear(); clock = 0; save(); });
+  bus.on('reset', () => { timers.forEach(clearTimeout); timers.clear(); mails = []; sent.clear(); clock = 0; save(); hello(); });
 
   
   bus.on('ach', id => {
     if (id === 'oc_fail' && boltMod()) return;       
-    if (ON_ACH[id]) setTimeout(() => deliver(ON_ACH[id]), 2500);
+    if (ON_ACH[id]) later(() => deliver(ON_ACH[id]), 2500);
   });
   
-  const lateBolt = () => { if (questSeen()) setTimeout(() => deliver('bolt12'), 9000); };
+  const lateBolt = () => { if (questSeen()) later(() => deliver('bolt12'), 9000); };
   bus.on('quest', lateBolt);
   lateBolt();
-  bus.on('paws', got => { if (got.length === 1) setTimeout(() => deliver('cats_lost'), 3500); });
+  bus.on('paws', got => { if (got.length === 1) later(() => deliver('cats_lost'), 3500); });
   if (pawsDone()) deliver('barsik', {}, 'barsik', true);
-  bus.on('dmesg', () => setTimeout(() => deliver('flash_hint'), 2500));
-  bus.on('keys', () => setTimeout(() => deliver('flash_hint', { key: true }), 3500));
+  bus.on('dmesg', () => later(() => deliver('flash_hint'), 2500));
+  bus.on('keys', () => later(() => deliver('flash_hint', { key: true }), 3500));
   if (flashed()) deliver('flash_done', {}, 'flash_done', true);
-  bus.on('repairs', got => { if (got.length === 3 || got.length === ORDER_IDS.length) setTimeout(() => deliver('rank_s', {}, 'rank-' + got.length), 4000); });
+  bus.on('repairs', got => { if (got.length === 3 || got.length === ORDER_IDS.length) later(() => deliver('rank_s', {}, 'rank-' + got.length), 4000); });
   
   const lateShift = () => { if (shiftOpen()) deliver('shift_open'); };
-  bus.on('repairs', () => setTimeout(lateShift, 9000));
-  setTimeout(lateShift, 25000);
-  bus.on('repairs2', got => { if (got.length >= SHIFT_IDS.length) setTimeout(() => deliver('shift_done'), 5000); });
+  bus.on('repairs', () => later(lateShift, 9000));
+  later(lateShift, 25000);
+  bus.on('repairs2', got => { if (got.length >= SHIFT_IDS.length) later(() => deliver('shift_done'), 5000); });
   if (shiftComplete()) deliver('shift_done', {}, 'shift_done', true);
   
-  const gossip = () => setTimeout(() => { if (!deliver('forum_talk')) toast({ icon: '💬', title: 'New thread on the forum', text: 'Looks like they\'re talking about your repair work again.', ms: 5200 }); }, 14000);
+  const gossip = () => later(() => { if (!deliver('forum_talk')) toast({ icon: '💬', title: 'New thread on the forum', text: 'Looks like they\'re talking about your repair work again.', ms: 5200 }); }, 14000);
   bus.on('repairs', gossip); bus.on('repairs2', gossip); bus.on('builds', gossip);
   
-  bus.on('builds', got => { if (got.length >= BUILD_IDS.length) setTimeout(() => deliver('builds_done'), 5000); });
+  bus.on('builds', got => { if (got.length >= BUILD_IDS.length) later(() => deliver('builds_done'), 5000); });
   if (buildsDone().length >= BUILD_IDS.length) deliver('builds_done', {}, 'builds_done', true);
-  if (repairsDone().length) setTimeout(() => deliver('forum_talk'), 50000);
+  if (repairsDone().length) later(() => deliver('forum_talk'), 50000);
   
   const princeMail = n => {
-    if (n >= 1) setTimeout(() => deliver('prince2'), 5000);
-    if (n >= 2) setTimeout(() => deliver('prince3'), 6000);
-    if (n >= 3) setTimeout(() => deliver('prince_done'), 7000);
+    if (n >= 1) later(() => deliver('prince2'), 5000);
+    if (n >= 2) later(() => deliver('prince3'), 6000);
+    if (n >= 3) later(() => deliver('prince_done'), 7000);
   };
   bus.on('prince', princeMail);
   if (princeStep()) princeMail(princeStep());
   
-  bus.on('backpay', d => setTimeout(() => deliver('backpay', d), 7000));
+  bus.on('backpay', d => later(() => deliver('backpay', d), 7000));
   
   const nyMail = () => { if (nySeason()) deliver('ny_start', {}, 'ny-start-' + nyYear()); };
-  setTimeout(nyMail, 32000);
-  bus.on('season', () => setTimeout(nyMail, 5000));
-  bus.on('seasonal', got => { if (got.includes('garland')) setTimeout(() => deliver('ny_garland', {}, 'ny-garland-' + nyYear()), 6000); });
-  bus.on('ny:midnight', y => setTimeout(() => deliver('ny_midnight', { y }, 'ny-midnight-' + y), 7000));
+  hello();
+  bus.on('season', () => later(nyMail, 5000));
+  bus.on('seasonal', got => { if (got.includes('garland')) later(() => deliver('ny_garland', {}, 'ny-garland-' + nyYear()), 6000); });
+  bus.on('ny:midnight', y => later(() => deliver('ny_midnight', { y }, 'ny-midnight-' + y), 7000));
   
-  bus.on('cat:hair', () => setTimeout(() => deliver('cats_lost'), 1500));
-  bus.on('quest', () => { if (questComplete() && !questSeen()) setTimeout(() => deliver('quest_ready'), 3000); });
+  bus.on('cat:hair', () => later(() => deliver('cats_lost'), 1500));
+  bus.on('quest', () => { if (questComplete() && !questSeen()) later(() => deliver('quest_ready'), 3000); });
   if (questSeen()) deliver('quest_done', {}, 'quest_done', true);
 
   
@@ -547,7 +581,7 @@ export function initMail() {
       if (prev && prev.c && sec >= 3600) {
         const diff = k => Math.max(0, (c[k] || 0) - (prev.c[k] || 0));
         for (const old of mails.filter(m => m.tpl === 'away').slice(2)) removeMail(old.id);
-        setTimeout(() => deliver('away', { sec, feeds: diff('feeds'), pets: diff('pets'), visits: Math.max(0, diff('visits') - 1), messages: diff('messages'),
+        later(() => deliver('away', { sec, feeds: diff('feeds'), pets: diff('pets'), visits: Math.max(0, diff('visits') - 1), messages: diff('messages'),
           wakes: diff('wakes'), bsods: diff('bsods'), rebooted: s.uptime < sec - 120 }, 'away-' + Math.floor(now / 3600e3)), 14000);
       }
     }

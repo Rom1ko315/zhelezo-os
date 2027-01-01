@@ -1,0 +1,10 @@
+[
+{"ru": "<title>Аукцион.Железо · торги идут</title>", "en": "<title>Auction.iron · live bidding</title>"},
+{"ru": "<h1>Аукцион<b>.Железо</b></h1>", "en": "<h1>Auction<b>.iron</b></h1>"},
+{"ru": "<p>Одному хлам, другому лот. Стучим молотком с 2006 года</p>", "en": "<p>One man's junk is another man's lot. Dropping the hammer since 2006</p>"},
+{"ru": "<span>В кошельке</span><b id=\"coins\">0</b><small id=\"cur\">шайб</small>", "en": "<span>In your wallet</span><b id=\"coins\">0</b><small id=\"cur\">washers</small>"},
+{"ru": "<div>в залоге <b id=\"held\">0</b></div>", "en": "<div>on hold <b id=\"held\">0</b></div>"},
+{"ru": "<p class=\"honest\">🤖 Торгуются скрипты, шайбы ненастоящие. Настоящий здесь только азарт.</p>", "en": "<p class=\"honest\">🤖 The bidders are scripts and the washers aren't real. The only genuine article here is the thrill.</p>"},
+{"ru": "<p><b>Симуляция.</b> Лоты одинаковы у всех гостей и меняются каждый час. Соперники живут в твоём браузере: они видят только ту цену, что и ты, и не знают твоего предела. Кошелёк общий с Верстаком и радиорынком, наружу ничего не уходит.</p>", "en": "<p><b>Simulation.</b> Every guest sees the same lots, and they change every hour. Your rivals live in your browser: they see the same price you do and don't know your limit. The wallet is shared with the Bench and the Swap Meet, and nothing ever leaves the browser.</p>"},
+{"ru": "<p class=\"cpy\">Сейчас на сайте: 14 скриптов и ты · Сайт оптимизирован под монитор 17″ и честные глаза</p>", "en": "<p class=\"cpy\">Now online: 14 scripts and you · Best viewed on a 17″ monitor with honest eyes</p>"}
+]

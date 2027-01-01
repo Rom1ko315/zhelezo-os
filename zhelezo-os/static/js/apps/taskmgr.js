@@ -1,6 +1,6 @@
 // Диспетчер задач: настоящие окна ЖелезоOS вперемешку с системными процессами.
 // У окон и у сервер-тян.exe цифры честные, у остальных — честно выдуманные.
-import { registerApp, open, openWindows, close, focus, restore, dialog } from '../wm.js';
+import { registerApp, open, openWindows, focus, restore, dialog } from '../wm.js';
 import { h, $, bus, toast, cssVar, fmtBytes, fmtUptime, plural } from '../util.js';
 import { live } from '../api.js';
 import { sfx } from '../sound.js';
@@ -175,7 +175,7 @@ registerApp({
       sfx.close();
       if (r.kind === 'win') {
         const self = r.w === win;
-        close(r.w);
+        r.w.close();                     // не close(): окно с несохранённым вправе переспросить
         if (self) toast({ icon: '📊', title: 'Диспетчер задач снял сам себя', text: 'Редкая форма самокритики. Уважаю.' });
         else { sel = null; tick(); }
         return;

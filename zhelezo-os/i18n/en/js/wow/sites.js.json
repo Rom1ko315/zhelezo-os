@@ -1,0 +1,16 @@
+[
+{"ru": "шайбу", "en": "washer"},
+{"ru": "шайбы", "en": "washers"},
+{"ru": "шайб", "en": "washers"},
+{"ru": "${x.item.text} Аукцион, ${money(x.price)}.", "en": "${0} Auction, ${1}."},
+{"ru": "аукцион: итог не записался, попробую позже", "en": "auction: result not saved, will retry later"},
+{"ru": "Аукцион: продано тебе!", "en": "Auction: sold to you!"},
+{"ru": "${name} за ${cost(n.p)}. Вещь ждёт в гараже.", "en": "${0} for ${1}. It's waiting in your garage."},
+{"ru": "Аукцион: торги отменены", "en": "Auction: canceled"},
+{"ru": "${name}. Залог вернулся в кошелёк.", "en": "${0}. Your hold is back in the wallet."},
+{"ru": "Аукцион: ушло другому", "en": "Auction: went to someone else"},
+{"ru": "Тебя перебили", "en": "You've been outbid"},
+{"ru": "«${itemOf(f.i).name}». ${money(f.n)} снова в кошельке, торги ещё идут.", "en": "\"${0}\". ${1} back in your wallet, bidding still open."},
+{"ru": "аукцион", "en": "auction"},
+{"ru": "сайты: ${type}", "en": "sites: ${0}"}
+]

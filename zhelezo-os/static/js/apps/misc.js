@@ -1,6 +1,6 @@
 // Мелкие программы: гостевая, оракул, блокнот, корзина, настройки, достижения, приветствие, о системе
 import { registerApp, open, dialog } from '../wm.js';
-import { h, bus, store, pick, fmtTime, settings, saveSettings, resetSettings, toast } from '../util.js';
+import { $$, h, bus, store, pick, plural, fmtTime, settings, saveSettings, resetSettings, toast, isTouch } from '../util.js';
 import { live, guestbookList, guestbookPost } from '../api.js';
 import { sfx } from '../sound.js';
 import { ACH, has, unlock, tally, resetAch, count } from '../achievements.js';
@@ -12,6 +12,9 @@ import { shiftComplete } from '../os13.js';
 import { nySeason, SEASON_ACH, hasSeasonAch } from '../season.js';
 import { hasItem, itemsOf } from '../wallet.js';
 import { deskFile, deskFiles, deskText, setDeskText } from '../deskfiles.js';
+import { needCss } from '../extra.js';
+import { hold } from '../unsaved.js';
+import '../world-boot.js';
 
 // ------------------------------------------------------------------ гостевая книга
 registerApp({
@@ -110,21 +113,66 @@ const DOCS = {
 А ещё она ест лишние файлы. Перетащи файл к ней в комнату или на её
 значок на рабочем столе. Пока несёшь, она уже открывает рот.
 
+Новое в версии 2.0 «Волшебный дым»:
+  - всё новое стоит на одной витрине: 🎁 «Новинки». Там
+    восемнадцать чудес, у каждого своя кнопка
+  - новые приборы: осциллограф, дефрагментатор и 3D-стенд
+    с тепловизором
+  - Студия пишет музыку, Прошивальщик делает игры. Готовое
+    уходит другу ссылкой или картинкой-дискетой
+  - в Железной паутине открылись Аукцион и «Народ»
+    с домашними страничками
+  - Железо-Аська снова говорит «о-оу». Собеседники
+    ненастоящие и честно в этом признаются
+  - Машина времени, гроза на стекле, магнит и пинок
+    по корпусу. Всё обратимо
+  - ЖелезоOS помещается в бежевый монитор 2001 года:
+    кнопка 📺 в углу. На телефон он не встал, пробовали
+  - на стол можно бросить файл со своего компьютера.
+    Фото, песню, что угодно: в сеть он не уйдёт
+  - «Звуки железа», кнопка 🌀 там же: винчестер хрустит,
+    кулеры гудят, соседи стучат
+  - «Чувства»: Сервер-тян замечает севшую батарею,
+    пропавшую сеть и то, что тебя давно не было
+
+Сохранить себя:
+  - твой прогресс живёт в этом браузере, а браузер может
+    всё забыть
+  - «Дисковод А:» → «Сохранить мой прогресс». Получится
+    картинка-дискета, положи её туда, где не потеряешь
+  - вернуть мир: брось дискету на рабочий стол или
+    на экран включения
+  - переехать на телефон: «Перенести мир» в «Пуске»
+    покажет QR-код или даст ссылку
+
 Поиграть:
-  - ПиксельБокс-8: пять картриджей и зал славы
+  - ПиксельБокс-8: пять заводских картриджей, зал славы
+    и место для своих
+  - Прошивальщик картриджей: уровень или целая игра
+    на ЖелезоБейсике
+  - Дефрагментатор: режим «Вручную» оказался головоломкой
   - Конденсаторы: сапёр, где мины — вздутые конденсаторы
   - Термопаста: сколько баллов наберёшь за мазок?
   - Собери ПК: детали, кабели и момент истины на кнопке питания.
     Теперь стоит в Верстаке, вместе со сборками под заказ
 
 Потыкать:
-  - Терминал: help, neofetch, top, ping, hack, matrix
+  - Терминал: help, neofetch, top, ping, hack, matrix,
+    а теперь ещё kick, weather и epoch
   - BIOS: нажми DEL во время загрузки
   - ЖелезоПейнт: нарисуй пиксель-арт и повесь в галерею
   - ЖелезоНавигатор: сайты «Железной паутины»
+  - 3D-стенд: системник можно вертеть и вскрыть
+  - demoscene.exe: 90 секунд, 8 сцен, 0 картинок
   - гостевая книга и оракул драйверов
 
-Новое в версии 1.7:
+Послушать:
+  - ЧипАмп: 9 чиптюн-треков, сочинённых для ЖелезоOS,
+    9 живых каналов Radio Paradise и Claude FM — лоу-фай эфир для кода
+  - ЧипАмп Студия: кнопка «Сочини за меня» и оркестр дисководов
+  - Осциллограф: звук, на который можно смотреть
+
+Что появилось в версии 1.7:
   - ЖелезоOS стала витриной. Сервера больше нет: Сервер-тян живёт прямо
     в твоём браузере и помнит тебя между визитами
   - показатели сервера, погода за окном и другие гости теперь имитация.
@@ -182,10 +230,6 @@ const DOCS = {
   - Диспетчер задач: правый клик по панели задач. Не все процессы можно снять
   - говорят, лишний болтик на самом деле не лишний. Но это только слухи
 
-Послушать:
-  - ЧипАмп: 9 чиптюн-треков, сочинённых для ЖелезоOS,
-    9 живых каналов Radio Paradise и Claude FM — лоу-фай эфир для кода
-
 Проверить СВОЙ компьютер:
   - ЖелезоИнфо: что браузер знает о твоём железе + тесты памяти и ЦП
   - ЖелезоСтресс: прогрей процессор и память, поищи ошибки и троттлинг
@@ -199,6 +243,12 @@ const DOCS = {
   'болтик.txt': 'Это лишний болтик.\nОн остался после сборки. Откуда — неизвестно.\nВыбрасывать нельзя: вдруг пригодится.\n\nСтатус: НЕ ОПРЕДЕЛЁН.',
   'заметки.txt': '',
 };
+const NOTE_MAX = 50000;               // столько знаков хранит документ (js/deskfiles.js) и столько переезжает на дискете
+const chars = n => `${n.toLocaleString('ru-RU')} ${plural(n, ['знак', 'знака', 'знаков'])}`;
+// Систему перезагрузили, выключили или уронили, а в Блокноте осталось несохранённое: ждёт здесь, пока стол не появится снова
+let rescued = null;                   // { file, text }
+bus.on('reset', () => { rescued = null; hold('notepad', false); });
+bus.on('os:desktop', () => { const r = rescued; if (!r) return; rescued = null; open('notepad', { rescue: r }); hold('notepad', false); });
 registerApp({
   id: 'notepad', title: 'Блокнот', icon: '📝', w: 600, h: 480, color: 'ghost',
   render(body, win, args) {
@@ -206,7 +256,7 @@ registerApp({
     // их текст хранится по id, а не по имени, поэтому свой «readme.txt» гостя не затрёт настоящий
     const deskId = f => (f.startsWith('desk:') ? f.slice(5) : null);
     let file = args.desk && deskFile(args.desk) ? 'desk:' + args.desk : args.file || 'readme.txt';
-    let goneName = '';
+    let goneName = '', clean = '';      // clean — каким текст лежит в хранилище
     const sel = h('select', { 'aria-label': 'Файл' });
     const fill = () => sel.replaceChildren(...Object.keys(DOCS).map(f => h('option', { value: f }, f)),
       ...deskFiles().filter(f => f.kind === 'txt').map(f => h('option', { value: 'desk:' + f.id }, `🖥️ ${f.name}`)),
@@ -219,7 +269,10 @@ registerApp({
     const revert = h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--ghost)' } }, '↩ Как было');
     body.append(h('div', { class: 'np' }, h('div', { class: 'np-bar' }, sel, save, revert), ta, h('div', { class: 'np-status' }, status, pos)));
     const key = f => 'doc:' + f;
-    function load(f) {
+    const dirty = () => ta.value !== clean;
+    const held = () => hold(win, dirty());
+    function load(f) { show(f); clean = ta.value; held(); }
+    function show(f) {
       const id = deskId(f), d = id && deskFile(id);
       if (id && !d) f = 'readme.txt';
       file = f; sel.value = f;
@@ -234,14 +287,37 @@ registerApp({
       win.setTitle(`${f} — Блокнот`);
       status.textContent = store.get(key(f), null) != null ? 'Твоя версия (хранится в браузере)' : 'Оригинал';
     }
-    sel.addEventListener('change', () => load(sel.value));
-    save.addEventListener('click', () => {
-      const id = deskId(file);
-      if (id) {
-        if (!setDeskText(id, ta.value)) { sfx.error(); status.textContent = 'Файла уже нет на рабочем столе. Сохранить некуда.'; return; }
-      } else store.set(key(file), ta.value);
+    // → true, если текст записан весь
+    function keep() {
+      const id = deskId(file), all = ta.value, text = all.slice(0, NOTE_MAX);
+      const bad = why => { sfx.error(); status.textContent = why; return false; };
+      if (id && !deskFile(id)) return bad('Файла уже нет на рабочем столе. Сохранить некуда.');
+      if (!(id ? setDeskText(id, text) : store.set(key(file), text) !== false)) return bad('Не сохранилось: в браузере кончилось место. Текст пока только в этом окне.');
+      clean = text; held();
+      if (all !== text) return bad(`Влезло ${chars(NOTE_MAX)}, остальное (${(all.length - NOTE_MAX).toLocaleString('ru-RU')}) — только в этом окне. Унеси хвост в другой документ.`);
       status.textContent = 'Сохранено в браузере ✔'; sfx.notify();
-    });
+      return true;
+    }
+    // Прежде чем убрать текст с глаз: → true, если терять нечего, сохранили или гость сам велел выбросить
+    let asking = false;
+    async function letGo() {
+      if (!dirty()) return true;
+      if (asking) return false;
+      asking = true;
+      const id = deskId(file), d = id && deskFile(id), gone = id && !d, was = ta.value;
+      const v = await dialog({ title: 'Блокнот', icon: '📝', text: gone ? `Файла «${goneName}» на столе уже нет, текст остался только здесь. Выбросить?` : `«${d ? d.name : file}»: правки не сохранены. Что с ними делать?`,
+        buttons: [gone ? null : { label: '💾 Сохранить', value: 'save' }, { label: 'Выбросить', value: 'drop' }, { label: 'Отмена', value: null }].filter(Boolean) });
+      asking = false;
+      return v === 'save' ? keep() : v === 'drop' && ta.value === was;      // пока думал, дописал ещё — это уже не то, что велели выбросить
+    }
+    win.guard = letGo;
+    const turnTo = async f => {
+      // тот же файл открыли ещё раз — набранное не трогаем. Терять нечего — открываем не откладывая: следом сюда кладут черновик (js/wow/multi.js)
+      if (dirty() && (f === file || !await letGo())) { sel.value = file; return; }
+      if (body.isConnected) load(f);
+    };
+    sel.addEventListener('change', () => turnTo(sel.value));
+    save.addEventListener('click', keep);
     // у документа с рабочего стола оригинала нет: «Как было» возвращает последнее сохранённое
     revert.addEventListener('click', () => { if (deskId(file)) { if (deskFile(deskId(file))) load(file); return; } store.set(key(file), null); load(file); });
     // файл со стола переименовали или скормили Сервер-тян
@@ -251,11 +327,19 @@ registerApp({
       if (d) { goneName = d.name; win.setTitle(`${d.name} — Блокнот`); }
       else if (id) status.textContent = 'Этого файла больше нет на рабочем столе. Текст ещё здесь: скопируй, если нужен.';
     });
-    ta.addEventListener('input', () => { status.textContent = 'Изменено…'; });
+    ta.addEventListener('input', () => {
+      held();
+      const n = ta.value.length;
+      status.textContent = n > NOTE_MAX ? `Здесь ${chars(n)}, а в документ влезет ${NOTE_MAX.toLocaleString('ru-RU')}. Раздели на два.` : 'Изменено…';
+    });
     const upd = () => { const v = ta.value.slice(0, ta.selectionStart).split('\n'); pos.textContent = `Стр ${v.length}, стлб ${v[v.length - 1].length + 1}`; };
     ta.addEventListener('keyup', upd); ta.addEventListener('click', upd);
     load(file);
-    return { onArgs: a => { if (a.desk && deskFile(a.desk)) { fill(); load('desk:' + a.desk); } else if (a.file) load(a.file); }, cleanup: offDesk };
+    const revive = r => { load(r.file); if (file !== r.file) { file = r.file; goneName = r.name; fill(); sel.value = file; }      // файл за это время убрали со стола
+      if (ta.value !== r.text) { ta.value = r.text; held(); status.textContent = 'Не сохранено. Блокнот вынес это из-под перезагрузки.'; } };
+    if (args.rescue) revive(args.rescue);
+    return { onArgs: a => { if (a.rescue) revive(a.rescue); else if (a.desk && deskFile(a.desk)) { fill(); sel.value = file; turnTo('desk:' + a.desk); } else if (a.file) turnTo(a.file); },
+      cleanup: why => { offDesk(); if (why === 'all' && dirty()) { rescued = { file, name: goneName, text: ta.value }; hold('notepad', true); } hold(win, false); } };
   },
 });
 
@@ -309,6 +393,32 @@ const SHOP_WALLS = {
   tape: ['Синяя изолента', 'repeating-linear-gradient(-12deg,#2f6fd6 0 12px,#245fc0 12px 14px,#3a7de6 14px 26px,#245fc0 26px 28px)'],
   paste: ['Термопаста', 'repeating-radial-gradient(circle at 62% 56%,rgba(110,114,132,.35) 0 4px,transparent 4px 9px),#b4b8c6'],
 };
+// Раздел Панели — details: сворачивается мышью и клавишами. Открытые помним, пока открыта вкладка.
+// Разделы новых программ приходят готовыми fieldset (js/wow/kit.js) и при каждой перемене рисуются заново, уже без нас:
+// за обёрткой следит наблюдатель и тут же, до отрисовки, превращает их в такие же details.
+needCss('css/wow-novinki.css');
+const unfolded = new Set(['🖼️', '🌗', '✨']);          // ключ раздела — его значок: он не зависит от языка
+const keyOf = title => title.trim().split(' ')[0];
+const onOff = box => { const i = box.querySelector('input[type="checkbox"]'); return i ? i.checked : null; };
+const SHORT = {             // что написать на свёрнутом разделе; остальным хватает «включено» и «выключено»
+  '🧲': b => (onOff(b) ? 'магнит в руке' : 'магнит в ящике стола'), '📺': b => (onOff(b) ? 'на столе' : 'в кладовке'), '🌀': b => (onOff(b) ? 'гудят' : 'тишина'),
+  '🫀': b => (onOff(b) ? 'чувствует' : 'не подглядывает'), '⛈️': b => (onOff(b) ? /: ([^.(]+)/.exec(b.querySelector('.wx-status')?.textContent)?.[1].trim() : 'выключена'),
+  '🌙': b => b.querySelector('input[type="radio"]:checked')?.parentNode.textContent, '⏳': b => b.querySelector('.walls .on')?.textContent, '🌍': () => 'дискета, код или ссылка',
+  '🐛': b => (onOff(b) ? 'стучится раз в день' : 'сидит тихо'), '🌼': () => 'в сети',
+};
+function section(title, state, ...kids) {
+  const key = keyOf(title);
+  return h('details', { class: 'set-sec', 'data-key': key, open: unfolded.has(key), ontoggle: e => { if (e.target.open) unfolded.add(key); else unfolded.delete(key); } },
+    h('summary', {}, h('b', {}, title), h('small', {}, state || '')), h('div', { class: 'set-in' }, kids));
+}
+function foldUp(more) {
+  for (const f of $$(':scope > fieldset', more)) {
+    const title = f.querySelector('legend')?.textContent || '', on = onOff(f), say = SHORT[keyOf(title)];
+    f.querySelector('legend')?.remove();
+    f.replaceWith(section(title, say ? say(f) : on === null ? '' : on ? 'включено' : 'выключено', ...f.childNodes));
+  }
+}
+
 registerApp({
   id: 'settings', title: 'Панель управления', icon: '⚙️', w: 560, h: 600, color: 'mint',
   render(body) {
@@ -320,32 +430,59 @@ registerApp({
     function tog(key, label) {
       return h('label', { class: 'toggle' }, label, h('input', { type: 'checkbox', checked: !!settings[key], onchange: e => saveSettings({ [key]: e.target.checked }) }));
     }
+    // разделы новых программ: их вставляет js/wow/kit.js. Обёртка в раскладке не участвует
+    const more = h('div', { style: { display: 'contents' } });
+    // перерисовка не должна отбирать фокус у того, кто ходит по Панели клавишами: возвращаем его на то же место
+    const stops = d => $$('summary,button,input,select', d);
+    let last = null;
+    const keep = e => { const d = e.target.closest('details'); last = d && { el: e.target, key: d.dataset.key, n: stops(d).indexOf(e.target) }; };
+    const lose = () => setTimeout(() => { if (last?.el.isConnected && document.activeElement !== last.el) last = null; }, 0);
+    const back = () => {
+      if (!last || last.el.isConnected || (document.activeElement && document.activeElement !== document.body)) return;
+      const d = $$('details', root).find(x => x.dataset.key === last.key);
+      if (d) (stops(d)[last.n] || stops(d)[0]).focus({ preventScroll: true });
+    };
+    root.addEventListener('focusin', keep); root.addEventListener('focusout', lose);
+    const watch = new MutationObserver(() => { foldUp(more); back(); });
+    watch.observe(more, { childList: true });
     function render() {
+      bus.emit('ui:settings', { box: more });
+      foldUp(more);
       root.replaceChildren(
-        h('fieldset', {}, h('legend', {}, '🖼️ Обои'),
+        section('🖼️ Обои', '',
           h('div', { class: 'walls' }, [...WALLS, ...(questSeen() ? [BOLT_WALL] : []), ...(shiftComplete() ? [MAT_WALL] : []),
             ...itemsOf('wall').filter(i => hasItem(i.id) && SHOP_WALLS[i.wall]).map(i => [i.wall, ...SHOP_WALLS[i.wall]])].map(([id, label, bg]) => h('button', { type: 'button', class: settings.wallpaper === id ? 'on' : '', style: { background: bg }, onclick: () => saveSettings({ wallpaper: id }) }, label)),
             questSeen() ? null : h('button', { type: 'button', style: { background: '#3a3350' }, onclick: () => toast({ icon: '🔒', title: 'Эти обои надо заслужить', text: 'Говорят, подсказка приходит по почте.' }) }, '🔒 ???'))),
-        h('fieldset', {}, h('legend', {}, '🌗 Тема'), seg('theme', [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Ночная'], ...(flashed() ? [['phosphor', '📟 Фосфор']] : [])])),
-        h('fieldset', {}, h('legend', {}, '✨ Эффекты'),
+        section('🌗 Тема', '', seg('theme', [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Ночная'], ...(flashed() ? [['phosphor', '📟 Фосфор']] : [])])),
+        section('✨ Эффекты', '',
           tog('petals', 'Лепестки сакуры'),
           // зимой (js/season.js) на рабочем столе идёт снег; выключается здесь же
           nySeason() ? h('label', { class: 'toggle' }, '❄️ Снег и сугроб на рабочем столе', h('input', { type: 'checkbox', checked: settings.snow !== false, onchange: e => saveSettings({ snow: e.target.checked }) })) : null,
-          tog('crt', 'Эффект ЭЛТ-монитора'), tog('rgb', 'RGB-режим (+30% FPS)'), tog('saver', 'Заставка «Летающие болтики»'), // курсоры гостей: с настоящим сервером их два переключателя, в автономном режиме гости имитируются, и их курсоры по умолчанию выключены
+          tog('crt', 'Эффект ЭЛТ-монитора'), tog('rgb', 'RGB-режим (+30% FPS)'), // курсоры гостей: с настоящим сервером их два переключателя, в автономном режиме гости имитируются, и их курсоры по умолчанию выключены
           ...(live.mode === 'live' ? [tog('cursorsShow', 'Показывать курсоры других гостей'), tog('cursorsShare', 'Делиться своим курсором')] : [tog('cursorsSim', 'Курсоры других гостей (симуляция)')]),
           tog('fastboot', 'Быстрая загрузка (без POST)'),
           // награда за квест «Лапки на клавиатуре»
           pawsDone() ? h('label', { class: 'toggle' }, '🐈 Кот Барсик на окнах', h('input', { type: 'checkbox', checked: settings.deskcat !== false, onchange: e => saveSettings({ deskcat: e.target.checked }) })) : null),
-        h('fieldset', {}, h('legend', {}, '🧹 Сброс'),
+        more,
+        section('🧹 Сброс', 'осторожно, насовсем',
           h('p', { class: 'muted', style: { margin: '0 0 10px' } }, 'Сбросит настройки, достижения и заметки. Сервер-тян тебя не забудет — она запоминает только еду.'),
           h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--danger)' }, onclick: async () => {
             const ok = await dialog({ title: 'Сброс', icon: '🧹', text: 'Точно сбросить всё, что хранится в этом браузере?', buttons: [{ label: 'Сбросить', value: true }, { label: 'Отмена', value: false }] });
-            if (ok) { const keepNick = store.get('nick'); store.clear(); store.set('nick', keepNick); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'Всё сброшено', text: 'Как будто ты здесь впервые.' }); }
+            if (!ok) return;
+            const keepNick = store.get('nick');
+            // не через store: у старого util.js из кеша clear ничего не отвечает
+            if (!globalThis.zosWorld.clear()) {
+              // мир сменился рядом или сброс доделает перезагрузка: об этом говорит сам хранитель мира
+              if (!globalThis.zosWorld.stale()) dialog({ title: 'Не сбросилось', icon: '🧹', text: 'Ничего не стёрто: браузер забит до отказа, и даже отметку о сбросе записать некуда. Убери со стола лишний документ и попробуй ещё раз.', buttons: [{ label: 'Понятно', value: true }] });
+              return;
+            }
+            store.set('nick', keepNick); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'Всё сброшено', text: 'Как будто ты здесь впервые.' });
           } }, 'Сбросить всё')));
+      back();
     }
     render();
     const offs = [bus.on('settings', render), bus.on('quest', render), bus.on('paws', render), bus.on('flash', render), bus.on('repairs2', render), bus.on('shop', render)];
-    return () => offs.forEach(f => f());
+    return () => { watch.disconnect(); offs.forEach(f => f()); };
   },
 });
 
@@ -390,12 +527,15 @@ registerApp({
       h('p', { style: { margin: 0 } }, 'Внутри живёт ', h('b', {}, 'Сервер-тян'), live.mode === 'live' ? ' — тамагочи, которая чувствует настоящий сервер этого сайта: его процессор, память, температуру и аптайм. Корми её, гладь и не давай грустить. Её видят все, кто сейчас онлайн.'
         : ' — тамагочи, которая чувствует свой сервер: процессор, память, температуру и аптайм. Это витрина, настоящего сервера здесь нет: он и другие гости имитируются в твоём браузере. Корми её, гладь и не давай грустить: она помнит тебя между визитами.'),
       h('ul', {},
-        h('li', {}, 'Значки открываются двойным кликом (на телефоне — одним тапом).'),
+        h('li', {}, isTouch() ? 'Значки открываются одним тапом.' : 'Значки открываются двойным кликом.'),
         h('li', {}, 'В терминале напиши ', h('kbd', {}, 'help'), '. Или ', h('kbd', {}, 'neofetch'), '. Или что-нибудь опасное.'),
-        h('li', {}, 'Правый клик по рабочему столу открывает меню.'),
+        h('li', {}, isTouch() ? 'Долгое нажатие на рабочий стол открывает меню.' : 'Правый клик по рабочему столу открывает меню.'),
+        h('li', {}, 'Магнит, гроза, 1995 год и ещё пятнадцать чудес стоят на витрине «Новинки».'),
+        h('li', {}, 'Прогресс живёт в этом браузере, а браузер может всё забыть. Сохрани его на дискету: «Дисковод А:».'),
         h('li', {}, `Здесь ${ACH.length} достижений. Ходят слухи о секретном коде из 2000-х…`)),
       h('div', { class: 'msg-btns' },
         h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--sakura)' }, onclick: () => { win.close(); open('pet'); } }, '🌸 К Сервер-тян'),
+        h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--lemon)' }, onclick: () => { win.close(); open('novinki'); } }, '🎁 Новинки'),
         h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => win.close() }, 'Понятно'))));
   },
 });
@@ -407,7 +547,7 @@ registerApp({
     body.append(h('div', { class: 'msg' },
       h('div', { class: 'msg-row' }, av, h('div', {},
         h('h3', { style: { margin: '0 0 4px' } }, `ЖелезоOS ${VERSION}`),
-        h('div', { class: 'muted' }, 'Сборка 2026.12 «Витрина»'),
+        h('div', { class: 'muted' }, 'Сборка 2027.01 «Волшебный дым»'),
         h('div', {}, `Режим: ${live.mode === 'live' ? 'подключена к настоящему серверу' : live.wasLive ? 'демо' : 'автономный (витрина без сервера)'}`))),
       h('p', { style: { margin: 0 } }, 'Ретро-ОС в браузере от Железячницы-сама. Без фреймворков и без картинок: всё нарисовано кодом, вся музыка синтезируется на лету, бэкенд написан на чистом Python.'),
       h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Собрано вместе с Claude Code. Флаги стран — Twemoji (CC-BY 4.0). Радио — Radio Paradise, Claude FM — эфир Anthropic на YouTube. Погода — Open-Meteo. Очертания суши на радаре — Natural Earth (общественное достояние).'),

@@ -31,7 +31,7 @@ export function initTouchMenu() {
   started = true;
   const desk = $('#desktop');
   if (!desk) return;
-  let timer = 0, ring = null, start = null, firedAt = 0, eatClick = false;
+  let timer = 0, ring = null, start = null, firedAt = 0, upAt = 0, eatClick = false;
   const drop = () => { clearTimeout(timer); timer = 0; start = null; if (ring) { ring.remove(); ring = null; } };
   const pop = () => {
     const el = ring; ring = null;
@@ -48,7 +48,8 @@ export function initTouchMenu() {
     drop();
     if (e.touches.length !== 1) return;          
     
-    if (e.target.closest('.win, #startmenu, #ctxmenu')) return;
+    
+    if (e.target.closest('.win, #startmenu, #ctxmenu, .wow-layer.hit')) return;
     const p = e.touches[0];
     start = { x: p.clientX, y: p.clientY, target: e.target };
     ring = makeRing(p.clientX, p.clientY);
@@ -67,7 +68,13 @@ export function initTouchMenu() {
     if (start && (!p || e.touches.length !== 1 || Math.hypot(p.clientX - start.x, p.clientY - start.y) > SLOP)) drop();
   }, { passive: true });
   
-  for (const ev of ['touchend', 'touchcancel']) desk.addEventListener(ev, () => { if (timer) drop(); }, { passive: true });
+  
+  for (const ev of ['touchend', 'touchcancel']) desk.addEventListener(ev, e => {
+    if (timer) drop();
+    if (!eatClick) return;
+    upAt = Date.now();
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
 
   
   
@@ -77,9 +84,10 @@ export function initTouchMenu() {
     if (timer) { clearTimeout(timer); timer = 0; start = null; pop(); firedAt = Date.now(); eatClick = true; }
   }, true);
   
+  
   document.addEventListener('click', e => {
     if (!eatClick) return;
     eatClick = false;
-    if (Date.now() - firedAt < 1500 && !e.target.closest('#ctxmenu')) { e.preventDefault(); e.stopPropagation(); }
+    if (upAt < firedAt || Date.now() - upAt < 700) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 }

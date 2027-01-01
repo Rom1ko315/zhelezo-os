@@ -17,6 +17,8 @@ const SITES = [
   { url: SECRET_URL, path: 'web/boltik/index.html', title: 'Leftover Bolt', icon: '🔩', secret: true },
   { url: 'https://forum.iron', path: 'web/forum/index.html', title: 'Ironheads Forum', icon: '💬' },
   { url: 'https://swapmeet.iron', path: 'web/shop/index.html', title: 'Swap Meet', icon: '🛒' },
+  { url: 'https://auction.iron', path: 'web/auction/index.html', title: 'Auction', icon: '🔨' },
+  { url: 'https://homepages.iron', path: 'web/narod/index.html', title: 'Homepages', icon: '🏡' },
 ];
 const NOT_FOUND = 'web/404.html';
 
@@ -24,6 +26,10 @@ function toPath(input) {
   let q = (input || '').trim().toLowerCase();
   if (!q || q === 'home' || q === 'home') return SITES[0].path;
   q = q.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+  
+  
+  const narod = SITES[7].url.toLowerCase().replace('https://', '') + '/', who = q.startsWith(narod + '~') ? q.slice(narod.length, narod.length + 41) : '';
+  if (who.length > 1) return `web/narod/index.html?go=${[...who].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 1e9, 7)}#${encodeURIComponent(who)}`;
   for (const s of SITES) {
     const u = s.url.toLowerCase().replace(/^https?:\/\//, '').replace(/^iron:\/\//, 'iron://');
     if (q === u || q === s.title.toLowerCase() || q.split('/')[0] === u) return s.path;
@@ -31,6 +37,8 @@ function toPath(input) {
   if (q.includes('cat') || q.includes('cat')) return SITES[1].path;
   if (q.includes('bolt') || q.includes('bolt')) return SITES[3].path;
   if (q.includes('forum') || q.includes('forum')) return SITES[4].path;
+  if (q.includes('auction') || q.includes('auction')) return SITES[6].path;
+  if (q.includes('homepage') || q.includes('narod')) return SITES[7].path;
   if (q.includes('swap') || q.includes('market') || q.includes('shop')) return SITES[5].path;
   return NOT_FOUND;
 }
@@ -64,10 +72,14 @@ registerApp({
     const marks = h('div', { class: 'br-marks' });
     const renderMarks = () => marks.replaceChildren(...SITES.filter(s => !s.secret || partsFound().length).map(s => h('button', { type: 'button', onclick: () => nav(s.path) }, s.icon, ' ', s.title)));
     renderMarks();
-    body.append(h('div', { class: 'br' },
+    
+    body.append(h('div', { class: 'br', style: { gridTemplateColumns: 'minmax(0,1fr)' } },
       h('div', { class: 'br-bar' }, back, fwd, reload, home, h('div', { class: 'br-addrwrap' }, h('span', { class: 'br-lock' }, '🔒'), addr), go),
       marks, h('div', { class: 'br-view' }, progress, frame), status));
 
+    let at = null;                  
+    let awakeAt = 0;
+    const awake = () => { if (Date.now() - awakeAt < 5000) return; awakeAt = Date.now(); dispatchEvent(new WheelEvent('wheel')); };
     let firstLoad = true, hist = [], idx = -1, moving = false;
     const updBtns = () => { back.disabled = idx <= 0; fwd.disabled = idx >= hist.length - 1; };
     function dialup() {
@@ -85,15 +97,17 @@ registerApp({
       progress.classList.add('done');
       firstLoad = false;
       let loc, doc;
-      try { loc = frame.contentWindow.location; doc = frame.contentDocument; } catch { status.textContent = 'Done'; return; }
+      try { loc = frame.contentWindow.location; void loc.pathname; doc = frame.contentDocument; } catch { status.textContent = 'Done'; return; }
+      
+      for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel']) doc?.addEventListener(ev, awake, { passive: true });
       
       const t = (doc?.title || '') + ' ' + (doc?.body?.textContent || '').slice(0, 40);
       if (/404 Not Found|"error"|Page not found|File not found|Error response/.test(t) && !loc.pathname.endsWith('404.html')) { frame.src = NOT_FOUND; return; }
-      const here = loc.pathname;
+      const here = loc.pathname + (loc.search ? loc.search + loc.hash : '');      
       if (moving) moving = false;
       else if (hist[idx] !== here) { hist = hist.slice(0, idx + 1); hist.push(here); idx = hist.length - 1; }
       updBtns();
-      addr.value = toUrl(loc.pathname);
+      addr.value = toUrl(loc.pathname) + (at?.href === loc.href ? at.path : '');
       win.setTitle(`${doc?.title || 'Untitled'} — IronNavigator`);
       status.textContent = 'Done';
       if (loc.pathname.includes('technocats')) unlock('surfer');
@@ -109,6 +123,18 @@ registerApp({
       if (d.zos === 'bolt-done') markSeen();
       else if (d.zos === 'cats') webBridge(d.ev);
       else if (d.zos === 'open' && WEB_OPENABLE.includes(d.app)) open(d.app);
+      else if (d.zos === 'calc' && /^[\d+]{1,60}$/.test(d.expr)) open('calc', { expr: d.expr });      
+      else {
+        
+        const w = frame.contentWindow, site = /\/web\/(auction|narod)\//.exec(w.location.pathname)?.[1];
+        if (!site || typeof d.zos !== 'string' || !d.zos.startsWith(site + '-')) return;
+        if (d.zos === 'narod-at') {
+          if (typeof d.path !== 'string' || !/^(\/~[\p{L}\p{N}_.-]{1,40})?$/u.test(d.path)) return;
+          at = { href: w.location.href, path: d.path };
+          if (document.activeElement !== addr) addr.value = toUrl(w.location.pathname) + d.path;
+          win.setTitle(`${w.document.title} — IronNavigator`);
+        } else bus.emit('web:msg', { type: d.zos, data: d, reply: m => { if (frame.contentWindow === w) w.postMessage(m, location.origin); } });
+      }
     };
     addEventListener('message', onMsg);
     const offQuest = bus.on('quest', renderMarks);

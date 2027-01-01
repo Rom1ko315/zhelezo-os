@@ -7,6 +7,7 @@
 // говорит об этом прямо.
 // Отдельный файл по правилу кеша: api.js только вызывает то, что экспортировано отсюда.
 import { bus, store, settings } from './util.js';
+import './world-boot.js';
 
 const sec = () => Date.now() / 1000;
 const r1 = x => Math.round(x * 10) / 10;
@@ -55,26 +56,43 @@ const KEY = 'world';
 const fresh = () => ({
   born: 0, seen: 0, seed: 0, sat: 64, satT: 0, love: 40, loveT: 0, awake: 0,
   c: { visits: 1337, feeds: 4242, pets: 9001, wakes: 77, bsods: 128, messages: 0 },
-  last: {}, days: {}, book: [], art: [], hall: {},
+  last: {}, days: {}, book: [], art: [], hall: {}, ev: [], evId: 0,
 });
 function load() {
   const d = fresh(), v = store.get(KEY, null), arr = x => (Array.isArray(x) ? x : []);
   if (!v || typeof v !== 'object') return d;
   return { ...d, ...v, c: { ...d.c, ...(v.c || {}) }, last: { ...(v.last || {}) }, days: { ...(v.days || {}) },
-    book: arr(v.book), art: arr(v.art), hall: v.hall && typeof v.hall === 'object' ? v.hall : {} };
+    book: arr(v.book), art: arr(v.art), hall: v.hall && typeof v.hall === 'object' ? v.hall : {},
+    ev: arr(v.ev).filter(e => e && typeof e === 'object'), evId: Math.max(0, Math.floor(+v.evId || 0)) };
 }
-let W = load(), ready = false, lastSave = 0;
-function save(force) {
-  const t = Date.now();
-  if (!force && t - lastSave < 5000) return;
-  lastSave = t;
-  store.set(KEY, W);
+// Окон у одного мира бывает несколько, и W — не сам мир, а его последний прочитанный снимок. Правило одно:
+// sync() → изменить W → save(), всё подряд, без ожиданий посередине. Незаписанного в памяти не держим, поэтому и при закрытии
+// вкладки писать нечего: раньше уходящее окно клало свою старую копию поверх чужих дел.
+let W = fresh(), ready = false, raw = null;
+const rawNow = () => { try { return localStorage.getItem('zos:' + KEY); } catch { return null; } };
+function sync() {
+  const now = rawNow();
+  // не изменилось — в памяти то же самое, а если запись не удалась (нет места, приватный режим), то и свежее
+  if (now === raw || now == null) return;
+  W = load(); raw = now;
 }
+// Пишем через хранителя мира, а не через store: util.js может прийти из кеша старым, а его set ничего не отвечает
+// (отказ неотличим от удачи) и пишет в чужой мир
+function save() {
+  const ok = globalThis.zosWorld.set(KEY, W);
+  if (ok) raw = rawNow();
+  return ok;
+}
+// запись не удалась и об этом уже сказано гостю: забываем то, чего не случилось
+const revert = () => { if (raw !== null) raw = ''; sync(); };
+const begin = t => { sync(); if (!ready) init(t); };
 
+// Часы перевели назад: уже прожитое второй раз не считаем. Разница больше суток — значит, неверными были прежние часы
+const counted = (was, t) => (was > t && was - t < 86400 ? was : t);
 // Сытость и любовь убывают по настоящим часам, как на сервере: −1 за 90 и за 60 секунд
 function petNow(t) {
-  W.sat = Math.max(0, W.sat - Math.max(0, t - W.satT) / 90); W.satT = t;
-  W.love = Math.max(0, W.love - Math.max(0, t - W.loveT) / 60); W.loveT = t;
+  W.sat = Math.max(0, W.sat - Math.max(0, t - W.satT) / 90); W.satT = counted(W.satT, t);
+  W.love = Math.max(0, W.love - Math.max(0, t - W.loveT) / 60); W.loveT = counted(W.loveT, t);
 }
 
 // суточные итоги для дневника: что сделал сам гость и что «случилось» при нём
@@ -84,8 +102,8 @@ function bump(kind, n = 1) {
   const keys = Object.keys(W.days).sort();
   while (keys.length > 90) delete W.days[keys.shift()];
 }
-export const localDay = key => W.days[key] || null;
-export const bornDay = () => dayKey(new Date((W.born || sec()) * 1000));
+export const localDay = key => { sync(); return W.days[key] || null; };
+export const bornDay = () => { sync(); return dayKey(new Date((W.born || sec()) * 1000)); };
 
 // ------------------------------------------------------------------ наполнение: гостевая, галерея, рекорды «гостей»
 // Записи и рисунки других гостей не написаны заранее поимённо, а собираются из заготовок: у каждого посетителя
@@ -149,7 +167,7 @@ function init(t) {
     W.born = t - (4 * 86400 + 5 * 3600); W.satT = W.loveT = W.seen = t;
     W.seed = 1 + Math.floor(Math.random() * 1e9); W.c.messages = PINNED.length;
     seedWorld(t);
-    return save(true);
+    return save();
   }
   if (!W.seed) { W.seed = 1 + Math.floor(Math.random() * 1e9); W.c.messages = PINNED.length + ownBook().length; seedWorld(t); }
   // Пока гостя не было, жизнь шла: кто-то заходил, кормил, гладил, писал в гостевую и рисовал.
@@ -170,7 +188,7 @@ function init(t) {
     W.book.sort((x, y) => x.t - y.t); W.art.sort((x, y) => x.t - y.t);
   }
   W.seen = t;
-  save(true);
+  save();
 }
 
 // ------------------------------------------------------------------ гости и события
@@ -180,15 +198,17 @@ function here(t) {
   CROWD.forEach((_, i) => { if (hash(`g${i}:${Math.floor((t + i * 613) / (280 + i * 47))}`) % 100 < limit) out.push(i); });
   return out.slice(0, 5);
 }
-let crowd = null, events = [], nextId = 1;
+// События лежат в мире, а не в памяти окна: гостей ведёт одно окно, а видят их все. Показываем только случившиеся при нас.
+let crowd = null, simCrowd = null, lastId = 0;          // crowd — кого показываем, simCrowd — кого ведущий уже посчитал
+const since = Math.floor(sec());
 function event(type, nick, extra) {
-  events.push({ id: nextId++, t: Math.floor(sec()), type, nick, ...extra });
-  events = events.slice(-12);
+  W.evId = Math.max(W.evId, lastId) + 1;                 // после «Сбросить всё» номера продолжаются: api.js ждёт только растущих
+  W.ev = [...W.ev, { id: W.evId, t: Math.floor(sec()), type, nick, ...extra }].slice(-12);
 }
 function step(t) {
   const cur = here(t);
-  if (crowd) for (const i of cur) if (!crowd.includes(i)) { W.c.visits++; bump('visits'); event('visit', guest(i)); }
-  crowd = cur;
+  if (simCrowd) for (const i of cur) if (!simCrowd.includes(i)) { W.c.visits++; bump('visits'); event('visit', guest(i)); }
+  simCrowd = cur;
   for (const i of cur) {
     const x = Math.random(), [a, n] = CROWD[i];
     if (x < 0.0012) { petNow(t); W.sat = Math.min(100, W.sat + 6); W.c.feeds++; bump('feeds'); event('feed', guest(i)); }
@@ -197,6 +217,53 @@ function step(t) {
     else if (x < 0.00473) { const title = addArt(t, a, n); bump('paints'); event('paint', guest(i), { title }); }
     else if (x < 0.00483) { const { game, rank } = addScore(t, a, n); if (rank && rank <= 3) { bump('records'); event('record', guest(i), { game, rank }); } }
   }
+}
+
+// ------------------------------------------------------------------ ведущий: гостей и время двигает одно окно, остальные показывают
+// Ведущий держит замок Web Locks. В очередь встают только видимые окна; спрятанное отдаёт замок, как только его кто-то ждёт.
+// Закрылось, упало, заснуло — браузер отдаёт замок следующему сам. Где замков нет (старый браузер, http), работает отметка в самом
+// мире: W.sim = { id, t }; ведущий обновляет её той же записью, что и мир, а замолчал на LEASE секунд — место свободно.
+const LOCK = 'zos:world-sim', LEASE = 15, EVERY = 5, ASLEEP = 150;
+const me = Math.random().toString(36).slice(2, 12);
+let locks = typeof navigator !== 'undefined' && navigator.locks?.request ? navigator.locks : null;
+const hidden = () => typeof document !== 'undefined' && document.hidden;
+let leader = false, turn = 0, queued = null, letGo = null, simT = 0;
+function join() {
+  if (!locks || queued || !curTimer || hidden()) return;
+  const my = ++turn, ac = queued = new AbortController();
+  locks.request(LOCK, { signal: ac.signal }, () => {
+    if (my !== turn) return undefined;
+    leader = true; simT = 0;
+    return new Promise(r => { letGo = r; });
+  }).catch(e => { if (e?.name !== 'AbortError') locks = null; });          // AbortError — передумали ждать сами; иначе замков здесь не дают
+}
+function leave() {
+  turn++; leader = false; simT = 0;
+  queued?.abort(); queued = null;
+  letGo?.(); letGo = null;
+}
+function leads(t) {
+  if (locks) return leader;
+  const s = W.sim;
+  if (s && s.id !== me && t - s.t < LEASE && s.t - t < LEASE) return false;
+  const mine = s?.id === me;
+  W.sim = { id: me, t };
+  if (!mine) { simT = 0; save(); }                       // занять место надо сразу, иначе до первой записи ведущих двое
+  return true;
+}
+// Раз в пять секунд: прочитать свежее, прожить накопившиеся такты, записать. Реже, чем такт показа, зато ничего не висит в памяти
+function simulate(t) {
+  if (!leads(t)) return;
+  // только что приняли мир или проспали: сперва осмотреться. После сна вкладки хранилище в ней может на миг отстать
+  if (!simT || t - simT > ASLEEP || t < simT) { simT = t; simCrowd = here(t); return; }
+  if (t - simT < EVERY) return;
+  const n = Math.min(3, Math.max(1, Math.round((t - simT) / 2)));
+  simT = t;
+  petNow(t);
+  for (let i = 0; i < n; i++) step(t);
+  W.seen = t;
+  save();
+  if (locks && hidden()) locks.query().then(q => { if (leader && hidden() && q.pending.some(x => x.name === LOCK)) leave(); }).catch(() => {});
 }
 
 // ------------------------------------------------------------------ погода «за окном дата-центра»
@@ -221,8 +288,13 @@ function metrics(t) {
 let ver = 0;
 export function localSnap() {
   const t = sec();
-  if (!ready) init(t);
-  step(t); petNow(t); W.seen = t; save();
+  begin(t);
+  simulate(t);
+  crowd = here(t);
+  // убыль сытости и любви для показа считаем на лету, в мир она ложится вместе с первым же настоящим делом
+  const sat = Math.max(0, W.sat - Math.max(0, t - W.satT) / 90), love = Math.max(0, W.love - Math.max(0, t - W.loveT) / 60);
+  const events = W.ev.filter(e => e.t >= since);
+  lastId = Math.max(lastId, W.evId);
   const m = metrics(t), d = new Date(), cc = {};
   for (const i of crowd) cc[CROWD[i][2]] = (cc[CROWD[i][2]] || 0) + 1;
   return {
@@ -234,7 +306,7 @@ export function localSnap() {
     uptime: Math.round(t - W.born), hour: d.getHours(), tz: -d.getTimezoneOffset(),
     online: 1 + crowd.length, countries: Object.entries(cc).sort((a, b) => b[1] - a[1]),
     weather: weatherAt(), counters: { ...W.c },
-    pet: { satiety: r1(W.sat), love: r1(W.love), awake: W.awake > t }, events: events.slice(),
+    pet: { satiety: r1(sat), love: r1(love), awake: W.awake > t && W.awake - t <= 300 }, events,
   };
 }
 // история за последние минуты, чтобы графики не начинались с пустоты
@@ -248,14 +320,14 @@ export function localHistory() {
 const COOLDOWN = { feed: 8, pet: 2, wake: 60, bsod: 30, visit: 600, guestbook: 60, paint: 60 };
 function cooled(kind, t) {
   const wait = COOLDOWN[kind] - (t - (W.last[kind] || 0));
-  if (wait > 0) return Math.ceil(wait);
+  if (wait > 0 && wait <= COOLDOWN[kind]) return Math.ceil(wait);          // больше нормы — часы перевели назад: не держим
   W.last[kind] = t;
   return 0;
 }
 export function localAction(type, nick) {
   if (!['feed', 'pet', 'wake', 'bsod', 'visit'].includes(type)) return { ok: false, status: 400, error: 'bad action' };
   const t = sec();
-  if (!ready) init(t);
+  begin(t);
   const wait = cooled(type, t);
   if (wait) return { ok: false, status: 429, error: 'cooldown', retry: wait };
   petNow(t);
@@ -265,18 +337,36 @@ export function localAction(type, nick) {
   const k = type + 's';
   W.c[k] = (W.c[k] || 0) + 1; bump(k);
   event(type, nick || ME);
-  save(true);
+  // не записалось — так и говорим. Хранилища нет вовсе (raw пуст: мир ни разу не сохранился) — играем в памяти, обещать нечего
+  if (!save() && raw !== null) { revert(); return refusal('Не могу: у браузера кончилось место, и я это забуду. Убери со стола лишние документы и попробуй ещё раз'); }
   return { ok: true, status: 200, nick, visits: W.c.visits };
 }
+
+// ------------------------------------------------------------------ своё и мир — одной записью: запись в книге, рисунок
+// change(get) меняет W и возвращает своё; null — передумала. Зовут её, может быть, не раз: сосед успел раньше — начинаем со свежего мира
+function together(change) {
+  const ok = globalThis.zosWorld.tx(get => {
+    get(KEY, null); revert();
+    const own = change(get);
+    return own && { ...own, [KEY]: W };
+  });
+  if (ok) raw = rawNow(); else revert();
+  return ok;
+}
+const refusal = error => (globalThis.zosWorld.stale()
+  ? { ok: false, status: 409, error: 'Мир сменился в соседнем окне. Перезагрузи страницу' }
+  : { ok: false, status: 507, error });
+const NO_ROOM = () => refusal('Не сохранилось: браузер больше ничего не даёт записать. Освободи место и попробуй ещё раз');
 
 // ------------------------------------------------------------------ гостевая книга
 // одна запись постоянная: она объясняет гостю, где он оказался
 const PINNED = [
   { id: -1, t: at(2026, 10, 21, 20, 30), name: 'Железячница-сама', text: 'Это витрина: сервера здесь нет, поэтому новые записи хранятся только в твоём браузере. Когда сайт жил на настоящем сервере, их видели все.' },
 ];
-const list = key => { const v = store.get(key, []); return Array.isArray(v) ? v : []; };
+const arrOf = v => (Array.isArray(v) ? v : []), list = key => arrOf(store.get(key, []));
 const ownBook = () => list('localBook');
 export function localBook(nick) {
+  sync();
   const gen = W.book.map((e, i) => ({ id: -(i + 10), t: e.t, name: nickOf(e.a, e.n), text: LINES[e.p % LINES.length] }));
   return [...ownBook().map(e => ({ ...e, name: e.name || nick || ME })), ...gen, ...PINNED].sort((a, b) => b.t - a.t).slice(0, 100);
 }
@@ -284,12 +374,18 @@ export function localBookPost(name, text, nick) {
   text = String(text || '').trim();
   if (/https?:\/\/|www\.|\[url|<a\s/i.test(text + ' ' + name)) return { ok: false, status: 400, error: 'Ссылки тут не принимаются, сенпай' };
   if (text.length < 2) return { ok: false, status: 400, error: 'Сообщение слишком короткое' };
-  const t = sec(), wait = cooled('guestbook', t);
-  if (wait) return { ok: false, status: 429, error: `Подожди ${wait} сек перед новой записью`, retry: wait };
+  const t = sec();
+  begin(t);
+  let wait = 0;
   const entry = { id: Date.now(), t: Math.floor(t), name: String(name || '').slice(0, 24), text: text.slice(0, 300) };
-  store.set('localBook', [entry, ...ownBook()].slice(0, 50));
-  W.c.messages = (W.c.messages || 0) + 1;
-  bump('messages'); event('guestbook', nick || ME); save(true);
+  const ok = together(get => {
+    if (wait = cooled('guestbook', t)) return null;
+    W.c.messages = (W.c.messages || 0) + 1;
+    bump('messages'); event('guestbook', nick || ME);
+    return { localBook: [entry, ...arrOf(get('localBook', []))].slice(0, 50) };
+  });
+  if (wait) return { ok: false, status: 429, error: `Подожди ${wait} сек перед новой записью`, retry: wait };
+  if (!ok) return NO_ROOM();
   return { ok: true, status: 200, entry: { ...entry, name: entry.name || nick || ME } };
 }
 
@@ -320,6 +416,7 @@ function board(game, nick) {
   return rows.sort((a, b) => (b.score - a.score) * GAMES[game][1] || a.t - b.t).slice(0, 20);
 }
 export function localScores(nick) {
+  sync();
   const scores = {};
   for (const game in GAMES) scores[game] = plain(board(game, nick).slice(0, 10));
   return { scores };
@@ -328,12 +425,13 @@ export function localScorePost(game, score, nick) {
   const G = GAMES[game];
   score = Math.round(+score);
   if (!G || !(score > 0) || score > G[0]) return { ok: false, status: 400, error: 'bad score' };
+  begin(sec());
   const all = ownScores(), prev = all[game];
   const better = !prev || (score - prev.score) * G[1] > 0;
-  if (better) { all[game] = { score, t: Math.floor(sec()) }; store.set('localScores', all); }
+  if (better) { all[game] = { score, t: Math.floor(sec()) }; if (!globalThis.zosWorld.set('localScores', all)) return NO_ROOM(); }
   const rows = board(game, nick), i = rows.findIndex(e => e.me);
   const rank = i < 0 ? null : i + 1;
-  if (better && rank && rank <= 3) { bump('records'); event('record', nick || ME, { game, rank }); }
+  if (better && rank && rank <= 3) { bump('records'); event('record', nick || ME, { game, rank }); save(); }
   return { ok: true, status: 200, rank, top: plain(rows.slice(0, 10)) };
 }
 
@@ -407,6 +505,7 @@ const HANDMADE = [
 ];
 const ownPaint = () => list('localPaint');
 export function localPaint(nick) {
+  sync();
   const gen = W.art.map((e, i) => { const K = KINDS[e.k % KINDS.length]; return { id: -(i + 10), t: e.t, nick: nickOf(e.a, e.n), title: K.titles[e.ti % K.titles.length], data: picture(e) }; });
   return [...ownPaint().map(e => ({ ...e, nick: nick || ME })), ...gen, ...HANDMADE].sort((a, b) => b.t - a.t).slice(0, 60);
 }
@@ -414,11 +513,17 @@ export function localPaintPost(title, data, nick) {
   title = String(title || '').trim().slice(0, 24) || 'Без названия';
   if (/https?:\/\/|www\./i.test(title)) return { ok: false, status: 400, error: 'Ссылки тут не принимаются' };
   if (!/^[0-9a-f]{1024}$/.test(data || '') || new Set(data).size < 2) return { ok: false, status: 400, error: 'Пустой или битый рисунок' };
-  const t = sec(), wait = cooled('paint', t);
-  if (wait) return { ok: false, status: 429, error: `Подожди ${wait} сек перед следующим шедевром`, retry: wait };
+  const t = sec();
+  begin(t);
+  let wait = 0;
   const item = { id: Date.now(), t: Math.floor(t), title, data };
-  store.set('localPaint', [item, ...ownPaint()].slice(0, 30));
-  bump('paints'); event('paint', nick || ME, { title }); save(true);
+  const ok = together(get => {
+    if (wait = cooled('paint', t)) return null;
+    bump('paints'); event('paint', nick || ME, { title });
+    return { localPaint: [item, ...arrOf(get('localPaint', []))].slice(0, 30) };
+  });
+  if (wait) return { ok: false, status: 429, error: `Подожди ${wait} сек перед следующим шедевром`, retry: wait };
+  if (!ok) return NO_ROOM();
   return { ok: true, status: 200, item: { ...item, nick: nick || ME } };
 }
 
@@ -446,13 +551,24 @@ function cursors() {
 export function localStart() {
   if (curTimer) return;
   curTimer = setInterval(cursors, 250);
+  join();
 }
 export function localStop() {
+  leave();
   clearInterval(curTimer); curTimer = 0; cur.clear();
   if (shown) { shown = false; bus.emit('cursors', []); }
 }
 
 // «Сбросить всё» в Панели управления: мир начинается заново
-bus.on('reset', () => { W = fresh(); ready = false; events = []; crowd = null; });
-// закрывают вкладку — запоминаем, на чём остановились
-addEventListener('pagehide', () => { if (ready) { W.seen = sec(); save(true); } });
+bus.on('reset', () => { W = fresh(); raw = null; ready = false; crowd = simCrowd = null; simT = 0; });
+// уходим со страницы или засыпаем — отдаём руль, писать при этом нечего. Страница может вернуться из bfcache
+addEventListener('pagehide', leave);
+addEventListener('pageshow', join);
+if (typeof document !== 'undefined') {
+  document.addEventListener('freeze', leave);
+  document.addEventListener('resume', join);
+  document.addEventListener('visibilitychange', () => {
+    if (!hidden()) join();
+    else if (!leader) leave();                           // спрятанное окно в очереди не стоит
+  });
+}

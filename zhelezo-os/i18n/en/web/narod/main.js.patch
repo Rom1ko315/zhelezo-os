@@ -1,0 +1,12 @@
+# ник в zos:nick лежит таким, каким его дал сервер (по-русски): в заготовку страницы кладём по-английски
+<<<<<<<
+import { USERS } from '../forum/threads.js';
+=======
+import { USERS } from '../forum/threads.js';
+import { enNick } from '../../js/l10n.js';
+>>>>>>>
+<<<<<<<
+const nick = () => N.cleanNick(read('nick', ''));
+=======
+const nick = () => N.cleanNick(enNick(read('nick', '')));
+>>>>>>>

@@ -1,5 +1,5 @@
 // Терминал nyash: шуточная оболочка с настоящими данными сервера
-import { registerApp, open, openWindows, close } from '../wm.js';
+import { registerApp, open, openWindows, listApps } from '../wm.js';
 import { h, bus, fmtBytes, fmtUptime, pct, pick, sleep, settings, saveSettings, store } from '../util.js';
 import { live, action, ping } from '../api.js';
 import { sfx } from '../sound.js';
@@ -111,6 +111,26 @@ const CMDS = {
   dmesg: 'сообщения ядра', strings: 'текст внутри двоичного файла', hexdump: 'файл в шестнадцатеричном виде', workshop: 'верстак ремонтника',
   sudo: 'выполнить от root (удачи)', rm: 'удалить файл', reboot: 'перезагрузка', shutdown: 'выключение', exit: 'закрыть терминал',
 };
+// команды новых программ (js/wow/kit.js, addCommand): имя → { help, run }. Без help команда тайная
+const moreCmds = () => { const list = Object.create(null); bus.emit('term:commands', list); return list; };
+const moreHelp = () => Object.fromEntries(Object.entries(moreCmds()).filter(([k, c]) => c.help && !(k in CMDS)).map(([k, c]) => [k, c.help]));
+
+// open: прозвища программ, которых нет ни в id, ни в названии. Остальное ищем среди самих программ, так что новые сюда вписывать не надо
+const NICKS = { 'сервер-тян': 'pet', 'компьютер': 'monitor', 'сапёр': 'sweeper', 'термопаста': 'paste', music: 'player', 'почта': 'mail', 'радар': 'radar', 'дневник': 'diary', 'диспетчер': 'taskmgr',
+  games: 'arcade', 'приставка': 'arcade', 'верстак': 'workshop', pcbuild: 'pcbuild', build: 'pcbuild', 'браузер': 'browser', 'пейнт': 'paint', 'гостевая': 'guestbook', 'оракул': 'oracle' };
+const plain = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, '');
+const appName = a => a.title.replace(/\u00ad/g, '');
+// → список id: один — его и открываем, несколько — пусть гость выберет
+function findApps(text) {
+  const q = plain(text), all = listApps();
+  if (!q) return [];
+  const nick = Object.keys(NICKS).find(k => plain(k) === q);
+  const same = all.find(a => a.id === q) || (nick ? { id: NICKS[nick] } : all.find(a => plain(appName(a)) === q));
+  if (same) return [same.id];
+  const near = all.filter(a => plain(a.id).startsWith(q) || appName(a).split(/[\s—-]+/).some(w => plain(w).startsWith(q)) || plain(appName(a)).startsWith(q));
+  return (near.length ? near : all.filter(a => plain(appName(a)).includes(q))).map(a => a.id);
+}
+const OPENERS = ['open', 'start', 'xdg-open'];
 
 registerApp({
   id: 'terminal', title: 'Терминал — nyash', icon: '⌨️', w: 700, h: 460, color: 'grape',
@@ -222,7 +242,7 @@ registerApp({
       switch (cmd) {
         case 'help': case 'помощь': case '?':
           print('Доступные команды:', 'lemon');
-          print(Object.entries(CMDS).map(([k, v]) => `  ${k.padEnd(13)} ${v}`).join('\n'));
+          print(Object.entries({ ...CMDS, ...moreHelp() }).map(([k, v]) => `  ${k.padEnd(13)} ${v}`).join('\n'));
           print('Tab — автодополнение, ↑↓ — история, Ctrl+C — прервать, Ctrl+L — очистить.', 'dim');
           print('Это не весь список. Кое-что nyash умеет, но в справку не записывает. Такое находят сами.', 'dim');
           break;
@@ -340,11 +360,14 @@ registerApp({
           break;
         }
         case 'open': case 'start': case 'xdg-open': {
-          const names = { pet: 'pet', 'сервер-тян': 'pet', monitor: 'monitor', 'компьютер': 'monitor', sweeper: 'sweeper', 'сапёр': 'sweeper', paste: 'paste', 'термопаста': 'paste',
-            player: 'player', music: 'player', mail: 'mail', 'почта': 'mail', radar: 'radar', 'радар': 'radar', diary: 'diary', 'дневник': 'diary', taskmgr: 'taskmgr', 'диспетчер': 'taskmgr', arcade: 'arcade', games: 'arcade', 'приставка': 'arcade', workshop: 'workshop', 'верстак': 'workshop', pcbuild: 'pcbuild', build: 'pcbuild', browser: 'browser', 'браузер': 'browser', paint: 'paint', 'пейнт': 'paint', guestbook: 'guestbook', 'гостевая': 'guestbook', oracle: 'oracle', 'оракул': 'oracle', notepad: 'notepad', settings: 'settings', trash: 'trash', achievements: 'achievements' };
-          const id = names[arg.toLowerCase()];
-          if (id) { open(id); print(`Открываю ${id}…`, 'dim'); }
-          else print(`Что открыть? Есть: ${Object.keys(names).filter(k => /^[a-z]/.test(k)).join(', ')}`, 'dim');
+          const ids = findApps(arg);
+          if (ids.length === 1) { if (open(ids[0])) print(`Открываю ${ids[0]}…`, 'dim'); else print(`${ids[0]}: программа ещё не загрузилась или сервер её пока не умеет`, 'err'); }
+          else if (ids.length) {
+            print('Похожих несколько. Какую?', 'lemon');
+            for (const x of listApps().filter(x => ids.includes(x.id)).slice(0, 8)) print(`  open ${x.id.padEnd(12)} ${appName(x)}`);
+            if (ids.length > 8) print(`  …и ещё ${ids.length - 8}. Напиши побольше букв.`, 'dim');
+          } else if (arg.trim()) print(`open: «${arg.slice(0, 30)}» не нашлось. Набери open, пробел и нажми Tab: покажу, что есть.`, 'err');
+          else print('Что открыть? Например: open pet, open аська. Весь список: open, пробел и Tab.', 'dim');
           break;
         }
         case 'theme': {
@@ -382,7 +405,7 @@ registerApp({
           unlock('taskkill');
           if (w === win) { print('Завершаю сам себя. Было приятно.', 'dim'); await sleep(400); }
           else print(`[${pid}] ${w.app.id}.exe — завершён`, 'ok');
-          close(w);
+          w.close();
           break;
         }
         case 'matrix': case 'cmatrix': await matrix(); break;
@@ -422,8 +445,11 @@ registerApp({
         case 'python': case 'python3': case 'node': print(`${cmd}: интерпретатор есть только на настоящем сервере. Тут только nyash 🐱`, 'dim'); break;
         case 'ssh': print('ssh: к Сервер-тян нельзя по SSH, только по любви.', 'pink'); break;
         case 'sl': print('      ====        ________\n  _D _|  |_______/        \\__I_I_____===__\n   |(_)---  |   H\\________/ |   |        =|\n   /     |  |   H  |  |     |   |  чух-чух|', 'sky'); break;
-        default:
+        default: {
+          const more = moreCmds()[cmd];
+          if (more) { await more.run(args, print, { node: printNode, clear: () => out.replaceChildren(), cancelled: () => cancel || !term.isConnected, win }); break; }
           print(`nyash: ${cmd0}: команда не найдена. Напиши help`, 'err');
+        }
       }
     }
 
@@ -578,9 +604,17 @@ registerApp({
     function complete() {
       const v = input.value, parts = v.split(' ');
       if (parts.length === 1) {
-        const m = Object.keys(CMDS).filter(c => c.startsWith(v));
+        const m = Object.keys({ ...CMDS, ...moreHelp() }).filter(c => c.startsWith(v));
         if (m.length === 1) input.value = m[0] + ' ';
         else if (m.length > 1) print(m.join('  '), 'dim');
+        return;
+      }
+      if (OPENERS.includes(parts[0])) {
+        const typed = v.slice(parts[0].length + 1), q = plain(typed), all = listApps(), ids = all.map(a => a.id);
+        // по-русски дополняем до названия, латиницей — до имени программы
+        const m = q ? [...new Set([...ids, ...Object.keys(NICKS), ...all.map(a => appName(a).toLowerCase())])].filter(n => plain(n).startsWith(q)) : ids;
+        if (m.length === 1) input.value = `${parts[0]} ${m[0]}`;
+        else if (m.length) print(m.join('  '), 'dim');
         return;
       }
       const last = parts.pop();

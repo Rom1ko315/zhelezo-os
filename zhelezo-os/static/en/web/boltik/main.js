@@ -1,8 +1,9 @@
 
 
+import '../../js/world-boot.js';
 import { enNick } from '../../js/l10n.js';
 const get = (k, d) => { try { const v = localStorage.getItem('zos:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
-const set = (k, v) => { try { localStorage.setItem('zos:' + k, JSON.stringify(v)); } catch {  } };
+const set = (k, v) => globalThis.zosWorld.set(k, v);       
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 const PARTS = [['head', 'Head'], ['slot', 'Slot'], ['rod', 'Shank'], ['thread', 'Thread'], ['washer', 'Washer']];
@@ -71,7 +72,12 @@ async function downloadCert(nick, when) {
 const main = document.getElementById('main'), bolt = document.getElementById('bolt');
 const sub = document.getElementById('sub'), foot = document.getElementById('foot');
 
+
+
+const state = () => JSON.stringify(['quest', 'boltDone', 'boltDate', 'nick'].map(k => get(k, null)));
+let drawn = '';
 function render() {
+  drawn = state();
   const raw = get('quest', []);
   const got = PARTS.map(p => p[0]).filter(id => Array.isArray(raw) && raw.includes(id));
   const all = got.length === PARTS.length;
@@ -155,4 +161,4 @@ function render() {
 render();
 
 addEventListener('storage', e => { if (!e.key || e.key === 'zos:quest' || e.key === 'zos:boltDone') render(); });
-addEventListener('focus', render);
+addEventListener('focus', () => { if (state() !== drawn) render(); });

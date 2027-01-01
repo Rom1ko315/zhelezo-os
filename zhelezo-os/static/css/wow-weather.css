@@ -1,0 +1,127 @@
+/* ЖелезоOS 1.8: погода на стекле (js/wow/weather.js) и датчики гостя (js/wow/sense.js) */
+
+/* ------------------------------------------------------------ небо за окнами */
+.wx-sky{opacity:0; transition:opacity 1.5s}
+.wx-sky.in{opacity:1}
+.wx-sky canvas{position:absolute; inset:0; width:100%; height:100%}
+.wx-sky[data-kind="rain"]{background:linear-gradient(rgba(58,66,120,.34),rgba(58,66,120,.1))}
+.wx-sky[data-kind="storm"]{background:linear-gradient(rgba(30,26,72,.66),rgba(44,40,92,.28) 70%)}
+.wx-cloud{position:absolute; z-index:1; animation:wxDrift 26s ease-in-out infinite alternate}
+.wx-cloud svg{display:block; filter:drop-shadow(5px 6px 0 rgba(20,14,44,.35)); transform:translateY(-130%); transition:transform 1.4s cubic-bezier(.2,1.2,.4,1)}
+.wx-sky.in .wx-cloud svg{transform:none}
+.wx-cloud path{stroke:#2b2140; stroke-width:5; stroke-linejoin:round}
+.wx-cloud .dk{fill:#68638f} .wx-cloud .lt{fill:#8f8bb5}
+.wx-cloud .hi{fill:none; stroke:#b9b6d8; stroke-width:6; stroke-linecap:round}
+.wx-cloud.wxk1{right:34%; top:-34px} .wx-cloud.wxk2{right:20%; top:14px; animation-duration:19s; animation-direction:alternate-reverse}
+.wx-cloud.wxk3{right:-40px; top:-38px; animation-duration:33s} .wx-cloud.wxk4{right:54%; top:-22px; animation-duration:22s; animation-direction:alternate-reverse}
+.wx-cloud.wxk2 svg{transition-delay:.15s} .wx-cloud.wxk3 svg{transition-delay:.3s} .wx-cloud.wxk4 svg{transition-delay:.45s}
+@keyframes wxDrift{from{transform:translateX(-26px)} to{transform:translateX(30px)}}
+.wx-sun{position:absolute; right:38px; top:24px; width:190px; height:190px}
+.wx-sun svg{display:block; filter:drop-shadow(5px 6px 0 rgba(43,33,64,.3))}
+.wx-sun path,.wx-sun circle{fill:#ffd84a; stroke:#2b2140; stroke-width:5; stroke-linejoin:round; stroke-linecap:round}
+.wx-sun .rays{transform-origin:100px 100px; animation:wxSpin 60s linear infinite}
+.wx-sun .rays path{fill:#ffab5c} .wx-sun .hi{fill:none; stroke:#fff6c8; stroke-width:7} .wx-sun .face path{fill:none}
+@keyframes wxSpin{to{transform:rotate(360deg)}}
+@media (max-width:700px){ .wx-cloud{zoom:.6} .wx-sun{width:110px; height:110px; right:10px; top:auto; bottom:90px} }
+
+/* ------------------------------------------------------------ молния: одна вспышка, гаснет плавно */
+.wx-bolt i{position:absolute; inset:0; background:radial-gradient(ellipse 75% 90% at var(--x) 0,#fff,rgba(214,208,255,.85) 45%,rgba(150,140,240,.55)); opacity:0; animation:wxFlash .75s ease-out}
+@keyframes wxFlash{0%{opacity:0} 9%{opacity:var(--p)} 30%{opacity:calc(var(--p)*.42)} 100%{opacity:0}}
+.wx-bolt svg{position:absolute; inset:0; animation:wxBolt .8s ease-out forwards}
+@keyframes wxBolt{0%,42%{opacity:1} 100%{opacity:0}}
+.wx-bolt path{fill:none; stroke-linejoin:round; stroke-linecap:round}
+.wx-bolt .out{stroke:#2b2140} .wx-bolt .glow{stroke:#b79dff} .wx-bolt .core{stroke:#fffbe0}
+.wx-bolt.calm i{background:#1b1740; animation:wxCalm 2.1s ease-in-out}
+@keyframes wxCalm{50%{opacity:.34}}
+
+/* ------------------------------------------------------------ стекло, иней, марево */
+.wx-glass canvas,.wx-frost canvas{position:absolute; inset:0; width:100%; height:100%}
+/* над окнами, но не на панели задач: часы и «Пуск» должны читаться */
+#desktop>.wx-frost{bottom:var(--taskbar-h); transition:opacity 2.4s}
+.wx-frost.melt{opacity:0}
+.wx-rime{position:absolute; inset:0; opacity:0; transition:opacity 9s;
+  background:radial-gradient(ellipse 30% 34% at 0 0,rgba(226,241,255,.8),transparent),radial-gradient(ellipse 30% 34% at 100% 0,rgba(226,241,255,.8),transparent),radial-gradient(ellipse 26% 28% at 0 100%,rgba(226,241,255,.72),transparent),radial-gradient(ellipse 26% 28% at 100% 100%,rgba(226,241,255,.72),transparent)}
+.wx-frost.in .wx-rime{opacity:.4}
+.wx-haze{opacity:0; transition:opacity 1.5s}
+.wx-haze.in{opacity:1}
+.wx-wave{position:absolute; inset:0; backdrop-filter:url(#wxHaze); -webkit-mask:linear-gradient(transparent 12%,#000 60%); mask:linear-gradient(transparent 12%,#000 60%)}
+.wx-warm{position:absolute; inset:0; background:radial-gradient(ellipse 62% 76% at 92% 8%,rgba(255,232,130,.72),rgba(255,214,140,.25) 55%,transparent 75%),linear-gradient(transparent 25%,rgba(255,226,160,.66))}
+.wx-defs{position:absolute; width:0; height:0; overflow:hidden}
+.wx-status{display:block; padding:2px 0 4px}
+
+/* ------------------------------------------------------------ комната без света */
+.wx-dark{position:absolute; inset:0; z-index:5; pointer-events:none; transition:opacity .2s;
+  background:radial-gradient(circle 96px at var(--bx) var(--by),rgba(255,236,160,.16) 0,rgba(255,226,140,.08) 52%,rgba(8,5,22,.62) 76%,rgba(8,5,22,.965) 100%); animation:wxOut .5s}
+.wx-dark.lit{opacity:0; transition:opacity .7s}
+@keyframes wxOut{0%{opacity:0} 25%{opacity:.85} 45%{opacity:.35} 70%,100%{opacity:1}}
+.pet-room.wx-out{cursor:crosshair}
+.wx-hint{position:absolute; left:10px; right:10px; bottom:10px; z-index:6; margin:auto; width:fit-content; padding:4px 10px; border:2px solid #0d0a16; border-radius:9px; background:#2b2442; color:#fff3a8; font-size:.78rem; font-weight:700; text-align:center; pointer-events:none}
+.wx-panel{position:absolute; z-index:3; width:66px; padding:4px 5px 6px; border:3px solid #2b2140; border-radius:6px; background:#c9cede; box-shadow:3px 3px 0 rgba(43,33,64,.45); transition:opacity .4s,transform .4s; color:#2b2140}
+.wx-panel.bye{opacity:0; transform:translateY(-8px); transition-delay:.9s}
+.wx-panel b{display:block; margin-bottom:4px; font:800 8px/1.2 var(--mono); text-align:center; white-space:nowrap}
+.wx-panel>div{display:flex; gap:2px; padding:3px 2px; border:2px solid #2b2140; border-radius:3px; background:#3b3559}
+.wx-sw{flex:1; height:38px; padding:0; border:1.5px solid #15121d; border-radius:2px; background:#f4f1fb; cursor:pointer; position:relative}
+.wx-sw i{position:absolute; left:1.5px; right:1.5px; top:3px; height:15px; border-radius:1.5px; background:#3fbf7f; border:1.5px solid #15121d; transition:top .09s}
+.wx-sw.off i{top:18px; background:#ff5a7a}
+.wx-sw.tick i{animation:wxTick .3s}
+.wx-sw:focus-visible{outline:3px solid #ffe14d; outline-offset:1px}
+@keyframes wxTick{40%{top:13px}}
+
+/* ============================================================ датчики */
+/* ------------------------------------------------------------ комната на батарее */
+.sn-dim{position:absolute; inset:0; z-index:4; pointer-events:none; background:#4b457c; mix-blend-mode:multiply; opacity:0; transition:opacity .8s}
+.sn-dim.on{opacity:.66} .sn-dim.calm{opacity:.34} .sn-dim.low{opacity:.9}
+.sn-dim.fresh{animation:snFlick 1.9s linear}
+@keyframes snFlick{0%{opacity:0} 6%{opacity:.95} 20%{opacity:.25} 40%{opacity:.9} 58%{opacity:.35} 78%,100%{opacity:.8}}
+.sn-red{position:absolute; inset:0; z-index:4; pointer-events:none; background:radial-gradient(ellipse 78% 62% at calc(100% - 42px) calc(100% - 82px),rgba(255,40,70,.72),rgba(255,40,70,.2) 55%,transparent 78%); opacity:0; animation:snRed 2.2s ease-in-out infinite; transition:opacity .6s}
+.sn-red.low{animation-duration:1.4s} .sn-red.calm{animation:none; opacity:.24}
+@keyframes snRed{0%,100%{opacity:.22} 50%{opacity:.95}}
+.sn-ups{position:absolute; right:12px; bottom:10px; z-index:5; width:60px; height:92px; filter:drop-shadow(3px 3px 0 rgba(43,33,64,.5)); transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.sn-ups.in{animation:snUps .5s cubic-bezier(.3,1.5,.5,1)}
+.sn-ups.bye{transform:translateY(120%); opacity:0; transition-delay:1.6s}
+@keyframes snUps{from{transform:translateY(120%)}}
+.sn-ups svg{display:block; width:100%; height:100%; overflow:visible}
+.sn-ups .ln{stroke:#2b2140; stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.sn-ups .beam{fill:#ff5a7a; transform-box:fill-box; transform-origin:50% 50%; animation:snBeam 2.2s ease-in-out infinite}
+@keyframes snBeam{0%,100%{fill:#b3203f} 50%{fill:#ff8fa4}}
+.sn-ups.ok .beam{animation:none; fill:#6cf08a}
+.sn-ups text{font:800 11px var(--mono); fill:#7dff9a; text-anchor:middle}
+.sn-ups.low text{fill:#ff8095}
+
+/* ------------------------------------------------------------ следы лап и пыль */
+.sn-paw{position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; opacity:0; transition:opacity .16s; filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(1px 1px 0 rgba(255,255,255,.55))}
+.sn-paw.in{opacity:.82} .sn-paw.out{opacity:0; transition:opacity 2.6s}
+.sn-paw svg{display:block; width:100%; height:100%; fill:#4a3d6b}
+.sn-dust canvas{position:absolute; inset:0; width:100%; height:100%; transition:opacity 1.2s}
+.sn-dust.in canvas{animation:snDust 1.6s ease-out}
+.sn-dust.out canvas{opacity:0}
+@keyframes snDust{from{opacity:0}}
+.sn-tip{position:absolute; left:0; right:0; top:22px; margin:auto; width:fit-content; max-width:calc(100% - 24px); padding:6px 14px; border:3px solid var(--line); border-radius:11px; background:var(--lemon); color:var(--on-accent); box-shadow:4px 4px 0 var(--shadow); font-weight:800; font-size:.9rem; transition:opacity .5s}
+.sn-dust.out .sn-tip,.sn-dust.busy .sn-tip{opacity:0}
+
+/* ------------------------------------------------------------ кабель выдернут: плашка в Навигаторе и в ЧипАмпе */
+.sn-off{position:absolute; inset:0; z-index:3; overflow:auto; display:grid; place-content:center; justify-items:center; gap:10px; padding:18px; text-align:center; color:var(--text);
+  background:var(--paper) radial-gradient(var(--paper-2) 30%,transparent 32%) 0 0/22px 22px}
+.sn-off h2{margin:0; font-size:1.55rem; line-height:1.2; font-weight:800}
+.sn-off p{margin:0; max-width:46ch; font-weight:600}
+.sn-off ul{margin:0; padding:9px 16px 9px 34px; text-align:left; border:3px solid var(--line); border-radius:12px; background:var(--field); box-shadow:4px 4px 0 var(--shadow); font-size:.9rem}
+.sn-off .wow-btns{justify-content:center}
+.sn-off svg{width:min(300px,80%); height:auto; overflow:visible}
+.sn-off .ln{stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round}
+.sn-off .plug{animation:snPlug 2.8s ease-in-out infinite}
+.sn-off.puff .plug{animation:snPuff .5s}
+@keyframes snPlug{50%{transform:translate(-7px,5px) rotate(-2deg)}}
+@keyframes snPuff{30%{transform:translateX(26px)} 60%{transform:translateX(-8px)}}
+.sn-noradio{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:8px 11px; border:3px solid #14101f; border-radius:10px; background:#fff3a8; color:#2b2140; font-size:.84rem; font-weight:700; line-height:1.3}
+.sn-noradio span{flex:1 1 190px}
+
+/* ------------------------------------------------------------ что именно читаем */
+.sn-list{list-style:none; margin:4px 0 6px; padding:0; display:grid; gap:4px; font-size:.84rem}
+.sn-list li{display:grid; grid-template-columns:24px 1fr auto; gap:6px; align-items:center; padding:4px 8px; border:2px solid var(--line); border-radius:8px; background:var(--paper-2)}
+.sn-list b{font-weight:700; text-align:right}
+.sn-note{display:block; padding:2px 0 4px}
+
+@media (prefers-reduced-motion:reduce){
+  .wx-cloud,.wx-sun .rays,.wx-dark,.sn-dim.fresh,.sn-red,.sn-ups .beam,.sn-ups.in,.sn-off .plug,.sn-dust.in canvas{animation:none !important}
+  .wx-cloud svg{transition:none} .sn-red{opacity:.5}
+}

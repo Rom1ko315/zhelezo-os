@@ -1,7 +1,8 @@
 // лишний.болт — финал квеста «Тайна лишнего болтика».
 // Страница читает прогресс из того же хранилища браузера, что и ЖелезоOS. На сервер ничего не уходит.
+import '../../js/world-boot.js';
 const get = (k, d) => { try { const v = localStorage.getItem('zos:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
-const set = (k, v) => { try { localStorage.setItem('zos:' + k, JSON.stringify(v)); } catch { /* приватный режим */ } };
+const set = (k, v) => globalThis.zosWorld.set(k, v);       // хранитель мира: чужому поколению не пишет
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 const PARTS = [['head', 'Шляпка'], ['slot', 'Шлиц'], ['rod', 'Стержень'], ['thread', 'Резьба'], ['washer', 'Шайба']];
@@ -70,7 +71,12 @@ async function downloadCert(nick, when) {
 const main = document.getElementById('main'), bolt = document.getElementById('bolt');
 const sub = document.getElementById('sub'), foot = document.getElementById('foot');
 
+// Первый клик в окне сначала приносит focus. Перерисуй страницу в этот миг — кнопка исчезнет из-под пальца, и клик пропадёт.
+// Поэтому по focus рисуем заново, только если данные правда изменились
+const state = () => JSON.stringify(['quest', 'boltDone', 'boltDate', 'nick'].map(k => get(k, null)));
+let drawn = '';
 function render() {
+  drawn = state();
   const raw = get('quest', []);
   const got = PARTS.map(p => p[0]).filter(id => Array.isArray(raw) && raw.includes(id));
   const all = got.length === PARTS.length;
@@ -154,4 +160,4 @@ function render() {
 render();
 // прогресс меняется в соседних окнах ЖелезоOS — подхватываем без перезагрузки страницы
 addEventListener('storage', e => { if (!e.key || e.key === 'zos:quest' || e.key === 'zos:boltDone') render(); });
-addEventListener('focus', render);
+addEventListener('focus', () => { if (state() !== drawn) render(); });

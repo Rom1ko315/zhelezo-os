@@ -1,0 +1,26 @@
+/* Калькулятор-тян */
+.kk{height:100%; display:flex; flex-direction:column; gap:8px; padding:10px 12px 12px; outline:none; overflow:auto; background:var(--paper-2)}
+.kk:focus-visible{box-shadow:inset 0 0 0 3px var(--grape)}
+.kk-top{display:flex; justify-content:space-between; align-items:center; gap:8px} .kk-top small{font-weight:700; color:var(--muted); font-size:.74rem}
+.kk-mood{padding:2px 10px; border:2px solid var(--line); border-radius:12px; font-weight:800; font-size:.78rem; white-space:nowrap; background:var(--mint); color:var(--on-accent)}
+.kk-mood[data-g="0"]{background:var(--lemon)} .kk-mood[data-g="2"]{background:var(--sakura)} .kk-mood[data-g="3"]{background:var(--sky)}
+.kk-lcd{position:relative; flex:none; display:flex; align-items:center; gap:10px; min-height:92px; padding:8px 12px; background:#2b1d2e; color:#ffd9ec; border:3px solid var(--line); border-radius:12px; box-shadow:3px 3px 0 var(--shadow); overflow:hidden}
+.kk-face{flex:none; width:84px} .kk-face svg{display:block; width:100%}
+.kk-num{flex:1; min-width:0; text-align:right; font-family:var(--mono)} .kk-expr{min-height:1.3em; font-size:.82rem; opacity:.75; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.kk-out{display:block; font-size:1.75rem; font-weight:700; line-height:1.2; overflow-wrap:anywhere} .kk-out.long{font-size:1.12rem} .kk-out.word{font-size:1.5rem; letter-spacing:.06em}
+.kk-say{position:relative; margin:0; flex:none; min-height:4.8em; padding:8px 12px; background:var(--paper); border:3px solid var(--line); border-radius:4px 14px 14px 14px; font-weight:700; font-size:.88rem; line-height:1.35}
+.kk-tape{flex:1 1 52px; min-height:44px; max-height:150px; margin:0; padding:6px 12px; overflow:auto; list-style:none; background:#fffdf4; color:#2b2140; border:2px solid var(--line); border-bottom-style:dashed; border-radius:6px 6px 0 0; font:600 .8rem/1.5 var(--mono)}
+.kk-tape li{display:flex; justify-content:space-between; gap:10px} .kk-tape span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.7} .kk-tape b{white-space:nowrap} .kk-tape .no b{color:#b0306a; font-weight:600; font-style:italic}
+.kk-zina{display:flex; align-items:center; gap:6px; margin-top:-3px} .kk-zina small{flex:1; font-size:.64rem; line-height:1.2; color:var(--muted)} .kk-key.mini{min-height:28px; padding:0 9px; border-width:2px; border-radius:8px; box-shadow:0 2px 0 var(--shadow); font-size:.7rem}
+.kk-pad{flex:none; display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
+.kk-key{min-height:44px; padding:0 2px; border:3px solid var(--line); border-radius:11px; background:var(--paper); color:var(--text); font-weight:800; font-size:1.05rem; cursor:pointer; box-shadow:0 3px 0 var(--shadow); touch-action:manipulation}
+.kk-key:active{transform:translateY(3px); box-shadow:none} .kk-key:focus-visible{outline:3px solid var(--grape); outline-offset:1px}
+.kk-key.op{background:var(--sky); color:var(--on-accent)} .kk-key.soft{min-height:44px; font-size:.72rem; white-space:nowrap; background:var(--peach); color:var(--on-accent)} .kk-key.eq{background:var(--mint); color:var(--on-accent)}
+.kk-talks{grid-column:1 / -1; display:grid; grid-template-columns:1.25fr 1fr .9fr 1fr; gap:7px} .kk-talks .kk-key.soft{padding:0} .kk-talks.hot .kk-key{background:var(--sakura)}
+.kk-smoke{position:absolute; inset:0; pointer-events:none} .kk-smoke i{position:absolute; bottom:-10px; width:18px; height:18px; border-radius:50%; background:#d9d5ea; border:2px solid #2b2140; opacity:0; animation:kkSmoke 1.5s ease-out}
+@keyframes kkSmoke{0%{opacity:.95; transform:translateY(0) scale(.5)}100%{opacity:0; transform:translateY(-90px) scale(1.7)}}
+.kk.flinch .kk-lcd{animation:kkFlinch .25s} @keyframes kkFlinch{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* невысокий экран: сперва ужимаются клавиши, потом уходит лента */
+@media (max-height:780px){.kk{gap:6px; padding:8px 10px} .kk-key{min-height:37px} .kk-key.soft{min-height:36px} .kk-lcd{min-height:78px; padding:5px 10px} .kk-face{width:70px} .kk-say{min-height:3.6em; padding:6px 10px} .kk-pad{gap:6px}}
+@media (max-height:670px){.kk-tape{display:none} .kk-key{min-height:32px} .kk-key.soft{min-height:32px} .kk-lcd{min-height:66px} .kk-face{width:58px}}
+@media (prefers-reduced-motion:reduce){.kk-smoke i,.kk.flinch .kk-lcd{animation:none}}

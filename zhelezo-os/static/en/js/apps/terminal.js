@@ -1,5 +1,5 @@
 
-import { registerApp, open, openWindows, close } from '../wm.js';
+import { registerApp, open, openWindows, listApps } from '../wm.js';
 import { h, bus, fmtBytes, fmtUptime, pct, pick, sleep, settings, saveSettings, store } from '../util.js';
 import { live, action, ping } from '../api.js';
 import { sfx } from '../sound.js';
@@ -112,6 +112,26 @@ const CMDS = {
   sudo: 'run as root (good luck)', rm: 'remove a file', reboot: 'restart', shutdown: 'shut down', exit: 'close the terminal',
 };
 
+const moreCmds = () => { const list = Object.create(null); bus.emit('term:commands', list); return list; };
+const moreHelp = () => Object.fromEntries(Object.entries(moreCmds()).filter(([k, c]) => c.help && !(k in CMDS)).map(([k, c]) => [k, c.help]));
+
+
+const NICKS = { 'server-tan': 'pet', 'computer': 'monitor', 'minesweeper': 'sweeper', 'thermal paste': 'paste', music: 'player', 'inbox': 'mail', 'guest radar': 'radar', 'journal': 'diary', 'task manager': 'taskmgr',
+  games: 'arcade', 'pixelbox': 'arcade', 'bench': 'workshop', pcbuild: 'pcbuild', build: 'pcbuild', 'navigator': 'browser', 'ironpaint': 'paint', 'guest book': 'guestbook', 'driver oracle': 'oracle' };
+const plain = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const appName = a => a.title.replace(/\u00ad/g, '');
+
+function findApps(text) {
+  const q = plain(text), all = listApps();
+  if (!q) return [];
+  const nick = Object.keys(NICKS).find(k => plain(k) === q);
+  const same = all.find(a => a.id === q) || (nick ? { id: NICKS[nick] } : all.find(a => plain(appName(a)) === q));
+  if (same) return [same.id];
+  const near = all.filter(a => plain(a.id).startsWith(q) || appName(a).split(/[\s—-]+/).some(w => plain(w).startsWith(q)) || plain(appName(a)).startsWith(q));
+  return (near.length ? near : all.filter(a => plain(appName(a)).includes(q))).map(a => a.id);
+}
+const OPENERS = ['open', 'start', 'xdg-open'];
+
 registerApp({
   id: 'terminal', title: 'Terminal — nyash', icon: '⌨️', w: 700, h: 460, color: 'grape',
   render(body, win) {
@@ -222,7 +242,7 @@ registerApp({
       switch (cmd) {
         case 'help': case 'man': case '?':
           print('Available commands:', 'lemon');
-          print(Object.entries(CMDS).map(([k, v]) => `  ${k.padEnd(13)} ${v}`).join('\n'));
+          print(Object.entries({ ...CMDS, ...moreHelp() }).map(([k, v]) => `  ${k.padEnd(13)} ${v}`).join('\n'));
           print('Tab: completion, ↑↓: history, Ctrl+C: interrupt, Ctrl+L: clear.', 'dim');
           print('This is not the whole list. nyash knows a few things it keeps out of the help. Those you find on your own.', 'dim');
           break;
@@ -340,11 +360,14 @@ registerApp({
           break;
         }
         case 'open': case 'start': case 'xdg-open': {
-          const names = { pet: 'pet', 'server-tan': 'pet', monitor: 'monitor', 'computer': 'monitor', sweeper: 'sweeper', 'minesweeper': 'sweeper', paste: 'paste', 'thermal paste': 'paste',
-            player: 'player', music: 'player', mail: 'mail', 'inbox': 'mail', radar: 'radar', 'guest radar': 'radar', diary: 'diary', 'journal': 'diary', taskmgr: 'taskmgr', 'task manager': 'taskmgr', arcade: 'arcade', games: 'arcade', 'pixelbox': 'arcade', workshop: 'workshop', 'bench': 'workshop', pcbuild: 'pcbuild', build: 'pcbuild', browser: 'browser', 'navigator': 'browser', paint: 'paint', 'ironpaint': 'paint', guestbook: 'guestbook', 'guest book': 'guestbook', oracle: 'oracle', 'driver oracle': 'oracle', notepad: 'notepad', settings: 'settings', trash: 'trash', achievements: 'achievements' };
-          const id = names[arg.toLowerCase()];
-          if (id) { open(id); print(`Opening ${id}...`, 'dim'); }
-          else print(`Open what? Available: ${Object.keys(names).filter(k => names[k] === k).join(', ')}`, 'dim');
+          const ids = findApps(arg);
+          if (ids.length === 1) { if (open(ids[0])) print(`Opening ${ids[0]}…`, 'dim'); else print(`${ids[0]}: the program hasn't loaded yet, or the server can't do it yet`, 'err'); }
+          else if (ids.length) {
+            print('Several look alike. Which one?', 'lemon');
+            for (const x of listApps().filter(x => ids.includes(x.id)).slice(0, 8)) print(`  open ${x.id.padEnd(12)} ${appName(x)}`);
+            if (ids.length > 8) print(`  …and ${ids.length - 8} more. Type a few more letters.`, 'dim');
+          } else if (arg.trim()) print(`open: no "${arg.slice(0, 30)}" here. Type open, a space and press Tab: I'll show you what there is.`, 'err');
+          else print('Open what? For example: open pet, open chat. The whole list: open, a space and Tab.', 'dim');
           break;
         }
         case 'theme': {
@@ -382,7 +405,7 @@ registerApp({
           unlock('taskkill');
           if (w === win) { print('Terminating myself. It\'s been a pleasure.', 'dim'); await sleep(400); }
           else print(`[${pid}]+  Terminated  ${w.app.id}.exe`, 'ok');
-          close(w);
+          w.close();
           break;
         }
         case 'matrix': case 'cmatrix': await matrix(); break;
@@ -422,8 +445,11 @@ registerApp({
         case 'python': case 'python3': case 'node': print(`${cmd}: the interpreter lives only on the real server. All we have here is nyash 🐱`, 'dim'); break;
         case 'ssh': print('ssh: Permission denied (publickey,love). Server-tan only takes the second one.', 'pink'); break;
         case 'sl': print('      ====        ________\n  _D _|  |_______/        \\__I_I_____===__\n   |(_)---  |   H\\________/ |   |        =|\n   /     |  |   H  |  |     |   |choo-choo|', 'sky'); break;
-        default:
+        default: {
+          const more = moreCmds()[cmd];
+          if (more) { await more.run(args, print, { node: printNode, clear: () => out.replaceChildren(), cancelled: () => cancel || !term.isConnected, win }); break; }
           print(`nyash: ${cmd0}: command not found. Type help`, 'err');
+        }
       }
     }
 
@@ -578,9 +604,17 @@ registerApp({
     function complete() {
       const v = input.value, parts = v.split(' ');
       if (parts.length === 1) {
-        const m = Object.keys(CMDS).filter(c => c.startsWith(v));
+        const m = Object.keys({ ...CMDS, ...moreHelp() }).filter(c => c.startsWith(v));
         if (m.length === 1) input.value = m[0] + ' ';
         else if (m.length > 1) print(m.join('  '), 'dim');
+        return;
+      }
+      if (OPENERS.includes(parts[0])) {
+        const typed = v.slice(parts[0].length + 1), q = plain(typed), all = listApps(), ids = all.map(a => a.id);
+        
+        const m = q ? [...new Set([...ids, ...Object.keys(NICKS), ...all.map(a => appName(a).toLowerCase())])].filter(n => plain(n).startsWith(q)) : ids;
+        if (m.length === 1) input.value = `${parts[0]} ${m[0]}`;
+        else if (m.length) print(m.join('  '), 'dim');
         return;
       }
       const last = parts.pop();

@@ -1,6 +1,6 @@
 
 
-import { registerApp, open, openWindows, close, focus, restore, dialog } from '../wm.js';
+import { registerApp, open, openWindows, focus, restore, dialog } from '../wm.js';
 import { h, $, bus, toast, cssVar, fmtBytes, fmtUptime, plural } from '../util.js';
 import { live } from '../api.js';
 import { sfx } from '../sound.js';
@@ -175,7 +175,7 @@ registerApp({
       sfx.close();
       if (r.kind === 'win') {
         const self = r.w === win;
-        close(r.w);
+        r.w.close();                     
         if (self) toast({ icon: '📊', title: 'Task Manager ended itself', text: 'A rare form of self-criticism. Respect.' });
         else { sel = null; tick(); }
         return;

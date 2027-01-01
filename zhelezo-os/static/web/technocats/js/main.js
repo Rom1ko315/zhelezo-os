@@ -925,7 +925,7 @@
     if (!laserOn || pawShown || !e.target || !e.target.closest || !e.target.closest('#footerCat')) return;
     pawShown = true;
     let known = false;
-    try { known = localStorage.getItem('zos:pawLaser') === 'true'; localStorage.setItem('zos:pawLaser', 'true'); } catch { /* приватный режим */ }
+    try { known = localStorage.getItem('zos:pawLaser') === 'true'; globalThis.zosWorld.set('pawLaser', true); } catch { /* приватный режим */ }
     floatText(e.clientX, e.clientY - 30, '🐾 СЛЕД!', 'catch');
     Sound.meow(1.5);
     toast(known ? '🐾 Тот самый след. Барсик Pro Max тут уже наследил.' : '🐾 <b>Лазер высветил след лапки!</b><br>Здесь проходил Барсик Pro Max. ЖелезоOS уже в курсе.');

@@ -1,0 +1,4 @@
+[
+{"ru": "os18: фича «${name}» не запустилась", "en": "os18: feature \"${0}\" failed to start"},
+{"ru": "os18: фича «${name}» не загрузилась", "en": "os18: feature \"${0}\" failed to load"}
+]

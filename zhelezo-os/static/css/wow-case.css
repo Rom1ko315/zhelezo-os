@@ -1,0 +1,96 @@
+/* 3D-стенд (js/wow/case3d.js): сцена, панель деталей, тепловизор */
+.win-body.c3-body{overflow:hidden}
+.c3{display:grid; grid-template-columns:minmax(0,1fr) 236px; height:100%; min-height:0; background:var(--paper)}
+.c3 [hidden]{display:none!important}
+.c3-wait,.c3-none{display:grid; place-content:center; justify-items:center; gap:10px; height:100%; padding:24px; text-align:center; font-weight:700}
+.c3-none{grid-column:1/-1} .c3-none p{margin:0; max-width:420px}
+.c3-wait b,.c3-none b{font-size:3rem; line-height:1}
+
+.c3-stage{position:relative; min-width:0; min-height:0; overflow:hidden; border-right:3px solid var(--line); background:#cfe9ff; user-select:none; -webkit-user-select:none}
+.c3-stage.hot{background:#160d33}
+.c3-cv{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; outline:none}
+.c3-stage:has(.c3-cv:focus-visible)::after{content:""; position:absolute; inset:0; border:4px solid var(--grape); pointer-events:none}
+
+.c3-top{position:absolute; left:12px; top:12px; max-width:calc(100% - 76px)}
+.c3-sel{max-width:100%; height:36px; padding:0 8px; font:inherit; font-size:.9rem; font-weight:800; color:var(--text); background:var(--paper); border:3px solid var(--line); border-radius:10px; box-shadow:3px 3px 0 var(--shadow); cursor:pointer}
+.c3-sel:focus-visible,.c3-side button:focus-visible,.c3-round:focus-visible{outline:3px solid var(--grape); outline-offset:2px}
+.c3-zoom{position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:8px}
+.c3-round{width:36px; height:36px; display:grid; place-items:center; padding:0; font:900 1.15rem/1 var(--font); color:var(--text); background:var(--paper); border:3px solid var(--line); border-radius:50%; box-shadow:2px 2px 0 var(--shadow); cursor:pointer}
+.c3-round:active{transform:translate(1px,1px); box-shadow:1px 1px 0 var(--shadow)}
+
+.c3-note{position:absolute; left:12px; right:12px; bottom:12px; margin:0 auto; width:fit-content; max-width:calc(100% - 24px); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 10px; padding:8px 12px; font-size:.88rem; line-height:1.3; color:var(--text); background:var(--paper); border:3px solid var(--line); border-radius:14px; box-shadow:4px 4px 0 var(--shadow)}
+.c3-note:empty{display:none}
+.c3-what{display:flex; flex-direction:column} .c3-what b{font-size:1.02rem} .c3-what small{color:var(--muted)}
+.c3-tip{position:absolute; left:0; top:0; z-index:4; display:grid; grid-template-columns:auto auto; gap:0 10px; align-items:baseline; max-width:250px; padding:6px 10px; font-size:.84rem; line-height:1.3; color:var(--text); background:var(--lemon); color:#2b2140; border:3px solid var(--line); border-radius:10px; box-shadow:3px 3px 0 var(--shadow); pointer-events:none}
+.c3-tip small{grid-column:1/-1; font-size:.76rem; opacity:.85}
+.c3-tip em{justify-self:end; font:700 1rem/1 var(--mono)}
+.c3-banner{position:absolute; left:50%; top:38%; z-index:5; width:min(400px,calc(100% - 32px)); transform:translate(-50%,-50%); display:flex; flex-direction:column; gap:8px; padding:14px 16px; color:#2b2140; background:#fff3a8; border:4px solid var(--line); border-radius:16px; box-shadow:6px 6px 0 var(--shadow); font-size:.92rem; line-height:1.35}
+.c3-banner b{font-size:1.15rem}
+.c3-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px}
+
+/* прибор */
+.c3-rec{position:absolute; right:62px; top:25px; display:flex; align-items:center; gap:7px; font:700 .74rem/1 var(--mono); color:#ffe9c9; text-shadow:0 1px 0 #160d33}
+.c3-rec i{width:9px; height:9px; border-radius:50%; background:#ff5f6f; animation:c3rec 1.6s steps(2) infinite}
+@keyframes c3rec{50%{opacity:.25}}
+.c3-scale{position:absolute; right:22px; top:156px; bottom:86px; max-height:300px; display:flex; flex-direction:column; align-items:center; gap:5px; font:700 .78rem/1 var(--mono); color:#ffe9c9; text-shadow:0 1px 0 #160d33}
+.c3-scale i{position:relative; flex:1; width:16px; border:3px solid #0d0a16; border-radius:8px; box-shadow:0 0 0 1.5px rgba(255,233,201,.5)}
+.c3-scale u{display:none}
+.c3-labels{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+.c3-chip{position:absolute; left:0; top:0; padding:3px 7px; font:700 .78rem/1.1 var(--mono); white-space:nowrap; color:#fff; background:rgba(22,13,51,.82); border:2px solid #ffe9c9; border-radius:7px}
+.c3-chip.bad{color:#2b2140; background:#ffe27a; border-color:#ff5f6f}
+
+/* панель */
+.c3-side{display:flex; flex-direction:column; min-height:0; padding:10px; gap:9px; background:var(--paper)}
+.c3-tabs{display:grid; grid-template-columns:1fr 1.25fr; gap:6px}
+.c3-tab{padding:7px 4px; font:inherit; font-size:.82rem; font-weight:800; white-space:nowrap; color:var(--text); background:var(--paper-2); border:2px solid var(--line); border-radius:9px; cursor:pointer}
+.c3-tab.on{color:var(--on-accent); background:var(--mint); box-shadow:2px 2px 0 var(--shadow)}
+.c3-tab.on:last-child{background:var(--peach)}
+.c3-pane{flex:1; min-height:0; display:flex; flex-direction:column; gap:9px; overflow-y:auto}
+.c3-cats{display:grid; grid-template-columns:repeat(7,1fr); gap:3px; flex:none}
+.c3-cats button{aspect-ratio:1; padding:0; font-size:1.02rem; line-height:1; background:var(--paper-2); border:2px solid transparent; border-radius:8px; cursor:pointer}
+.c3-cats button.on{background:var(--sakura); border-color:var(--line)}
+.c3-cat{display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none}
+.c3-list{position:relative; flex:1 1 0; min-height:120px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:1px 5px 5px 1px; scrollbar-width:thin}
+.c3-item{display:grid; grid-template-columns:1fr auto; gap:1px 8px; flex:none; padding:7px 9px; text-align:start; font:inherit; color:var(--text); background:var(--field); border:2px solid var(--line); border-radius:10px; cursor:pointer}
+.c3-item b{font-size:.86rem; line-height:1.25} .c3-item small{grid-column:1/-1; grid-row:2; font-size:.74rem; line-height:1.3; color:var(--muted)}
+.c3-item span{font-size:.74rem; font-weight:700; white-space:nowrap; color:var(--muted)}
+.c3-item:hover{background:var(--paper-2)}
+.c3-item.on{color:var(--on-accent); background:var(--mint); box-shadow:2px 2px 0 var(--shadow)} .c3-item.on small,.c3-item.on span{color:var(--on-accent); opacity:.8}
+.c3-props{display:flex; align-items:center; gap:6px; flex:none} .c3-props small{flex:1; font-weight:800}
+.c3-props button{width:38px; height:34px; padding:0; font-size:1.05rem; background:var(--paper-2); border:2px solid var(--line); border-radius:9px; cursor:pointer}
+.c3-props button.on{background:var(--mint); box-shadow:2px 2px 0 var(--shadow)}
+.c3-sum{flex:none; padding:7px 9px; font-size:.78rem; font-weight:700; line-height:1.3; background:var(--paper-2); border-radius:10px} .c3-sum small{display:block; margin-top:3px; font-weight:400; color:var(--muted)}
+.c3-sum.bad{outline:2px solid var(--danger); outline-offset:-2px}
+
+.c3-pow{display:flex; gap:8px; align-items:center; flex:none} .c3-pow .btn{flex:1; padding:7px 6px; font-size:.86rem; white-space:nowrap}
+.c3-load{display:flex; border:2px solid var(--line); border-radius:10px; overflow:hidden}
+.c3-load button{width:31px; height:33px; padding:0; font-size:1rem; background:var(--paper-2); border:0; border-inline-start:2px solid var(--line); cursor:pointer} .c3-load button:first-child{border:0}
+.c3-load button.on{background:var(--lemon)}
+.c3-bars{display:flex; flex-direction:column; gap:5px; flex:none}
+.c3-bar{display:grid; grid-template-columns:84px 1fr 34px; gap:7px; align-items:center; font-size:.76rem; font-weight:700}
+.c3-bar div{height:12px; border:2px solid var(--line); border-radius:7px; background:var(--field); overflow:hidden}
+.c3-bar i{display:block; height:100%; width:0; background:var(--mint); transition:width .2s linear}
+.c3-bar output{text-align:right; font-family:var(--mono)}
+.c3-bar.warn i{background:#ffb52e} .c3-bar.bad i{background:var(--danger)} .c3-bar.bad output{color:var(--danger)}
+.c3-air{display:grid; grid-template-columns:auto 1fr; gap:0 8px; align-items:baseline; flex:none} .c3-air>small{color:var(--muted); font-size:.74rem}
+.c3-air p{grid-column:1/-1; margin:6px 0 0; font-size:.78rem; line-height:1.35}
+.c3-box{grid-column:1/-1; position:relative; width:158px; height:168px; margin:20px auto 2px; border:3px solid var(--line); border-radius:12px; background:repeating-linear-gradient(0deg,transparent 0 11px,color-mix(in srgb,var(--line) 9%,transparent) 11px 12px),var(--paper-2)}
+.c3-boxcap{position:absolute; inset:0; display:grid; place-items:center; font-size:.74rem; font-weight:800; color:var(--muted)}
+.c3-fan{position:absolute; width:40px; height:40px; display:grid; place-items:center; padding:0; font-size:.95rem; line-height:1; color:#2b2140; background:var(--sky); border:3px solid var(--line); border-radius:50%; cursor:pointer; box-shadow:2px 2px 0 var(--shadow)}
+.c3-fan.out{background:#ffb27d} .c3-fan.off{color:var(--muted); background:var(--paper); border-style:dashed; box-shadow:none}
+.c3-fan.f1{right:-20px; bottom:10px} .c3-fan.f2{right:-20px; bottom:60px} .c3-fan.f3{right:-20px; bottom:110px}
+.c3-fan.r1{left:-20px; top:36px} .c3-fan.t1{left:28px; top:-21px} .c3-fan.t2{left:82px; top:-21px}
+.c3-film{display:flex; gap:9px; align-items:center; flex:none; padding:7px 9px; background:var(--paper-2); border-radius:10px; cursor:pointer}
+.c3-film input{width:19px; height:19px; accent-color:#ff8fbd} .c3-film span{display:flex; flex-direction:column; font-size:.82rem; line-height:1.25} .c3-film small{color:var(--muted); font-size:.74rem}
+
+@media (max-width:700px){
+  .c3{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) minmax(0,42%)}
+  .c3-stage{border-right:0; border-bottom:3px solid var(--line)}
+  .c3-side{padding:8px 10px; gap:7px}
+  .c3-note{font-size:.8rem; padding:6px 9px; bottom:8px} .c3-note .btn{padding:3px 8px}
+  .c3-rec{left:14px; right:auto; top:60px}
+  .c3-scale{top:150px; bottom:64px}
+  .c3-cats button{aspect-ratio:auto; height:34px}
+  .c3-box{width:200px; height:130px} .c3-fan.f1{bottom:0} .c3-fan.f2{bottom:42px} .c3-fan.f3{bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){ .c3-rec i{animation:none} .c3-bar i{transition:none} }

@@ -1,0 +1,114 @@
+
+
+
+html.wd-away iframe{pointer-events:none}
+#wd-over{position:fixed; inset:0; z-index:9600; background:rgba(43,33,64,.34); animation:wdIn .15s}
+@keyframes wdIn{from{opacity:0}}
+.wd-frame{position:absolute; inset:12px; border:5px dashed #fff; border-radius:22px; box-shadow:0 0 0 4px #2b2140, inset 0 0 0 4px #2b2140}
+.wd-call{position:absolute; left:50%; bottom:84px; transform:translateX(-50%); display:grid; gap:2px; width:max-content; max-width:min(520px,calc(100vw - 60px)); padding:12px 22px; text-align:center;
+  color:var(--text); background:var(--paper); border:4px solid var(--line); border-radius:16px; box-shadow:7px 7px 0 var(--shadow)}
+.wd-call b{font-size:1.5rem; line-height:1.2} .wd-call small{margin-top:5px; padding-top:6px; border-top:2px dashed var(--muted); font-weight:700}
+.wd-mark{position:absolute; border:4px dashed var(--lemon); border-radius:14px; transition:transform .12s, background .12s}
+.wd-mark.ico{border-style:solid; border-width:3px; background:rgba(255,243,168,.25)}
+.wd-mark span{position:absolute; left:50%; top:10px; transform:translateX(-50%); padding:2px 10px; white-space:nowrap; font-weight:800; font-size:.9rem; color:#2b2140; background:var(--lemon); border:3px solid #2b2140; border-radius:10px; box-shadow:3px 3px 0 #2b2140}
+.wd-mark.ico span{left:calc(100% - 12px); top:12px; transform:none; font-size:.78rem; padding:1px 8px; border-width:2px; z-index:1}
+.wd-mark.on{background:rgba(184,240,216,.45); border-color:var(--mint); transform:scale(1.03); z-index:2} .wd-mark.on span{background:var(--mint)}
+.wd-mark.dim{opacity:.35}
+#wd-note{position:fixed; left:50%; bottom:34px; transform:translateX(-50%); z-index:9000; display:flex; gap:14px; align-items:center; max-width:calc(100vw - 32px); padding:12px 20px; color:#2b2140; background:#fff3a8; border:4px solid #2b2140; border-radius:14px; box-shadow:0 0 0 3px #ffb7d5}
+#wd-note>span{font-size:2rem} #wd-note b,#wd-note small{display:block; overflow-wrap:anywhere}
+
+
+.wd-px{image-rendering:pixelated}
+.wd-photo,.wd-deck{display:grid; gap:14px; padding:16px}
+.wd-pair{display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center}
+.wd-pair.solo{grid-template-columns:minmax(0,320px); justify-content:center}
+.wd-pair figure{margin:0; min-width:0} .wd-pair figcaption{margin-top:7px; text-align:center; font-weight:700; font-size:.85rem; color:var(--muted); overflow-wrap:anywhere}
+.wd-pair canvas{display:block; width:100%; aspect-ratio:1; border:4px solid var(--line); border-radius:8px; box-shadow:5px 5px 0 var(--shadow); background:#fff}
+.wd-arrow{font-size:2.2rem; color:var(--sakura); -webkit-text-stroke:2px var(--line); paint-order:stroke}
+.wd-ctl{display:grid; grid-template-columns:1fr 1fr; gap:8px 22px}
+.wd-slide{display:grid; grid-template-columns:78px minmax(0,1fr); align-items:center; gap:8px; font-weight:700; font-size:.9rem}
+.wd-slide input{width:100%; min-width:0; accent-color:#d6336c}
+.wd-seg{display:flex; border:2px solid var(--line); border-radius:8px; overflow:hidden}
+.wd-seg button{flex:1; padding:5px 4px; border:0; border-right:2px solid var(--line); background:var(--paper-2); font-weight:700; font-size:.82rem; cursor:pointer} .wd-seg button:last-child{border-right:0}
+.wd-seg button.on{background:var(--sakura); color:var(--on-accent)}
+.wd-acts{display:flex; flex-wrap:wrap; gap:10px}
+
+
+.pet-side>.pet-bubble{flex:none}
+
+.wd-poster-at{position:absolute; right:22px; top:100px; z-index:0}
+.wd-poster{display:block; padding:3px; border:3px solid #2b2140; background:#fffaf5; box-shadow:3px 3px 0 rgba(43,33,64,.5); transform:rotate(2.5deg); cursor:pointer}
+.wd-poster::before{content:""; position:absolute; left:50%; top:-9px; width:26px; height:11px; margin-left:-13px; background:rgba(47,111,214,.85); transform:rotate(-4deg)}
+.wd-poster canvas{display:block; width:64px; height:64px} .wd-poster:hover{transform:rotate(0) scale(1.06)}
+.wd-poster:focus-visible{outline:3px solid #fff; outline-offset:2px}
+
+
+.wd-tape{position:relative; display:grid; gap:10px; padding:14px 16px 16px; border:4px solid var(--line); border-radius:14px; background:#4a4266; box-shadow:5px 5px 0 var(--shadow)}
+.wd-sticker{padding:6px 12px; background:#fffdf6; color:#2b2140; border:2px solid #2b2140; border-top:10px solid var(--sakura); border-radius:5px}
+.wd-sticker b{display:block; font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .wd-sticker small{opacity:.75}
+.wd-window{justify-self:center; display:flex; align-items:center; justify-content:space-between; width:58%; padding:5px 12px; background:#1b1428; border:3px solid #2b2140; border-radius:24px}
+.wd-window i{width:36px; height:36px; border-radius:50%; border:7px dashed #fffaf5; background:#6b6385}
+.wd-tape.spin .wd-window i{animation:spin 2.6s linear infinite}
+.wd-fx{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.wd-fx b{font-size:.84rem}
+.wd-fx button{display:grid; justify-items:center; align-content:start; gap:1px; padding:8px 6px; border:3px solid var(--line); border-radius:10px; background:var(--paper-2); cursor:pointer; text-align:center}
+.wd-fx button span{font-size:1.5rem; line-height:1.2} .wd-fx button small{font-size:.72rem; line-height:1.25; opacity:.8}
+.wd-fx button.on{background:var(--lemon); color:var(--on-accent); box-shadow:3px 3px 0 var(--shadow)}
+
+
+.wd{display:grid; align-content:start; min-height:100%}
+.wd-top{padding:14px 16px 10px; border-bottom:3px solid var(--line); background:var(--paper-2)}
+.wd-drive{position:relative; display:flex; align-items:center; gap:14px; height:74px; padding:0 18px; color:#2b2140; background:#e9e1cf; border:4px solid var(--line); border-radius:10px; box-shadow:inset 0 -7px 0 #cfc4ab, 4px 4px 0 var(--shadow)}
+.wd-drive>b{font-size:1.2rem}
+.wd-slot{position:relative; flex:1; height:18px; margin-bottom:6px; background:#1b1428; border:3px solid #2b2140; border-radius:4px}
+.wd-led{width:16px; height:10px; margin-bottom:6px; border:2px solid #2b2140; border-radius:3px; background:#4d6b4f}
+.wd-drive.busy .wd-led{background:#8dff9e; box-shadow:0 0 9px #6cf08a; animation:wdLed .7s steps(2) infinite}
+@keyframes wdLed{50%{background:#4d6b4f; box-shadow:none}}
+.wd-eject{width:34px; height:14px; margin-bottom:6px; border:3px solid #2b2140; border-radius:4px; background:#cfc4ab}
+.wd-mini{position:absolute; left:50%; top:-10px; width:150px; height:20px; margin-left:-75px; overflow:hidden; background:var(--d); border:3px solid #2b2140; border-bottom:0; border-radius:6px 6px 0 0; animation:wdPush .25s ease-out}
+.wd-mini b{position:absolute; left:12%; right:12%; top:0; bottom:0; background:#fffdf6; border:solid #2b2140; border-width:0 2px}
+@keyframes wdPush{from{transform:translateY(8px)}}
+
+.wd-top{position:relative; z-index:1}
+.wd-fly{position:relative; justify-self:center; width:150px; height:150px; margin-top:12px; background:var(--d); border:4px solid var(--line); border-radius:8px 22px 8px 8px; box-shadow:5px 5px 0 var(--shadow); animation:wdFly .75s cubic-bezier(.55,-.25,.6,1) forwards}
+.wd-fly i{position:absolute; left:26%; right:24%; top:0; height:34%; background:#d5d9e6; border:3px solid var(--line); border-top:0} .wd-fly i::after{content:""; position:absolute; right:12%; top:16%; width:20%; height:64%; background:#2b2140}
+.wd-fly b{position:absolute; left:10%; right:10%; bottom:0; height:52%; background:#fffdf6; border:3px solid var(--line); border-bottom:0; border-radius:5px 5px 0 0}
+@keyframes wdFly{0%{transform:translateY(120px) rotate(-5deg)} 45%{transform:translateY(40px) rotate(0)} 100%{transform:translateY(-330px)}}
+.wd-line{margin-top:9px; font-family:var(--mono); font-size:.9rem; min-height:1.45em}
+.wd-page{display:grid; gap:10px; align-content:start; padding:14px 16px 18px} .wd-page h4{margin:6px 0 0}
+.wd-save{display:flex; align-items:center; gap:16px; width:100%; padding:14px 18px; text-align:left; color:var(--on-accent); background:var(--mint); border:4px solid var(--line); border-radius:14px; box-shadow:5px 5px 0 var(--shadow); cursor:pointer}
+.wd-save>span{font-size:2.8rem; line-height:1} .wd-save b{display:block; font-size:1.35rem; line-height:1.25} .wd-save:active{transform:translate(3px,3px); box-shadow:2px 2px 0 var(--shadow)}
+.wd-items{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px}
+.wd-item{display:flex; align-items:center; gap:10px; min-width:0; padding:9px 12px; text-align:left; background:var(--paper); border:3px solid var(--line); border-radius:10px; box-shadow:3px 3px 0 var(--shadow)}
+button.wd-item{cursor:pointer} button.wd-item:hover{background:var(--sky); color:var(--on-accent)} .wd-item.off{opacity:.65; border-style:dashed; box-shadow:none}
+.wd-item>span{font-size:1.7rem; line-height:1} .wd-item div{min-width:0} .wd-item b,.wd-item small{display:block} .wd-item small{line-height:1.25; overflow-wrap:anywhere; opacity:.8}
+.wd-door{margin:0; font-size:.92rem; color:var(--muted)} .wd-door button{padding:0; font:inherit; font-weight:700; color:var(--text); background:none; border:0; text-decoration:underline; cursor:pointer}
+.wd-zone{display:flex; align-items:center; gap:14px; padding:12px 16px; border:3px dashed var(--muted); border-radius:12px} .wd-zone>span{font-size:1.9rem} .wd-zone p{flex:1; margin:0; font-size:.9rem} .wd-zone .btn{flex:none}
+.wd-write{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(210px,1fr); gap:18px; align-items:start}
+.wd-disk{display:block; width:100%; border:3px solid var(--line); border-radius:10px}
+.wd-side{display:grid; gap:10px} .wd-field{display:grid; gap:3px; font-weight:700; font-size:.88rem}
+.wd-colors{display:flex; gap:7px} .wd-colors button{width:32px; height:32px; padding:0; border:3px solid var(--line); border-radius:8px; cursor:pointer} .wd-colors button.on{outline:3px solid var(--text); outline-offset:2px}
+.wd-note{padding:8px 12px; font-size:.85rem; line-height:1.35; color:var(--on-accent); border:3px solid var(--line); border-radius:10px; background:var(--ghost)} .wd-note:empty{display:none} .wd-note b{display:block; font-size:.95rem}
+.wd-note.ok{background:var(--mint)} .wd-note.warn{background:var(--lemon)} .wd-note.bad{background:var(--danger)} .wd-note.big{background:var(--sakura); font-size:.95rem} .wd-note.big b{font-size:1.3rem}
+.wd-wait{display:grid; gap:10px; padding:34px 10%; text-align:center; font-weight:700} .wd-wait .bar{height:22px; border:3px solid var(--line); border-radius:8px; overflow:hidden; background:var(--field)} .wd-wait .bar i{display:block; height:100%; width:0; background:repeating-linear-gradient(90deg,var(--sakura) 0 12px,transparent 12px 16px)} .wd-wait p{margin:0; overflow-wrap:anywhere}
+.wd-card{display:grid; gap:10px; padding:16px; background:var(--paper); border:4px solid var(--line); border-radius:14px; box-shadow:5px 5px 0 var(--shadow)} .wd-card p,.wd-card h3,.wd-card ul{margin:0} .wd-card h3{overflow-wrap:anywhere} .wd-card ul{padding-left:20px} .wd-card .btn{justify-self:start}
+.wd-card.sad{border-top:14px solid var(--danger)}
+.wd-what{display:flex; gap:16px; align-items:center} .wd-what>div{min-width:0} .wd-thumb{flex:none; width:120px; height:120px; border:3px solid var(--line); border-radius:8px; image-rendering:pixelated; transform:rotate(-2deg); box-shadow:3px 3px 0 var(--shadow)} .wd-ico{font-size:4rem; line-height:1}
+.wd-from{color:var(--muted); overflow-wrap:anywhere}
+
+
+.wd-coffin{display:grid; gap:12px; padding:16px} .wd-coffin h3,.wd-coffin p,.wd-coffin ul{margin:0} .wd-coffin h3{overflow-wrap:anywhere}
+.wd-parts{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:6px; padding:0; list-style:none}
+.wd-parts li{display:grid; grid-template-columns:30px 1fr; align-items:center; padding:5px 9px; border:2px solid var(--line); border-radius:8px; background:var(--paper-2)} .wd-parts span{grid-row:span 2; font-size:1.2rem} .wd-parts small{color:var(--muted); line-height:1.1} .wd-parts b{font-size:.9rem; line-height:1.25} .wd-parts .none{opacity:.55; border-style:dashed}
+.wd-diag{padding:10px 14px; color:var(--on-accent); border:3px solid var(--line); border-radius:10px; background:var(--peach)} .wd-diag.ok{background:var(--mint)} .wd-diag ul{padding:0; list-style:none; font-size:.9rem}
+.wd-foreign{margin:0; padding:8px 14px; font-weight:700; color:var(--on-accent); background:var(--peach); border-bottom:3px solid var(--line)}
+.wd-visit{display:grid; grid-template-columns:150px 1fr; gap:16px; align-items:center; padding:16px} .wd-visit h3,.wd-visit p{margin:0} .wd-visit ul{margin:10px 0; padding:0; list-style:none; font-size:.9rem; font-weight:600}
+.wd-face{overflow:hidden; border:4px solid var(--line); border-radius:50%; box-shadow:5px 5px 0 var(--shadow)} .wd-face svg{display:block; width:100%; height:100%}
+.wd-say{margin-top:8px; padding:9px 12px; font-weight:600; background:var(--field); border:3px solid var(--line); border-radius:12px}
+
+@media (max-width:700px){
+  .wd-call{bottom:76px} .wd-pair{gap:6px} .wd-arrow{font-size:1.4rem} .wd-ctl{grid-template-columns:1fr} .wd-photo .btn,.wd-side .btn{width:100%}
+  .wd-write{grid-template-columns:1fr} .wd-show{justify-self:center; max-width:340px} .wd-zone{flex-wrap:wrap} .wd-zone p{flex:1 1 60%} .wd-visit{grid-template-columns:1fr; justify-items:center} .wd-face{width:160px}
+  .wd-drive{gap:10px; padding:0 12px} .wd-mini{width:120px; margin-left:-60px}
+}
+@media (prefers-reduced-motion:reduce){ #wd-over{animation:none} .wd-mini{animation:none} .wd-drive.busy .wd-led{animation:none} .wd-mark{transition:none} }

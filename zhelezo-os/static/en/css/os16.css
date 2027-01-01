@@ -36,3 +36,4 @@
 
 .ws-order.stand{background:color-mix(in srgb,var(--mint) 30%,var(--paper))}
 .ws-order.stand.on{background:var(--lemon)}
+.calc-ask{margin-left:6px; padding:0 5px; border:2px solid var(--line); border-radius:7px; background:var(--sakura); font-size:.85rem; line-height:1.35; cursor:pointer} .calc-ask:focus-visible{outline:3px solid var(--grape)}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Auction.iron · live bidding</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <canvas id="logo" width="32" height="32" aria-hidden="true"></canvas>
+    <div class="name">
+      <h1>Auction<b>.iron</b></h1>
+      <p>One man's junk is another man's lot. Dropping the hammer since 2006</p>
+    </div>
+    <div class="purse" aria-live="polite">
+      <span>In your wallet</span><b id="coins">0</b><small id="cur">washers</small>
+      <div>on hold <b id="held">0</b></div>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <p class="honest">🤖 The bidders are scripts and the washers aren't real. The only genuine article here is the thrill.</p>
+  <div id="broke" hidden></div>
+  <div id="news" aria-live="polite"></div>
+  <main id="view"></main>
+  <footer>
+    <p><b>Simulation.</b> Every guest sees the same lots, and they change every hour. Your rivals live in your browser: they see the same price you do and don't know your limit. The wallet is shared with the Bench and the Swap Meet, and nothing ever leaves the browser.</p>
+    <p class="cpy">Now online: 14 scripts and you · Best viewed on a 17″ monitor with honest eyes</p>
+  </footer>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -85,6 +85,7 @@ function snow(on) {
     const n2 = (store.get('sweeps', 0) || 0) + 1;
     store.set('sweeps', n2);
     if (n2 >= 5) unlockSeason('ny_snow');
+    bus.emit('ny:swept', n2);
   });
   $('#petals') ? $('#petals').after(snowBox, drift) : desk.prepend(snowBox, drift);
   grow();
@@ -107,6 +108,8 @@ export function initSeason() {
   };
   apply();
   bus.on('settings', apply);
+  // гирлянду сдали, а вкладку закрыли раньше, чем пришла награда: довыдаём
+  setTimeout(() => { if (seasonalDone().includes('garland')) unlockSeason('ny_garland'); }, 2500);
   setInterval(apply, 60000);
   setInterval(() => {
     if (!drift || document.hidden || document.body.dataset.stage !== 'desktop') return;

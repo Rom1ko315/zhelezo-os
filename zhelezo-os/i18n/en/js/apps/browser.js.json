@@ -10,10 +10,16 @@
 {"ru": "Форум железячников", "en": "Ironheads Forum"},
 {"ru": "https://радиорынок.железо", "en": "https://swapmeet.iron"},
 {"ru": "Радиорынок", "en": "Swap Meet"},
+{"ru": "https://аукцион.железо", "en": "https://auction.iron"},
+{"ru": "Аукцион", "en": "Auction"},
+{"ru": "https://народ.железо", "en": "https://homepages.iron"},
+{"ru": "Народ", "en": "Homepages"},
 {"ru": "домой", "en": "home"},
 {"ru": "кот", "en": "cat"},
 {"ru": "болт", "en": "bolt"},
 {"ru": "форум", "en": "forum"},
+{"ru": "аукцион", "en": "auction"},
+{"ru": "народ", "en": "homepage"},
 {"ru": "рынок", "en": "swap"},
 {"ru": "магаз", "en": "market"},
 {"ru": "железо://ошибка", "en": "iron://error"},
@@ -28,5 +34,6 @@
 {"ru": "Звоню провайдеру… пииии-шшшш…", "en": "Dialing the ISP… beeee-kshhhh…"},
 {"ru": "Соединение с сайтом…", "en": "Connecting to site…"},
 {"ru": "Без названия", "en": "Untitled"},
-{"ru": "${doc?.title || 'Без названия'} — ЖелезоНавигатор", "en": "${0} — IronNavigator"}
+{"ru": "${doc?.title || 'Без названия'} — ЖелезоНавигатор", "en": "${0} — IronNavigator"},
+{"ru": "${w.document.title} — ЖелезоНавигатор", "en": "${0} — IronNavigator"}
 ]

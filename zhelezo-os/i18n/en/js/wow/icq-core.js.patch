@@ -1,0 +1,6 @@
+# ответ из одной буквы: «a» — ещё и артикль, поэтому засчитываем её только в конце реплики («A», «drive A», «A drive»)
+<<<<<<<
+const k = apart(a); return hits(
+=======
+const k = apart(a); if (/^[a-z]$/.test(k)) return new RegExp(`(^|\\s)${k}( drive)?$`).test(text); return hits(
+>>>>>>>

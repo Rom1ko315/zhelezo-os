@@ -1,0 +1,126 @@
+/* ЧипАмп Студия (js/wow/studio.js): редактор, стойка дисководов, кассеты */
+.win-body.stu-body{overflow:hidden}
+.stu{position:relative; display:flex; flex-direction:column; gap:8px; height:100%; min-height:0; padding:10px; background:var(--paper); user-select:none; -webkit-user-select:none}
+.stu [hidden],.stu[hidden]{display:none!important}
+.stu-row{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; flex:none}
+.stu-grp{display:inline-flex; gap:5px; align-items:center}
+.stu-sel{max-width:150px; height:30px; padding:0 6px; font:inherit; font-size:.85rem; font-weight:700; color:var(--text); background:var(--field); border:2px solid var(--line); border-radius:8px; cursor:pointer}
+.stu-sel:focus-visible,.stu-title:focus-visible,.stu-roll:focus-visible{outline:3px solid var(--grape); outline-offset:1px}
+.stu-beat{max-width:178px}
+.stu-sel:disabled{opacity:.45}
+.stu .btn.sm{min-height:30px}
+.stu .btn.stu-tg{background:var(--paper-2); color:var(--text)}
+.stu .btn.stu-tg.on{background:var(--c); color:var(--on-accent); transform:translate(1px,1px); box-shadow:1px 1px 0 var(--shadow)}
+.stu-magic{font-size:.95rem!important}
+
+.stu-head{padding:7px 10px; border:3px solid var(--line); border-radius:12px; background:#0d140f; color:#8dff9e; font-family:var(--mono); box-shadow:inset 0 0 14px rgba(141,255,158,.15)}
+.stu-play{width:58px; font-size:1.05rem!important}
+.stu-name{flex:1 1 220px; display:flex; align-items:center; gap:8px; min-width:0}
+.stu-title{flex:1; min-width:0; padding:3px 6px; font:inherit; font-size:1.1rem; color:#8dff9e; background:none; border:0; border-bottom:2px dotted rgba(141,255,158,.45); border-radius:0}
+.stu-mark{flex:none; font-size:.72rem; opacity:.75}
+.stu-mark.warn{color:#fff3a8; opacity:1}
+.stu-bpm{display:flex; align-items:center; gap:6px}
+.stu-bpm input{width:110px; accent-color:#ffb7d5}
+.stu-bpm output{width:3ch; text-align:right}
+
+.stu-main{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 196px; grid-template-rows:minmax(0,1fr); gap:10px}
+.stu-work{display:flex; flex-direction:column; gap:6px; min-width:0; min-height:0}
+.stu-roll{flex:1; width:100%; min-height:0; display:block; border:3px solid var(--line); border-radius:10px; background:#17121f; touch-action:none}
+.stu-pages{display:flex; align-items:center; gap:6px; flex:none}
+.stu-mini{flex:1; min-width:60px; width:60px; height:34px; border:2px solid var(--line); border-radius:6px; background:#17121f; cursor:pointer; touch-action:manipulation}
+.stu-pagen{min-width:3.4em; text-align:center; font-weight:800; font-variant-numeric:tabular-nums}
+.stu-hint{flex:none; margin:0; font-size:.78rem; line-height:1.3; color:var(--muted)}
+
+/* стойка */
+.stu-rack{display:flex; flex-direction:column; gap:7px; min-height:0; overflow:hidden; padding:8px; border:3px solid var(--line); border-radius:12px;
+  background:repeating-linear-gradient(0deg,#4a4460 0 6px,#453f5a 6px 12px)}
+.stu-flop{--c:var(--ghost); flex-direction:column; gap:0; padding:5px 6px; line-height:1.25; white-space:normal; font-size:.9rem}
+.stu-flop small{font-size:.72rem; font-weight:600}
+.stu-flop.on{--c:var(--mint)}
+.stu-drives{flex:1; min-height:0; display:flex; flex-direction:column; gap:6px; filter:saturate(.35) brightness(.72); transition:filter .25s}
+.flop .stu-drives{filter:none}
+.stu-drive{flex:1 1 0; min-height:44px; max-height:92px; display:flex; flex-direction:column; border:2px solid #14101f; border-radius:6px; overflow:hidden; background:#e9dfcc}
+.sd-mech{position:relative; flex:1; min-height:14px; overflow:hidden; background:linear-gradient(#22304a,#16202f)}
+.sd-disk{position:absolute; left:50%; top:60%; width:150px; height:150px; margin-left:-75px; border-radius:50%; background:repeating-radial-gradient(circle,#4d4566 0 2px,#5d5479 2px 5px); box-shadow:0 0 0 2px #14101f}
+.sd-rail{position:absolute; left:4%; right:4%; bottom:4px; height:3px; background:repeating-linear-gradient(90deg,#8b93ad 0 2px,#5a627c 2px 5px)}
+.sd-head{position:absolute; left:6%; bottom:0; width:13px; height:70%; max-height:34px; border:2px solid #14101f; border-radius:3px 3px 1px 1px; background:linear-gradient(#ff9a3c 0 30%,#d8d2e6 30%)}
+.sd-face{flex:none; display:flex; align-items:center; gap:5px; height:21px; padding:0 6px; color:#2b2140; font-size:.72rem; border-top:2px solid #14101f; background:linear-gradient(#f6eedd,#ddd0b6)}
+.sd-face small{flex:1; font-size:.68rem; color:#6b5f4a}
+.sd-num{padding:0 3px; font:11px/15px var(--mono); color:#ff8f5a; background:#1a0f12; border-radius:2px}
+.sd-led{flex:none; width:11px; height:7px; border:1.5px solid #14101f; border-radius:2px; background:#38543f}
+.stu-drive.on .sd-led,.sd-led.on{background:#7dff8f; box-shadow:0 0 7px #7dff8f}
+.stu-drive.jolt{animation:sdJolt .1s}
+@keyframes sdJolt{40%{transform:translate(1.5px,-1px)}}
+.stu-extra{flex:none; display:grid; grid-template-columns:64px 1fr; gap:6px; height:58px}
+.stu-extra small{font-size:.66rem; color:#2b2140}
+.stu-spk,.stu-hdd{position:relative; display:flex; align-items:center; justify-content:flex-end; flex-direction:column; border:2px solid #14101f; border-radius:6px; background:linear-gradient(#f6eedd,#ddd0b6); overflow:hidden}
+.stu-cone{width:30px; height:30px; margin:auto; border:3px solid #14101f; border-radius:50%; background:radial-gradient(circle,#14101f 0 22%,#6b6385 24% 60%,#3a3348 62%)}
+.stu-cone.on{transform:scale(1.1); background:radial-gradient(circle,#ff9a3c 0 22%,#8f86ab 24% 60%,#3a3348 62%)}
+.stu-plate{position:relative; flex:1; width:100%; background:radial-gradient(circle at 42% 60%,#8d93a8 0 4px,#e6e9f2 5px 22px,#a8aec2 23px 25px,#5a627c 26px)}
+.stu-arm{position:absolute; right:14px; top:5px; width:34px; height:5px; border:1.5px solid #14101f; border-radius:3px; background:#ff9a3c; transform-origin:100% 50%; transform:rotate(-34deg); transition:transform .05s}
+.stu-hdd .sd-led{position:absolute; right:5px; bottom:5px}
+
+/* полка и окна поверх редактора */
+.stu-over{position:absolute; inset:0; z-index:5; display:grid; padding:12px; background:rgba(27,20,40,.6)}
+.stu-box{min-height:0; overflow:auto; padding:12px 14px; border:3px solid var(--line); border-radius:12px; background:var(--paper); box-shadow:5px 5px 0 var(--shadow); overscroll-behavior:contain}
+.stu-boxhead{display:flex; justify-content:space-between; align-items:center; font-size:1.15rem}
+.stu-box h3{margin:14px 0 8px; font-size:.95rem}
+.tape-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(178px,1fr)); gap:12px}
+.tape-go{display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; text-align:inherit; font:inherit; color:inherit; border-radius:10px}
+.tape-go:hover .tape{transform:translateY(-3px) rotate(-.6deg)}
+.tape-go:focus-visible,.tape-new:focus-visible{outline:3px solid var(--grape); outline-offset:2px}
+.tape-under{display:flex; align-items:center; gap:6px; margin-top:7px; min-height:30px}
+.tape-under small{flex:1; color:var(--muted); font-size:.74rem; line-height:1.25}
+.tape-under .btn{padding:2px 7px}
+.tape-new{display:grid; place-content:center; justify-items:center; min-height:116px; border:3px dashed var(--line); border-radius:10px; background:var(--paper-2); color:var(--text); font-weight:800; cursor:pointer}
+.tape-new span{font-size:1.7rem; line-height:1}
+
+.tape{display:flex; flex-direction:column; align-items:center; gap:7px; padding:8px 8px 7px; border:3px solid var(--line); border-radius:10px; background:#3a3348; box-shadow:3px 3px 0 var(--shadow); transition:transform .12s}
+.tape-label{width:100%; padding:4px 7px 5px; border:2px solid #14101f; border-radius:5px; background:linear-gradient(var(--tape) 0 5px,#fffdf6 5px); color:#2b2140}
+.tape-label b{display:block; padding-top:4px; font-size:.82rem; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tape-map{display:block; width:100%; height:26px; margin-top:3px; border-radius:3px; background:#17121f}
+.tape-win{display:flex; align-items:center; gap:6px; width:66%; height:24px; padding:0 8px; border:2px solid #14101f; border-radius:12px; background:var(--tape)}
+.tape-win span{flex:1; height:12px; border-radius:2px; background:#14101f}
+.reel{width:16px; height:16px; border-radius:50%; border:2px solid #14101f; background:conic-gradient(#14101f 0 12%,#fff 12% 33%,#14101f 33% 45%,#fff 45% 66%,#14101f 66% 78%,#fff 78%)}
+.tape.spin .reel{animation:reel 1.6s linear infinite}
+@keyframes reel{to{transform:rotate(-360deg)}}
+.tape-in{display:flex; flex-direction:column; gap:10px; padding:16px}
+.tape-in p{margin:0}
+.tape-hi{font-size:1.1rem; font-weight:800; overflow-wrap:anywhere}
+.tape-in .tape-label b{font-size:1.1rem; white-space:normal; overflow-wrap:anywhere}
+.tape-in .tape-map{height:60px}
+.tape-in .tape-win{height:40px} .tape-in .reel{width:28px; height:28px}
+.tape-facts{color:var(--muted); text-align:center; font-size:.88rem}
+.tape-pos{height:8px; border:2px solid var(--line); border-radius:6px; background:var(--field); overflow:hidden}
+.tape-pos i{display:block; height:100%; width:0; background:var(--sakura)}
+.tape-btns{display:flex; flex-wrap:wrap; gap:8px}
+
+/* строка в ЧипАмпе */
+.amp-studio{flex:1 0 100%; display:flex; flex-wrap:wrap; gap:6px}
+.amp-studio .btn{--c:var(--sky); min-width:0}
+.amp-studio .amp-flop{--c:var(--ghost)}
+.amp-studio .amp-flop.on{--c:var(--mint)}
+
+@media (max-width:860px),(max-height:640px){
+  .stu{gap:6px; padding:8px}
+  .stu-row:not(.stu-head){flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:3px}
+  .stu-row>*{flex:none}
+  .stu-head .stu-name{flex:1 1 200px}
+}
+@media (max-width:700px){
+  .stu-main{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto}
+  .stu-pc,.stu-hint{display:none}
+  .stu-head{gap:6px}
+  .stu-head .stu-name{order:-1; flex:1 0 100%}
+  .stu-bpm{flex:1 1 100px!important} .stu-bpm input{flex:1; width:60px}
+  .stu-rack{padding:6px}
+  .stu-flop{flex-direction:row; gap:8px}
+  .stu:not(.flop) .stu-drives{display:none}
+  .stu-drives{flex-direction:row; height:74px}
+  .stu-drive{min-width:0} .sd-face small,.sd-num{display:none} .sd-face{justify-content:space-between}
+  .stu-extra{display:none}
+  .stu-pages .btn{padding:4px 7px}
+  .stu-pages{flex-wrap:wrap} .stu-mini{flex:1 1 200px} .stu-beat{flex:1 1 90px; width:90px; max-width:none}
+  .tape-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){ .stu-drive.jolt,.tape.spin .reel{animation:none} .tape,.stu-arm{transition:none} }

@@ -1,23 +1,27 @@
 
 
 import { registerApp, open, dialog } from '../wm.js';
-import { h, bus } from '../util.js';
+import { h, bus, store } from '../util.js';
 import { sfx, tone, noise } from '../sound.js';
 import { unlock } from '../achievements.js';
 import { fill, needCss } from '../extra.js';
-import { ORDER_IDS, repairsDone, markRepaired, masterRank, KEYS, keysFound, keysDone, markFlashed, flashed, salute, ding } from '../os12.js';
+import { ORDER_IDS, repairsDone, masterRank, KEYS, keysFound, keysDone, flashed, salute, ding, syncAch, applyOs12 } from '../os12.js';
 
-import { SHIFT_IDS, SHIFT_NEED, shiftOpen, shiftDone, markShift } from '../os13.js';
+import { SHIFT_IDS, SHIFT_NEED, shiftOpen, shiftDone, syncAch13 } from '../os13.js';
 import { ORDERS2 } from './workshop2.js';
 
-import { nySeason, seasonalDone, markSeasonal } from '../season.js';
+import { nySeason, seasonalDone, unlockSeason } from '../season.js';
 import { ORDERS3 } from './workshop3.js';
 
-import { coins, money, earn, payFor, hasItem, itemsOf, SHOP_URL } from '../wallet.js';
-import { dailyOrder, dailyInfo, dailyFinish, msToNext } from './daily.js';
+import { coins, money, payFor, hasItem, itemsOf, SHOP_URL } from '../wallet.js';
+import { dailyOrder, dailyInfo, syncDaily, msToNext } from './daily.js';
+import { hold } from '../unsaved.js';
 
-import { buildsDone, buildOpen, markBuild, buildPay } from '../builds.js';
+import { buildsDone, buildOpen, syncBuilds, buildPay } from '../builds.js';
 import { BUILD_ORDERS, STAND } from './buildorders.js';
+
+import { SHOP, SHOP_NEW, shopCards } from './lavka.js';
+import '../world-boot.js';
 
 const beep = () => tone(2300, 0.35, { type: 'square', vol: 0.07 });
 const hiss = (d = 0.3) => noise(d, { vol: 0.07, hp: 2500, lp: 9000 });
@@ -65,7 +69,7 @@ function scenePower({ stage, say, done, later }) {
     h('div', { class: 'ws-psu' }, fan, h('div', { class: 'ws-psu-r' }, h('small', {}, 'POWER SUPPLY'), swBtn, h('span', { class: 'ws-inlet' }))),
     h('div', { class: 'ws-io' }, h('small', {}, 'MOTHERBOARD'), h('div', { class: 'ws-ports' }, fake('ps2', 'PS/2'), fake('usb', 'USB'), fake('usb', 'USB'), pMb, fake('lan', 'LAN'), fake('aud', 'Audio'))),
     h('div', { class: 'ws-io gpu' }, h('small', {}, 'GRAPHICS CARD'), h('div', { class: 'ws-ports' }, pGpu, fake('dp', 'DisplayPort'), fake('dp', 'DisplayPort')))),
-  h('div', { class: 'ws-aside' }, mon, btn, h('small', { class: 'muted' }, 'This is the back of the tower. Anything with a yellow outline is fair game.'))));
+  h('div', { class: 'ws-aside' }, mon, btn, h('small', { class: 'muted' }, 'This is the back of the tower. If it reacts to the mouse, you can touch it.'))));
   say('The tower is on the bench with its back to you. Find out why it won\'t turn on.');
 }
 
@@ -470,12 +474,13 @@ const ALL = [...ORDERS, ...ORDERS2, ...ORDERS3];
 const isShift = o => SHIFT_IDS.includes(o.id);
 const isSeasonal = o => ORDERS3.includes(o);
 const isBuild = o => BUILD_ORDERS.includes(o);
-const isStand = o => o === STAND;
+const isShop = o => o === SHOP || o === SHOP_NEW;
+const isStand = o => o === STAND || isShop(o);               
 const unlockedAt = o => (isStand(o) ? true : isBuild(o) ? buildOpen(o) : isSeasonal(o) ? nySeason() : isShift(o) ? shiftOpen() && shiftDone().length >= o.need : repairsDone().length >= o.need);
 const FORUM = 'https://forum.iron';
 
 const isDaily = o => o.id === 'daily';
-const findOrder = id => (id === 'daily' ? dailyOrder() : id === 'stand' ? STAND : ALL.find(x => x.id === id) || BUILD_ORDERS.find(x => x.id === id));
+const findOrder = id => (id === 'daily' ? dailyOrder() : id === 'stand' ? STAND : id === 'shop' ? SHOP : id === 'shop-new' ? SHOP_NEW : ALL.find(x => x.id === id) || BUILD_ORDERS.find(x => x.id === id));
 const hm = ms => `${Math.floor(ms / 3600e3)} h ${Math.floor(ms % 3600e3 / 60e3)} min`;
 
 registerApp({
@@ -488,7 +493,7 @@ registerApp({
     const root = h('div', { class: 'ws' }, board, bench);
     body.append(root);
 
-    function stopScene() { token++; cleanups.forEach(f => { try { f(); } catch {  } }); cleanups = []; api = null; }
+    function stopScene() { hold(win, false); token++; cleanups.forEach(f => { try { f(); } catch {  } }); cleanups = []; api = null; }
 
     function renderBoard() {
       const got = repairsDone(), got2 = shiftDone(), rank = masterRank();
@@ -537,11 +542,17 @@ registerApp({
           h('span', { class: 'ws-rank' }, '🔧'), h('span', { class: 'ws-oi' }, '🖥️'),
           h('span', { class: 'ws-ot' }, h('b', {}, 'Your own bench'), h('small', {}, 'no customer, no budget: the old Build a PC'))),
         BUILD_ORDERS.map(card),
+        shopCards(cur, openOrder),
+        
+        h('div', { class: 'ws-near muted' }, 'No customer needed:',
+          h('button', { type: 'button', onclick: () => open('scope', { src: 'bench' }) }, '🔬 probe a board'),
+          h('button', { type: 'button', onclick: () => open('case3d') }, '🧊 take apart the 3D tower')),
         h('p', { class: 'ws-foot muted' }, 'The faults are made up, the techniques are real. The mat is anti-static, the tape is blue.'));
     }
     const say0 = text => { sfx.error(); bus.emit('toast', { icon: '🔒', title: 'Not yet', text }); };
 
     function blank() {
+      hold(win, false);
       root.classList.remove('working', 'night');
       fill(bench, h('div', { class: 'ws-blank' }, h('div', { class: 'ws-kit' }, '🧰'),
         h('b', {}, 'Iron Lady\'s Service Center'),
@@ -556,6 +567,10 @@ registerApp({
       cur = id; root.classList.add('working'); root.classList.toggle('night', isShift(o));
       const my = token;
       const stage = h('div', { class: 'ws-stage' });
+      
+      let touched = 0;
+      const at = isDaily(o) ? dailyInfo().day : null;       
+      if (!isStand(o)) for (const ev of ['pointerdown', 'keydown']) stage.addEventListener(ev, () => { if (alive() && ++touched === 3) hold(win, true); }, true);
       const line = h('div', { class: 'ws-say', 'aria-live': 'polite' });
       const say = text => { line.textContent = text; };
       const alive = () => my === token && body.isConnected;
@@ -563,16 +578,17 @@ registerApp({
       const every = (fn, ms) => { const t = setInterval(() => { if (alive()) fn(); else clearInterval(t); }, ms); const stop = () => clearInterval(t); cleanups.push(stop); return stop; };
       const loop = fn => { let raf = 0; const tick = t => { if (!alive()) return; fn(t); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); cleanups.push(() => cancelAnimationFrame(raf)); };
       const restart = () => openOrder(id);
-      const done = res => { if (alive()) finish(o, res); };
+      const done = res => { if (alive()) finish(at ? { ...o, day: at } : o, res); };
       fill(bench,
         h('div', { class: 'ws-client' }, h('span', { class: 'ws-av' }, o.av),
-          h('div', { class: 'ws-quote' }, h('b', {}, o.client, ' ', h('span', { class: 'ws-rank r-' + o.rank }, isDaily(o) ? 'Job of the Day' : isSeasonal(o) ? 'Seasonal' : isStand(o) ? 'No job' : isBuild(o) ? 'Build · ' + o.rank : 'Rank ' + o.rank)), h('p', {}, isStand(o) ? o.quote : `"${o.quote}"`))),
+          h('div', { class: 'ws-quote' }, h('b', {}, o.client, ' ', h('span', { class: 'ws-rank r-' + o.rank }, isDaily(o) ? 'Job of the Day' : isSeasonal(o) ? 'Seasonal' : isShop(o) ? 'Shop' : isStand(o) ? 'No job' : isBuild(o) ? 'Build · ' + o.rank : 'Rank ' + o.rank)), h('p', {}, isStand(o) ? o.quote : `"${o.quote}"`))),
         stage, line,
         h('div', { class: 'ws-bar' },
           h('button', { class: 'btn sm ws-back', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => { stopScene(); cur = null; blank(); renderBoard(); } }, '← Back to jobs'),
           h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: restart }, '↩ Start over'),
           o.help ? h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--lemon)' }, onclick: () => dialog({ title: 'Tech\'s Handbook', icon: '📖', text: o.help }) }, '📖 Handbook') : null));
-      try { api = o.scene({ stage, say, done, later, every, loop, restart }) || null; }
+      try { const kit = { stage, say, done, later, every, loop, restart }, play = (sid, cb) => { stage.replaceChildren(); ORDERS.find(x => x.id === sid).scene({ ...kit, done: () => later(cb, 1600) }); };      
+        api = o.scene(isShop(o) ? { ...kit, play, again: () => openOrder('shop'), goShop: () => openOrder('shop'), goNew: () => openOrder('shop-new'), forum: () => open('browser', { url: FORUM }) } : kit) || null; }
       catch (e) { console.error(e); say('A tool rolled under the bench. Try starting over.'); }
       renderBoard();
     }
@@ -581,17 +597,59 @@ registerApp({
     const forumBtn = () => h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--sky)' }, onclick: () => open('browser', { url: FORUM }) }, '💬 What the forum is saying');
 
     
-    const payLine = (o, first, what = 'Customer paid') => {
-      const fee = earn(payFor(o.rank, first));
-      return h('p', { class: 'ws-pay' }, first ? `💰 ${what}: ${money(fee)}.` : `💰 Tip for a repeat job: ${money(fee)}.`);
-    };
+    
+    
+    function cash(key, id, pay, more) {
+      let out = null;
+      const ok = globalThis.zosWorld.tx(get => {
+        const v = get(key, []), had = Array.isArray(v) ? v : [], first = !had.includes(id);
+        out = { first, sum: pay(first) };
+        return { ...(first ? { [key]: [...had, id] } : null), ...more?.(first), coins: coins(get) + out.sum };
+      });
+      if (!ok) return null;
+      bus.emit('coins', coins());
+      return out;
+    }
+    
+    const reward = fn => setTimeout(fn, 1200);
+    const payLine = (r, what = 'Customer paid') => h('p', { class: 'ws-pay' }, r.first ? `💰 ${what}: ${money(r.sum)}.` : `💰 Tip for a repeat job: ${money(r.sum)}.`);
+    
+    function noCash(o, res) {
+      stopScene();
+      hold(win, true);
+      sfx.error();
+      fill(bench, h('div', { class: 'ws-done' },
+        h('div', { class: 'ws-kit' }, '🧾'), h('b', {}, 'The register ate the receipt roll'),
+        h('div', { class: 'ws-client' }, h('span', { class: 'ws-av' }, o.av), h('div', { class: 'ws-quote' }, h('b', {}, o.client), h('p', {}, '"I\'ll wait. Money\'s right here in my fist. No receipt, no deal: I\'ve been burned like that before."'))),
+        h('p', { class: 'ws-why' }, 'The browser won\'t let us write anything: it\'s probably out of space. No record and no payment yet, but the work is done. Clear some spare documents off the desktop and ring it up again.'),
+        h('div', { class: 'ws-bar' },
+          h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--mint)' }, onclick: () => finish(o, res) }, '🧾 Ring it up again'),
+          h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => { cur = null; blank(); renderBoard(); } }, '📋 Job board'))));
+      renderBoard();
+    }
 
     
+    function ledger(day) {
+      const d = dailyInfo();
+      if (!day || day === d.day) return d;
+      const s = store.get('daily', null) || {}, eve = new Date(Date.parse(day) - 864e5).toISOString().slice(0, 10);
+      return { day, done: s.last >= day, streak: s.last === eve ? s.streak || 0 : 0, total: s.total || 0 };
+    }
+    
     function finishDaily(o, res) {
-      const was = dailyInfo().done;
-      const info = was ? dailyInfo() : dailyFinish(res.pay);
-      const bonus = was ? 0 : 10 * Math.min(5, info.streak - 1);
-      const fee = was ? 0 : earn(res.pay + bonus);
+      let was = false, bonus = 0, fee = 0;
+      const ok = globalThis.zosWorld.tx(get => {
+        bonus = fee = 0;
+        get('daily', null);                                
+        const d = ledger(o.day);                           
+        if (was = d.done) return null;
+        const streak = d.streak + 1;
+        bonus = 10 * Math.min(5, streak - 1); fee = Math.max(0, Math.round(res.pay + bonus));
+        return { daily: { day: d.day, done: true, pay: res.pay, last: d.day, streak, total: d.total + 1 }, coins: coins(get) + fee };
+      });
+      if (!ok && !was) return noCash(o, res);
+      const info = dailyInfo(), late = !!o.day && o.day !== info.day;
+      if (!was) { bus.emit('coins', coins()); bus.emit('daily', info.streak); reward(syncDaily); }
       stopScene();
       sfx.achievement();
       if (!was) salute(['🩺', '✨', '🔩', '💰'], 26);
@@ -600,9 +658,10 @@ registerApp({
         h('div', { class: 'ws-client' }, h('span', { class: 'ws-av' }, o.av), h('div', { class: 'ws-quote' }, h('b', {}, o.client), h('p', {}, `"${o.thanks}"`))),
         h('p', { class: 'ws-why' }, res.why),
         h('p', { class: 'muted' }, `Diagnostic steps: ${res.steps}${res.wrong ? ` · wrong calls: ${res.wrong}` : ''}.`),
-        was ? h('p', { class: 'muted' }, 'Today\'s job is already paid for. Same diagnosis, but practice never hurts.')
+        was ? h('p', { class: 'muted' }, late ? 'That machine has already been picked up and paid for. But the diagnosis is right, which is nice.' : 'Today\'s job is already paid for. Same diagnosis, but practice never hurts.')
           : h('p', { class: 'ws-pay' }, `💰 Fee: ${money(fee)}${bonus ? ` (incl. ${bonus} for a ${info.streak}-day streak)` : ''}.`),
-        h('p', { class: 'muted' }, `The next tower lands on the bench in ${hm(msToNext())}. Every guest gets the same fault, so you can compare who cracked it faster.`),
+        late ? h('p', { class: 'muted' }, 'While you were working it out, a new day began. This job counts for yesterday, and a fresh one is already on the stand.')
+          : h('p', { class: 'muted' }, `The next tower lands on the bench in ${hm(msToNext())}. Every guest gets the same fault, so you can compare who cracked it faster.`),
         h('div', { class: 'ws-bar' },
           h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--mint)' }, onclick: () => { cur = null; blank(); renderBoard(); } }, '📋 Job board'),
           h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => open('browser', { url: SHOP_URL }) }, '🛒 To the Swap Meet'))));
@@ -611,7 +670,10 @@ registerApp({
 
     
     function finishShift(o, res) {
-      const first = markShift(o.id), got2 = shiftDone();
+      const r = cash('repairs2', o.id, first => payFor(o.rank, first));
+      if (!r) return noCash(o, res);
+      const { first } = r, got2 = shiftDone();
+      if (first) { bus.emit('repairs2', got2); reward(syncAch13); }
       stopScene();
       sfx.achievement();
       if (first) salute(['🌙', '✨', '🔩', '⭐'], 30);
@@ -619,7 +681,7 @@ registerApp({
         h('div', { class: 'ws-kit' }, '🌙'), h('b', {}, `Job "${o.title}" closed`),
         h('div', { class: 'ws-client' }, h('span', { class: 'ws-av' }, o.av), h('div', { class: 'ws-quote' }, h('b', {}, o.client), h('p', {}, `"${res.thanks || o.thanks}"`))),
         o.after ? h('p', { class: 'ws-up' }, o.after) : null,
-        payLine(o, first, o.id === 'drill' ? 'Customer paid for the diagnosis' : 'Customer paid'),
+        payLine(r, o.id === 'drill' ? 'Customer paid for the diagnosis' : 'Customer paid'),
         first ? h('p', { class: 'ws-up' }, `New check mark on the night-shift timesheet: ${got2.length} of ${ORDERS2.length}.`, got2.length >= ORDERS2.length ? ' Timesheet closed. Check your mail.' : '')
           : h('p', { class: 'muted' }, 'Repeat job. The timesheet is already marked.'),
         first ? h('p', { class: 'muted' }, 'The customer left typing something on their phone. A forum post, by the look of it.') : null,
@@ -632,7 +694,10 @@ registerApp({
 
     
     function finishSeasonal(o) {
-      const first = markSeasonal(o.id);
+      const r = cash('seasonal', o.id, first => payFor(o.rank, first));
+      if (!r) return noCash(o);
+      const { first } = r;
+      if (first) { bus.emit('seasonal', seasonalDone()); reward(() => unlockSeason('ny_garland')); }
       stopScene();
       sfx.achievement();
       if (first) salute(['🎄', '✨', '❄️', '💡'], 40);
@@ -640,7 +705,7 @@ registerApp({
         h('div', { class: 'ws-kit' }, '🎄'), h('b', {}, `Job "${o.title}" done`),
         h('div', { class: 'ws-client' }, h('span', { class: 'ws-av' }, o.av), h('div', { class: 'ws-quote' }, h('b', {}, o.client), h('p', {}, `"${o.thanks}"`))),
         first && o.after ? h('p', { class: 'ws-up' }, o.after) : h('p', { class: 'muted' }, 'Repeat job. Same holiday, different strip.'),
-        payLine(o, first),
+        payLine(r),
         h('div', { class: 'ws-bar' },
           h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--mint)' }, onclick: () => { cur = null; blank(); renderBoard(); } }, '📋 Job board'),
           h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => openOrder(o.id) }, '↩ Fix it again'),
@@ -652,9 +717,11 @@ registerApp({
     function finishBuild(o, res) {
       const exact = res.cost === o.budget;
       const before = buildsDone().length;
-      const first = markBuild(o.id, exact);
-      const pay = buildPay(o, res, first);
-      const fee = earn(pay.fee), tip = earn(pay.tip);
+      const r = cash('builds', o.id, first => { const p = buildPay(o, res, first); return p.fee + p.tip; }, () => (exact ? { buildExact: true } : null));
+      if (!r) return noCash(o, res);
+      const { first } = r, { fee, tip } = buildPay(o, res, first);
+      if (first) bus.emit('builds', buildsDone());
+      reward(syncBuilds);
       const n = buildsDone().length, more = first && BUILD_ORDERS.some(x => x.need > before && x.need <= n);
       stopScene();
       sfx.achievement();
@@ -681,9 +748,14 @@ registerApp({
       if (isSeasonal(o)) return finishSeasonal(o);
       if (isShift(o)) return finishShift(o, res || {});
       const before = masterRank();
-      const first = markRepaired(o.id);
-      const after = masterRank();
-      const revived = o.id === 'brick' ? markFlashed() : false;
+      
+      let revived = false;
+      const r = cash('repairs', o.id, first => payFor(o.rank, first), () => ((revived = o.id === 'brick' && !flashed()) ? { flashed: true } : null));
+      if (!r) return noCash(o, res);
+      const { first } = r, after = masterRank();
+      if (first) bus.emit('repairs', repairsDone());
+      if (revived) { bus.emit('flash'); applyOs12(); }
+      reward(syncAch);
       stopScene();
       sfx.achievement();
       if (first) salute(['🔧', '✨', '🔩', '🎉'], 30);
@@ -691,7 +763,7 @@ registerApp({
         h('div', { class: 'ws-kit' }, '✅'), h('b', {}, `Job "${o.title}" done`),
         h('div', { class: 'ws-client' }, h('span', { class: 'ws-av' }, o.av), h('div', { class: 'ws-quote' }, h('b', {}, o.client), h('p', {}, `"${o.thanks}"`))),
         first && after.n !== before.n ? h('p', { class: 'ws-up' }, `Rank up: ${before.title} → `, h('b', {}, after.text)) : h('p', { class: 'muted' }, 'Repeat repair. Same rank, same satisfaction.'),
-        payLine(o, first),
+        payLine(r),
         revived ? h('p', { class: 'ws-up' }, '💾 The "Iron Lady-sama" board is alive again as Rev 2.0. Check your mail, the BIOS and Control Panel: a few things have opened up.')
           : o.id === 'brick' && flashed() ? h('p', { class: 'muted' }, 'Rev 2.0 is already flashed. Good practice, though.') : null,
         first && repairsDone().length === SHIFT_NEED ? h('p', { class: 'ws-up' }, '🌙 The night shift is now open on the board. Night customers are on their way.') : null,
@@ -703,12 +775,17 @@ registerApp({
     }
 
     const offs = [bus.on('repairs', renderBoard), bus.on('repairs2', renderBoard), bus.on('seasonal', renderBoard), bus.on('season', renderBoard), bus.on('keys', () => api?.refresh?.()),
-      bus.on('coins', renderBoard), bus.on('daily', renderBoard), bus.on('builds', renderBoard),
+      bus.on('coins', renderBoard), bus.on('daily', renderBoard), bus.on('builds', renderBoard), bus.on('lavka', renderBoard),
       bus.on('reset', () => setTimeout(() => { stopScene(); cur = null; blank(); renderBoard(); }, 0))];
     blank(); renderBoard();
     
-    const jump = a => { const o = a && (a.stand ? STAND : a.order ? findOrder(a.order) : null); if (o && unlockedAt(o) && cur !== o.id) openOrder(o.id); };
+    let { day } = dailyInfo();
+    const clock = setInterval(() => { const now = dailyInfo().day; if (now !== day) { day = now; renderBoard(); } }, 20000);
+    
+    const jump = a => { if (a?.inspect || a?.stand || a?.order) { root.dataset.inspect = a.inspect || ''; bus.emit('bench:inspect', win); }      
+      if (a?.again) cur = null; const o = a && (a.stand ? STAND : a.order ? findOrder(a.order) : null); if (o && unlockedAt(o) && cur !== o.id) openOrder(o.id); };
     jump(args);
-    return { cleanup: () => { stopScene(); offs.forEach(f => f()); }, onArgs: jump };
+    bus.emit('ui:bench', { root, bench, win });              
+    return { cleanup: () => { clearInterval(clock); stopScene(); offs.forEach(f => f()); }, onArgs: jump };
   },
 });

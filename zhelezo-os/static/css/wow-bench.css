@@ -1,0 +1,62 @@
+/* Верстак в объёме: холст лежит под прежней разметкой, сама картинка заказа спрятана, карточки приборов остаются сверху */
+.b3-view{display:none; position:relative; grid-column:2; grid-row:1; min-width:0; min-height:0; overflow:hidden}
+.ws.b3 .b3-view{display:block}
+.b3-cv{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab}
+.b3-labels{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+.b3-labels .c3-chip{background:#fffaf5; color:#2b2140; border-color:#2b2140}
+.b3-labels .b3-bad{background:#ff8f9c} .b3-labels .b3-warn{background:#ffe27a} .b3-labels .b3-good{background:#b8f0d8}
+.b3-labels .b3-lcd{background:#b9c9a3; color:#1c2a14; font-size:.95rem}
+.ws.b3>.ws-board{grid-column:1; grid-row:1}
+.ws.b3>.ws-bench{grid-column:2; grid-row:1; z-index:1; position:relative; background:none; pointer-events:none; overflow:hidden}
+.ws.b3>.ws-bench>*{pointer-events:auto}
+.ws.b3-flat .b3-zoom{display:none}
+.b3-zoom,.b3-swap{display:none; grid-column:2; grid-row:1; z-index:2; justify-self:start}
+.ws.b3 .b3-zoom{display:flex; gap:6px; align-self:end; margin:0 0 12px 12px}
+.b3-swap{display:block; align-self:start; justify-self:end; margin:10px 12px 0 0}
+/* плоский вид: кнопка висит в углу и места в сетке не занимает */
+.ws{position:relative} .ws:not(.b3)>.b3-swap{position:absolute; right:12px; top:10px; margin:0} .b3-off .ws-client{margin-right:130px}
+.ws.b3 .b3-swap{align-self:end; justify-self:start; margin:0 0 12px 142px} .ws.b3-flat .b3-swap{align-self:start; justify-self:end; margin:10px 12px 0 0}
+.ws.b3 .ws-bar{justify-content:flex-end}
+/* заказ с объёмной сценой */
+.ws.b3-work .ws-client{max-width:min(560px,70%)} .ws.b3-work .ws-av{width:38px; height:38px; font-size:1.35rem}
+.ws.b3-work .ws-quote{padding:5px 11px} .ws.b3-work .ws-quote p{font-size:.84rem; line-height:1.3}
+.ws.b3-work .ws-stage{flex:1 1 0; min-height:0; pointer-events:none; position:relative}
+.ws.b3-work .ws-stage>div{display:block; max-width:none; height:100%; margin:0}
+.ws.b3-work .ws-stage>div>:not(.ws-aside){position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); pointer-events:none}
+.ws.b3-work .ws-aside{position:absolute; right:0; top:0; width:min(236px,38%); max-height:100%; overflow:auto; pointer-events:auto}
+.ws.b3-work .ws-aside .btn{white-space:normal; max-width:100%}
+.ws.b3-work .ws-say{min-height:0; margin-right:auto; max-width:100%}
+.ws.b3-work .ws-log{max-height:110px}
+/* пустой верстак: вместо большой таблички — записка внизу */
+.ws.b3 .ws-blank{margin:auto auto 6px; max-width:440px; padding:10px 16px; gap:4px; pointer-events:none} .ws.b3 .ws-blank .ws-kit,.ws.b3 .ws-blank .ws-kitrow{display:none} .ws.b3 .ws-blank p{font-size:.86rem}
+.ws.b3-flat>.ws-bench{overflow:auto; pointer-events:auto} .ws.b3-flat .ws-client{margin-right:130px}
+@media (max-width:700px){.b3-view,.b3-zoom,.b3-swap{display:none !important} .b3-off .ws-client{margin-right:0}}
+/* сборочный стол: каталог, проверка и запуск — одной карточкой справа на всю высоту, корпус и кабели живут в объёме */
+.b3-labels .b3-tap{pointer-events:auto; cursor:pointer} .b3-labels .b3-tap:hover{outline:2px solid #fff}
+.ws.b3-asm .ws-client,.ws.b3-asm .ws-say,.ws.b3-asm .ws-bar{margin-right:282px; max-width:none}
+.ws.b3-asm .ws-client{max-width:470px} .ws.b3-asm .ws-say{align-self:flex-start}
+.ws.b3-work.b3-asm .ws-stage{position:static}
+.ws.b3-asm .ws-stage>section{display:block; height:auto; max-width:none; margin:0; pointer-events:none; position:static !important; width:auto !important; clip-path:none !important; overflow:visible !important}
+.ws.b3-asm .asm-form{position:absolute; left:12px; bottom:122px; width:min(290px,40%); max-height:42%; overflow:auto; pointer-events:auto; font-size:.82rem}
+.ws.b3-asm .asm-wrap{position:absolute; right:12px; top:12px; bottom:12px; width:270px; container-type:normal; pointer-events:auto; display:flex}
+.ws.b3-asm .pc.asm{display:flex; flex-direction:column; width:100%; min-height:0; padding:8px; gap:6px; overflow:hidden}
+.ws.b3-asm .pc.asm .asm-box{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+.ws.b3-asm .pc.asm h4{display:none}
+.ws.b3-asm .pc.asm .asm-parts{flex:1 1 0; min-height:0; display:flex; flex-direction:column; gap:6px}
+.ws.b3-asm .pc-tabs{display:flex; flex-wrap:wrap; gap:4px} .ws.b3-asm .pc-tabs button{flex:0 0 31px; width:31px; height:30px; padding:0 0 0 5px; font-size:.95rem; line-height:26px; letter-spacing:12px; overflow:hidden; white-space:nowrap; text-align:left}
+.ws.b3-asm .pc-tabs button.on{flex:1 1 auto; letter-spacing:0; font-size:.8rem; padding-right:6px}
+.ws.b3-asm .pc-list{flex:1 1 0; min-height:0; overflow:auto; max-height:none; align-content:start} .ws.b3-asm .pc-item{padding:6px 8px}
+.ws.b3-asm .pc.asm .asm-run{display:flex; flex-direction:column; gap:5px; flex:none}
+.ws.b3-asm .pc-checks{max-height:78px; overflow:auto; margin:0; font-size:.76rem} .ws.b3-asm .pc-totals{font-size:.76rem; line-height:1.35}
+.ws.b3-asm .pc.asm .asm-run>.pc-screen{min-height:0; max-height:none; height:112px; font-size:.7rem; margin:0}
+.ws.b3-asm .pc-acts{gap:5px; display:flex; flex-wrap:wrap} .ws.b3-asm .pc-acts .btn{padding:6px 10px; font-size:.82rem}
+/* низкое окно: место — деталям, остальное ужимается */
+.ws.b3-asm.b3-low .pc.asm{overflow:auto; gap:4px; padding:6px} .ws.b3-asm.b3-low .pc.asm .asm-parts{flex:1 0 150px} .ws.b3-asm.b3-low .pc-checks{max-height:36px} .ws.b3-asm.b3-low .pc.asm .asm-run>.pc-screen{height:58px} .ws.b3-asm.b3-low .pc-totals{padding:4px 8px}
+.ws.b3-asm.b3-low .asm-form{bottom:120px; max-height:48%} .ws.b3-asm.b3-low .asm-form.lv-pass{max-height:62%}
+/* корпусу нужна ширина: доска заказов на время сборки уезжает, вернуться — кнопкой */
+.ws.b3-asm{grid-template-columns:0 minmax(0,1fr)} .ws.b3-asm>.ws-board{visibility:hidden; padding:0; border:0; overflow:hidden}
+.ws.b3-asm .ws-back{display:inline-flex} .ws.b3-asm .ws-bar{margin-left:222px; flex-wrap:nowrap} .ws.b3-asm .ws-bar .btn{white-space:nowrap; padding-left:8px; padding-right:8px}
+/* осмотр: 3D-стенд в том же окне, поверх верстака */
+.b3-look{display:none; grid-column:1 / -1; grid-row:1; z-index:5; position:relative; min-width:0; min-height:0; background:var(--paper)}
+.ws.b3-see{grid-template-columns:minmax(0,1fr)} .ws.b3-see>.b3-look{display:block} .ws.b3-see>:not(.b3-look){display:none !important}
+.b3-look .c3-top{top:56px} .b3-lookbar{position:absolute; left:12px; top:12px; z-index:3; display:flex; gap:8px}

@@ -1,0 +1,161 @@
+/* Прошивальщик картриджей (js/wow/cartridge.js): редактор, телевизор, картридж как вещь, посылка */
+.win-body.cz-body{overflow:hidden}
+.cz{position:relative; display:flex; flex-direction:column; gap:8px; height:100%; min-height:0; padding:10px; background:var(--paper)}
+.cz [hidden],.cz-over[hidden]{display:none!important}
+.cz .btn.sm{min-height:30px}
+.cz-row{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; flex:none}
+.cz-gap{flex:1}
+.cz-hint{flex:none; margin:0; font-size:.78rem; line-height:1.35; color:var(--muted)}
+
+.cz-head{flex:none; display:flex; align-items:center; gap:10px; padding:7px 10px; border:3px solid var(--line); border-radius:12px; background:repeating-linear-gradient(90deg,#4a4460 0 8px,#453f5a 8px 16px); color:#fff4ea}
+.cz-thumb{flex:none; display:grid; place-items:center; width:54px; height:54px; padding:0; border:3px solid #14101f; border-radius:8px; background:#1b1428; cursor:pointer; box-shadow:2px 2px 0 #14101f; font-size:1.6rem}
+.cz-thumb:hover{filter:brightness(1.1)}
+.cz-thumb .ct-cover{width:48px; height:48px}
+.cz-id{flex:1 1 200px; min-width:0}
+.cz-name{width:100%; padding:2px 4px; font:800 1.15rem var(--font); color:#fff4ea; background:none; border:0; border-bottom:2px dotted rgba(255,244,234,.45); border-radius:0}
+.cz-name::placeholder{color:rgba(255,244,234,.5)}
+.cz-mark{display:block; padding:3px 4px 0; font-size:.74rem; color:#cdbfe6}
+.cz-mark.warn{color:#fff3a8}
+.cz-acts{display:flex; flex-wrap:wrap; gap:6px; color:var(--on-accent)}
+.cz-name:focus-visible,.cz-thumb:focus-visible,.cz-grid:focus-visible,.cz-lane:focus-visible,.cz-tv:focus-visible,.cz-tab:focus-visible,.cz-ink:focus-visible,.cz-tile:focus-visible,.cz-boards button:focus-visible,.cz-sel:focus-visible,.cz-kinds button:focus-visible,.cz-pick:focus-visible,.cz-art:focus-visible,.cz-sprs button:focus-visible{outline:3px solid var(--grape); outline-offset:1px}
+
+.cz-trial{flex:none; display:flex; align-items:center; gap:10px; padding:5px 10px; border:2px dashed var(--line); border-radius:10px; background:var(--paper-2); font-size:.84rem; line-height:1.3}
+.cz-trial p{flex:1; margin:0}
+
+.cz-kinds{flex:none; display:flex; border:3px solid var(--line); border-radius:10px; overflow:hidden; box-shadow:3px 3px 0 var(--shadow); align-self:flex-start; max-width:100%}
+.cz-kinds button{display:flex; align-items:center; gap:7px; padding:6px 16px; border:0; border-right:3px solid var(--line); background:var(--paper-2); color:var(--text); font-weight:800; cursor:pointer}
+.cz-kinds button:last-child{border-right:0}
+.cz-kinds button.on{background:var(--c); color:var(--on-accent)}
+
+.cz-main{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 346px; grid-template-rows:minmax(0,1fr); gap:12px}
+.cz-pane{display:flex; flex-direction:column; gap:8px; min-width:0; min-height:0; overflow:auto; padding:0 3px 4px 0}
+.cz-side{display:flex; flex-direction:column; gap:8px; min-width:0; min-height:0; overflow:auto; padding:0 4px 4px 0}
+
+/* телевизор */
+.cz-set{flex:none; padding:12px 12px 6px; border:3px solid var(--line); border-radius:12px 12px 26px 12px; background:#3a3352; box-shadow:inset 0 0 0 3px #4d4568, 3px 3px 0 var(--shadow)}
+.cz-tv{display:block; width:100%; aspect-ratio:192/160; border:3px solid #15111f; border-radius:4px; background:#1b1428; cursor:pointer; image-rendering:pixelated}
+.cz-brand{display:flex; align-items:center; gap:7px; padding:6px 4px 0; font-size:.72rem; font-weight:800; font-style:italic; letter-spacing:.1em; color:#cdb8ff}
+.cz-brand i{width:9px; height:9px; border:2px solid #15111f; border-radius:50%; background:#7dff8f; box-shadow:0 0 6px #7dff8f}
+.cz-brand small{font-size:.66rem; font-weight:600; opacity:.7; letter-spacing:0}
+.cz-runrow .btn{flex:1; white-space:nowrap}
+.cz-go{font-size:1rem!important}
+.cz-bot{padding:7px 10px; border:2px solid var(--line); border-radius:10px 10px 10px 2px; background:var(--paper-2); font-size:.84rem; line-height:1.35; min-height:3.2em}
+.cz-bot.bad{background:#ffd9df; color:#6d1428}
+.cz-bot:empty{visibility:hidden}
+.cz-keys{color:var(--muted); font-size:.74rem; line-height:1.3}
+.cz-touch{display:none; justify-content:space-between; align-items:center; padding:4px 6px}
+@media (hover:none),(max-width:700px){ .cz-touch{display:flex} }
+
+/* конструкторы */
+.cz-lvls,.cz-tools,.cz-boards{display:flex; flex-wrap:wrap; gap:5px}
+.cz-tab{position:relative; min-width:34px; height:32px; padding:0 8px; border:2px solid var(--line); border-radius:8px; background:var(--paper-2); color:var(--text); font-weight:800; cursor:pointer}
+.cz-tab.on{background:var(--sky); color:var(--on-accent); box-shadow:2px 2px 0 var(--shadow)}
+.cz-tab.add{border-style:dashed}
+.cz-tab i{position:absolute; right:-4px; top:-4px; width:11px; height:11px; border:2px solid var(--line); border-radius:50%}
+.cz-tab i.ok{background:#6cdc8c} .cz-tab i.no{background:#e8445a}
+.cz-grid,.cz-lane{display:block; width:100%; flex:none; border:3px solid var(--line); border-radius:10px; background:#2a2438; cursor:crosshair; user-select:none; -webkit-user-select:none}
+.cz-grid{touch-action:none; max-width:720px}
+.cz-lane{touch-action:pan-y; border:0; border-radius:0}
+.cz-scroll{flex:0 1 auto; min-height:120px; overflow:auto; border:3px solid var(--line); border-radius:10px; background:#1b1428}
+.cz-ink{width:36px; height:32px; border:2px solid var(--line); border-radius:8px; background:var(--paper-2); font:800 .95rem var(--mono); cursor:pointer}
+.cz-ink.on,.cz-tile.on,.cz-boards button.on{outline:3px solid var(--sakura); outline-offset:0; transform:translateY(-2px); box-shadow:2px 3px 0 var(--shadow)}
+.cz-tile{display:grid; justify-items:center; align-content:center; gap:1px; width:66px; height:62px; padding:2px; border:2px solid var(--line); border-radius:8px; background:#1e4a3a; color:#e9fff3; cursor:pointer}
+.cz-tile span{display:grid; place-items:center; height:38px; font-size:1.3rem}
+.cz-tile canvas{width:30px; height:39px; image-rendering:pixelated}
+.cz-tile small{font-size:.68rem; line-height:1.1}
+.cz-boards button{width:28px; height:28px; padding:0; border:2px solid var(--line); border-radius:50%; cursor:pointer}
+.cz .btn.cz-tg{background:var(--paper-2); color:var(--text)}
+.cz .btn.cz-tg.on{background:var(--c); color:var(--on-accent); transform:translate(1px,1px); box-shadow:1px 1px 0 var(--shadow)}
+.cz-sel{max-width:190px; height:30px; padding:0 6px; font:inherit; font-size:.85rem; font-weight:700; color:var(--text); background:var(--field); border:2px solid var(--line); border-radius:8px; cursor:pointer}
+.cz-sl{display:inline-flex; align-items:center; gap:7px; font-size:.86rem; font-weight:700}
+.cz-sl input{width:110px; accent-color:#ff7aa8}
+.cz-sl output{min-width:5.6em; font-weight:600; color:var(--muted)}
+
+/* ЖелезоБейсик */
+.cz-codebox{position:relative; flex:1; min-height:220px; display:flex}
+.cz-code{flex:1; display:flex; min-width:0; border:3px solid var(--line); border-radius:10px; overflow:hidden; background:#17121f; font:14px/20px var(--mono)}
+.cz-code:focus-within{outline:3px solid var(--grape); outline-offset:1px}
+.cz-nums{flex:none; width:42px; margin:0; padding:8px 8px 8px 0; font:inherit; text-align:right; color:#6b6385; background:#211a2e; will-change:transform}
+.cz-nums .bad{color:#fff; background:#e8445a}
+.cz-view{position:relative; flex:1; min-width:0; overflow:hidden}
+.cz-hl,.cz-src{margin:0; padding:8px 10px; font:inherit; letter-spacing:0; white-space:pre; tab-size:2; border:0}
+.cz-hl{position:absolute; left:0; top:0; min-width:100%; color:#fff4ea; pointer-events:none}
+.cz-hl div{min-height:20px} .cz-hl .bad{background:rgba(232,68,90,.32)}
+.cz-src{position:absolute; inset:0; width:100%; height:100%; resize:none; outline:0; overflow:auto; color:transparent; background:none; caret-color:#ffe066; border-radius:0}
+.cz-src::selection{background:rgba(143,99,240,.55); color:transparent}
+.k-kw{color:#ff8fb7; font-weight:700} .k-fn{color:#7fe8e8} .k-num{color:#ffe066} .k-str{color:#8fe8a8} .k-com{color:#8a7fa8; font-style:italic} .k-op{color:#c9c4d8} .k-bad{color:#ff5a72; text-decoration:underline wavy}
+.cz-count{color:var(--muted); font-size:.74rem}
+.cz-count.bad{padding:1px 8px; border-radius:8px; background:#ffd9df; color:#6d1428; font-weight:700}
+.cz-err{flex:none; padding:7px 12px; border:3px solid var(--line); border-radius:10px; background:#ffd9df; color:#6d1428; font-weight:700; font-size:.88rem; line-height:1.35; text-align:left; cursor:pointer}
+.cz-sheet{position:absolute; inset:0; z-index:2; overflow:auto; padding:10px 14px 14px; border:3px solid var(--line); border-radius:10px; background:#fffbe6; color:#2b2140; overscroll-behavior:contain}
+.cz-sheethead{display:flex; align-items:center; gap:10px; font-size:1.05rem} .cz-sheethead small{flex:1; opacity:.7}
+.cz-cols{columns:280px 2; column-gap:20px}
+.cz-cols section{break-inside:avoid; padding-bottom:8px}
+.cz-cols h4{margin:8px 0 5px; padding-bottom:2px; border-bottom:2px dashed #cbbf8e; font-size:.9rem}
+.cz-cols code{display:block; font:12px/18px var(--mono); white-space:pre-wrap}
+.cz-cols section>small{display:block; font-size:.74rem; line-height:1.35; margin-top:4px}
+.cz-pal{display:grid; grid-template-columns:repeat(8,1fr); border:2px solid #2b2140; border-radius:6px; overflow:hidden}
+.cz-pal span{padding:3px 0; text-align:center; font:700 12px var(--mono)}
+.cz-sprs{display:grid; grid-template-columns:repeat(auto-fill,minmax(78px,1fr)); gap:4px}
+.cz-sprs button{display:grid; justify-items:center; align-content:end; gap:2px; height:52px; padding:3px 2px; border:2px solid #2b2140; border-radius:6px; background:#bfe6ff; color:#2b2140; cursor:pointer}
+.cz-sprs canvas{height:26px; image-rendering:pixelated} .cz-sprs small{font-size:.64rem; white-space:nowrap}
+
+/* поверх редактора */
+.cz-over{position:absolute; inset:0; z-index:5; display:grid; padding:12px; background:rgba(27,20,40,.6)}
+.cz-box{min-height:0; overflow:auto; padding:12px 14px; border:3px solid var(--line); border-radius:12px; background:var(--paper); box-shadow:5px 5px 0 var(--shadow); overscroll-behavior:contain; align-self:start; max-height:100%}
+.cz-boxhead{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:1.15rem}
+.cz-shelf{display:grid; grid-template-columns:repeat(auto-fill,minmax(178px,1fr)); gap:16px 14px; padding-top:10px}
+.cz-card{display:flex; flex-direction:column; gap:7px} .cz-card>small{color:var(--muted); font-size:.76rem; line-height:1.3}
+.cz-pick{padding:0; border:0; background:none; color:inherit; cursor:pointer; border-radius:12px} .cz-pick:hover .ct{transform:translateY(-4px) rotate(-.8deg)}
+.cz-cardbtns{display:flex; gap:6px; margin-top:auto} .cz-cardbtns .btn:first-child{flex:1}
+.cz-new{display:flex; flex-direction:column; justify-content:center; gap:8px; min-height:200px; padding:12px; border:3px dashed var(--line); border-radius:12px; background:var(--paper-2); text-align:center}
+.cz-arts{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px}
+.cz-art{display:grid; justify-items:center; gap:8px; width:170px; padding:12px 8px; border:3px solid var(--line); border-radius:12px; background:var(--paper-2); color:var(--text); cursor:pointer; font-size:.84rem; line-height:1.3; box-shadow:3px 3px 0 var(--shadow)}
+.cz-art:disabled{opacity:.55; cursor:default} .cz-art .ct-cover{width:96px; height:96px; border:3px solid var(--line); border-radius:6px} .cz-art>span{display:grid; place-items:center; height:96px; font-size:3rem}
+
+/* картридж */
+.ct{--plastic:#8d86a8; position:relative; display:flex; flex-direction:column; width:100%; padding:8px 10px 0; border:3px solid #2b2140; border-radius:12px 12px 5px 5px; background:linear-gradient(90deg,rgba(255,255,255,.28) 0 5px,transparent 5px calc(100% - 5px),rgba(0,0,0,.16) calc(100% - 5px)),var(--plastic); box-shadow:3px 3px 0 var(--shadow); transition:transform .12s; color:#2b2140}
+.ct.dust{--plastic:#8fb4d9} .ct.run{--plastic:#7fc4a0} .ct.basic{--plastic:#a892dd}
+.ct-top{display:flex; justify-content:center; margin:0 -2px 7px; padding:2px 0; border-radius:4px; font-size:.64rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; background:repeating-linear-gradient(0deg,rgba(43,33,64,.28) 0 2px,transparent 2px 5px)}
+.ct-top span{padding:0 8px; background:var(--plastic)}
+.ct-label{display:grid; justify-items:center; gap:2px; padding:7px 6px 6px; border:3px solid #2b2140; border-radius:6px; background:#fffaf0; text-align:center; min-width:0}
+.ct-label b{max-width:100%; font-size:.88rem; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ct-label small{max-width:100%; font-size:.72rem; color:#6b5f86; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ct-cover{display:block; width:84px; height:84px; image-rendering:pixelated}
+.ct-label .ct-cover{border:2px solid #2b2140; border-radius:3px; margin-bottom:3px}
+.ct-pins{height:12px; margin:8px 12px 0; border:3px solid #2b2140; border-bottom:0; border-radius:3px 3px 0 0; background:repeating-linear-gradient(90deg,#e7c76a 0 5px,#4a3a1a 5px 8px)}
+
+/* посылка: картридж падает в щель */
+.ci{display:grid; gap:12px; padding:14px 16px 16px; text-align:center}
+.ci-hi{margin:0; font-weight:800; font-size:1.05rem}
+.ci-con{position:relative; overflow:hidden; height:296px; border:3px solid var(--line); border-radius:12px; background:radial-gradient(circle at 50% 30%,#5a4a8a,#2b2144 70%)}
+.ci-slot{position:absolute; left:50%; top:18px; width:176px; margin-left:-88px; transform:translateY(-270px) rotate(-5deg)}
+.ci-con.calm .ci-slot,.ci-con.in .ci-slot{transform:translateY(20px)}
+.ci-con.drop .ci-slot{animation:ciDrop .76s cubic-bezier(.5,0,.8,.6) forwards}
+.ci-con.in .ci-slot{animation:ciSit .22s}
+.ci-con.calm .ci-slot{animation:none}
+@keyframes ciDrop{0%{transform:translateY(-270px) rotate(-5deg)} 55%{transform:translateY(-22px) rotate(1deg)} 78%{transform:translateY(-22px) rotate(0)} 100%{transform:translateY(20px)}}
+@keyframes ciSit{0%{transform:translateY(20px)} 40%{transform:translateY(27px)} 100%{transform:translateY(20px)}}
+.ci-box{position:absolute; left:28px; right:28px; bottom:-6px; height:82px; display:flex; align-items:center; gap:9px; padding:14px 18px 6px; border:3px solid #14101f; border-radius:12px 12px 0 0; background:linear-gradient(#e9e3f2,#bdb1d6); color:#5a3ea8; font-style:italic; letter-spacing:.1em; z-index:1}
+.ci-con.in .ci-box{animation:ciBump .2s} .ci-con.calm .ci-box{animation:none}
+@keyframes ciBump{40%{transform:translateY(4px)}}
+.ci-mouth{position:absolute; left:50%; top:-3px; width:204px; height:13px; margin-left:-102px; border:3px solid #14101f; border-radius:0 0 8px 8px; background:#2b2140}
+.ci-led{width:13px; height:13px; border:2px solid #14101f; border-radius:50%; background:#6a2436} .ci-led.on{background:#7dff8f; box-shadow:0 0 9px #7dff8f}
+.ci-vent{flex:1; height:26px; background:repeating-linear-gradient(90deg,#8d80ad 0 3px,transparent 3px 8px)}
+.ci-name{display:grid; gap:2px} .ci-name b{font-size:1.3rem; line-height:1.2; overflow-wrap:anywhere} .ci-name small{color:var(--muted)}
+.ci-btns{display:flex; flex-wrap:wrap; justify-content:center; gap:10px} .ci-btns .big{font-size:1.1rem; padding:6px 22px}
+
+@media (max-width:760px){
+  .win-body.cz-body{overflow:auto}
+  .cz{height:auto; min-height:100%}
+  .cz-head{flex-wrap:wrap} .cz-acts{width:100%} .cz-acts .btn{flex:1 1 44%}
+  .cz-kinds{align-self:stretch} .cz-kinds button{flex:1; flex-direction:column; gap:0; padding:5px 4px; font-size:.78rem}
+  .cz-main{display:flex; flex-direction:column}
+  .cz-pane,.cz-side{overflow:visible; padding:0}
+  .cz-codebox{height:340px; flex:none} .cz-tile{width:calc(25% - 4px)} .cz-tools{width:100%}
+  .cz-src,.cz-code{font-size:16px} .cz-cols{columns:1}
+  .cz-over{position:fixed; inset:0; z-index:20}
+}
+/* окно узкое, а экран широкий: вид от ширины самого окна */
+.cz{container-type:inline-size}
+@container (max-width:800px){ .cz-main{grid-template-columns:minmax(0,1fr) 250px} }

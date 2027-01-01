@@ -1,0 +1,13 @@
+[
+{"ru": "Грею лампы, секунду…", "en": "Warming up the tubes, one second…"},
+{"ru": "ЖелезоOS запустили с диска", "en": "IronOS was opened from a disk"},
+{"ru": "Так она не заводится: браузер не подпускает её к собственным файлам. Живая и здоровая она на сайте.", "en": "It won't start this way: the browser keeps it away from its own files. It's alive and well on the site."},
+{"ru": "Браузер староват", "en": "This browser is a bit old"},
+{"ru": "ЖелезоOS просит детали, которых в нём ещё нет. Обнови браузер или зайди с другого устройства.", "en": "IronOS needs parts it doesn't have yet. Update the browser or come in from another device."},
+{"ru": "Не завелось", "en": "It didn't start"},
+{"ru": "Часть файлов не доехала. Обнови страницу. Не поможет — проверь блокировщик рекламы или обнови браузер.", "en": "Some files never arrived. Refresh the page. If that doesn't help, check your ad blocker or update the browser."},
+{"ru": "Что-то долго греется", "en": "This warm-up is taking a while"},
+{"ru": "Интернет задумался или браузер староват. Можно ещё подождать, а можно обновить страницу.", "en": "The internet is thinking it over, or the browser is a bit old. You can wait some more, or refresh the page."},
+{"ru": "Открыть сайт", "en": "Open the site"},
+{"ru": "Обновить страницу", "en": "Refresh the page"}
+]

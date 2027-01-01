@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Аукцион.Железо · торги идут</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <canvas id="logo" width="32" height="32" aria-hidden="true"></canvas>
+    <div class="name">
+      <h1>Аукцион<b>.Железо</b></h1>
+      <p>Одному хлам, другому лот. Стучим молотком с 2006 года</p>
+    </div>
+    <div class="purse" aria-live="polite">
+      <span>В кошельке</span><b id="coins">0</b><small id="cur">шайб</small>
+      <div>в залоге <b id="held">0</b></div>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <p class="honest">🤖 Торгуются скрипты, шайбы ненастоящие. Настоящий здесь только азарт.</p>
+  <div id="broke" hidden></div>
+  <div id="news" aria-live="polite"></div>
+  <main id="view"></main>
+  <footer>
+    <p><b>Симуляция.</b> Лоты одинаковы у всех гостей и меняются каждый час. Соперники живут в твоём браузере: они видят только ту цену, что и ты, и не знают твоего предела. Кошелёк общий с Верстаком и радиорынком, наружу ничего не уходит.</p>
+    <p class="cpy">Сейчас на сайте: 14 скриптов и ты · Сайт оптимизирован под монитор 17″ и честные глаза</p>
+  </footer>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

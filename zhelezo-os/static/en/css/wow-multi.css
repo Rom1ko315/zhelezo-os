@@ -1,0 +1,74 @@
+
+
+
+#deskcat.act{transition:none}
+#deskcat .dc-flip{transform-box:view-box; transform-origin:32px 25px}
+#deskcat.left .dc-flip{transform:scaleX(-1)}
+#deskcat .dc-go{display:none; transform-box:view-box; transform-origin:32px 48px}
+#deskcat.run .dc-go{display:inline} #deskcat.run .dc-sit{display:none}
+#deskcat.run:not(.low) .dc-l1{animation:dcLeg .26s ease-in-out infinite alternate}
+#deskcat.run:not(.low) .dc-l2{animation:dcLeg .26s ease-in-out infinite alternate-reverse}
+.dc-l1,.dc-l2{transform-box:fill-box; transform-origin:50% 0}
+@keyframes dcLeg{from{transform:rotate(-26deg)} to{transform:rotate(26deg)}}
+
+#deskcat.low .dc-go{transform:scaleY(.74)}
+#deskcat.low .dc-l1{animation:dcLeg .5s ease-in-out infinite alternate}
+#deskcat.low.wig .dc-go{animation:dcWig .16s ease-in-out infinite alternate}
+#deskcat.low.wig .dc-l1{animation:none}
+@keyframes dcWig{from{transform:scaleY(.74) translateX(-1.5px) rotate(-1.5deg)} to{transform:scaleY(.74) translateX(1.5px) rotate(1.5deg)}}
+
+
+.dc-arm{position:absolute; z-index:-1; left:44px; top:27px; width:36px; height:13px; border:3px solid #2b2140; border-left:0; border-radius:0 9px 9px 0; pointer-events:none; opacity:0; transform-origin:0 50%;
+  background:radial-gradient(circle at 27px 3.5px,#ff9ac4 0 2px,transparent 2.5px),radial-gradient(circle at 21px 3.5px,#ff9ac4 0 2.6px,transparent 3px),#3a3352}
+#deskcat.left .dc-arm{left:auto; right:44px; border-left:3px solid #2b2140; border-right:0; border-radius:9px 0 0 9px; transform-origin:100% 50%;
+  background:radial-gradient(circle at 6px 3.5px,#ff9ac4 0 2px,transparent 2.5px),radial-gradient(circle at 12px 3.5px,#ff9ac4 0 2.6px,transparent 3px),#3a3352}
+#deskcat.swat .dc-arm{animation:dcArm .5s ease-out}
+#deskcat.left.swat .dc-arm{animation-name:dcArmL}
+@keyframes dcArm{0%{opacity:1; transform:scaleX(.2) rotate(-40deg)} 30%{opacity:1; transform:scaleX(1.1) rotate(6deg)} 65%{opacity:1; transform:none} 100%{opacity:0; transform:scaleX(.2)}}
+@keyframes dcArmL{0%{opacity:1; transform:scaleX(.2) rotate(40deg)} 30%{opacity:1; transform:scaleX(1.1) rotate(-6deg)} 65%{opacity:1; transform:none} 100%{opacity:0; transform:scaleX(.2)}}
+.dc-cursor{position:absolute; z-index:46; width:16px; height:24px; margin:-1px 0 0 -1px; pointer-events:none}
+.dc-cursor svg{display:block; filter:drop-shadow(1px 1px 1px rgba(0,0,0,.35))}
+.dc-nocursor,.dc-nocursor *{cursor:none !important}
+
+
+.dc-warm{position:absolute; left:-8px; top:-4px; font-size:17px; line-height:1; color:#ff7a5c; text-shadow:0 0 2px #fff,1px 1px 0 #2b2140; opacity:0; pointer-events:none}
+#deskcat.warm:not(.act) .dc-warm{animation:dcWarm 2.6s ease-in-out infinite}
+@keyframes dcWarm{0%,100%{opacity:0; transform:translateY(5px)} 45%{opacity:.95; transform:translateY(-2px)} 80%{opacity:0; transform:translateY(-9px)}}
+.dc-fish{position:absolute; left:20px; top:25px; font-size:21px; line-height:1; opacity:0; pointer-events:none}
+#deskcat.thief .dc-fish{opacity:1}
+#deskcat.thief.run .dc-fish{left:42px; top:19px} #deskcat.thief.run.left .dc-fish{left:2px; transform:scaleX(-1)}
+
+
+.mv-gate{position:absolute; z-index:59; display:grid; place-items:center; gap:4px; pointer-events:none; color:var(--on-accent); font-weight:800; font-size:.82rem; line-height:1.15; text-align:center;
+  background:repeating-linear-gradient(45deg,var(--mint) 0 12px,var(--lemon) 12px 24px); border:3px solid var(--line); animation:mvGate .2s ease-out}
+.mv-gate span{max-width:118px; padding:5px 8px; border:3px solid var(--line); border-radius:10px; background:var(--paper); color:var(--text); box-shadow:3px 3px 0 var(--shadow)}
+.mv-gate b{display:block; font-size:1.4rem; line-height:1}
+.mv-gate.left,.mv-gate.right{top:0; bottom:var(--taskbar-h); width:30px}
+.mv-gate.left{left:-3px; border-radius:0 14px 14px 0} .mv-gate.right{right:-3px; border-radius:14px 0 0 14px}
+.mv-gate.up,.mv-gate.down{left:0; right:0; height:30px}
+.mv-gate.up{top:-3px; border-radius:0 0 14px 14px} .mv-gate.down{bottom:-3px; border-radius:14px 14px 0 0}
+.mv-gate span{position:absolute; width:max-content}
+.mv-gate.left span{left:38px} .mv-gate.right span{right:38px}
+.mv-gate.up span{top:38px} .mv-gate.down span{bottom:38px}
+.mv-gate.on{background:repeating-linear-gradient(45deg,var(--sakura) 0 12px,var(--lemon) 12px 24px)}
+.mv-gate.on span{transform:scale(1.08)}
+@keyframes mvGate{from{opacity:0}}
+.df-ghost.mv-thrown{visibility:hidden}
+
+
+.mv-fly{position:absolute; left:0; top:0; z-index:61; pointer-events:none}
+.mv-fly .df-g{transform:none}
+.mv-bolt{position:absolute; left:0; top:0; width:46px; height:46px; pointer-events:none; will-change:transform}
+.mv-bolt i{display:grid; place-items:center; width:46px; height:46px; font-size:38px; line-height:1; font-style:normal; filter:drop-shadow(2px 2px 0 rgba(43,33,64,.45))}
+.win.mv-in{animation:mvIn .32s cubic-bezier(.2,1.2,.4,1)}
+@keyframes mvIn{from{transform:translate(var(--mx,0),var(--my,0)) scale(.9); opacity:.4}}
+.dfile.mv-hit .ico{animation:mvHit .5s}
+@keyframes mvHit{30%{transform:scale(1.25,.8)} 60%{transform:scale(.9,1.15)}}
+
+
+.mv-tray{position:relative}
+
+@media (prefers-reduced-motion:reduce){
+  .mv-gate,.win.mv-in,.dfile.mv-hit .ico,#deskcat.warm:not(.act) .dc-warm{animation:none}
+  #deskcat.warm:not(.act) .dc-warm{opacity:.9}
+}

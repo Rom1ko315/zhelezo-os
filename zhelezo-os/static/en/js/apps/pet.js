@@ -339,7 +339,7 @@ registerApp({
         if (type !== 'pet') cooldown(btn, r.retry, type);
         return;
       }
-      if (!r.ok) { sfx.error(); say('Server link\'s flaky… Cable on the floor again?'); return; }
+      if (!r.ok) { sfx.error(); say([409, 507].includes(r.status) ? r.error : 'Server link\'s flaky… Cable on the floor again?'); return; }
       if (type === 'feed') {
         sfx.munch(); burst(FOOD, 1, true); tempFace({ eyes: 'closed', mouth: 'open' }, 1300);
         unlock('feed'); tally('feed', 10, 'feed10');
@@ -474,8 +474,13 @@ registerApp({
     });
     const offTheme = bus.on('settings', drawSpark);
     const ro = new ResizeObserver(drawSpark); ro.observe(spark);
+    
+    
+    const offSay = bus.on('pet:say', ({ text, face, ms = 2500 }) => { say(String(text)); if (face) tempFace(face, ms); });
+    const closers = [];
+    bus.emit('ui:pet-room', { room, av, say, burst, face: tempFace, onClose: fn => closers.push(fn) });
     update(live.snap);
     if (!live.snap) applyFace();
-    return () => { offSnap(); offEv(); offTheme(); offQuest(); offReset(); offVip(); offCron(); offSniff(); offFile(); offNy.forEach(f => f()); ro.disconnect(); clearTimeout(overrideT); clearTimeout(chompT); Object.values(cool).forEach(clearInterval); };
+    return () => { offSay(); closers.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); offSnap(); offEv(); offTheme(); offQuest(); offReset(); offVip(); offCron(); offSniff(); offFile(); offNy.forEach(f => f()); ro.disconnect(); clearTimeout(overrideT); clearTimeout(chompT); Object.values(cool).forEach(clearInterval); };
   },
 });

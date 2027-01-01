@@ -1,4 +1,10 @@
 
+
+
+import './world-boot.js';
+const world = globalThis.zosWorld;
+if (world.halted) throw new Error('IronOS is waiting for an answer: the restore screen for the previous world is up');
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -59,10 +65,11 @@ export const fmtTime = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hou
 export const pct = (a, b) => (b ? (a / b) * 100 : 0);
 
 
+
 export const store = {
   get(k, d) { try { const v = localStorage.getItem('zos:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('zos:' + k, JSON.stringify(v)); } catch {  } },
-  clear() { try { Object.keys(localStorage).filter(k => k.startsWith('zos:')).forEach(k => localStorage.removeItem(k)); } catch {  } },
+  set(k, v) { return world.set(k, v); },
+  clear() { return world.clear(); },
 };
 
 
@@ -74,13 +81,31 @@ export const bus = {
 
 
 const DEFAULTS = { theme: 'auto', wallpaper: 'dots', crt: false, petals: true, saver: true, rgb: false, fastboot: false, ram: '3200', turbo: '\u0412\u043a\u043b', cursorsShow: true, cursorsShare: true };
+const rawSettings = () => world.read('zos:settings');
+let settingsRaw = rawSettings();
 export const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
+function adopt() {
+  settingsRaw = rawSettings();
+  const v = store.get('settings', null);
+  Object.keys(settings).forEach(k => delete settings[k]);
+  Object.assign(settings, DEFAULTS, v && typeof v === 'object' ? v : {});
+}
+const keepSettings = () => { if (store.set('settings', settings)) settingsRaw = rawSettings(); };
+
 export function saveSettings(patch = {}) {
+  if (rawSettings() !== settingsRaw && rawSettings() != null) adopt();
   Object.assign(settings, patch);
-  store.set('settings', settings);
+  keepSettings();
   bus.emit('settings', settings);
 }
-export function resetSettings() { Object.keys(settings).forEach(k => delete settings[k]); Object.assign(settings, DEFAULTS); store.set('settings', settings); bus.emit('settings', settings); }
+export function resetSettings() { Object.keys(settings).forEach(k => delete settings[k]); Object.assign(settings, DEFAULTS); keepSettings(); bus.emit('settings', settings); }
+addEventListener('storage', e => {
+  if (e.key !== 'zos:settings' || rawSettings() === settingsRaw || rawSettings() == null || world.stale()) return;
+  adopt();
+  bus.emit('settings', settings);
+});
+
+bus.on('os:desktop', () => world.booted());
 
 export function cssVar(name, el = document.documentElement) { return getComputedStyle(el).getPropertyValue(name).trim(); }
 

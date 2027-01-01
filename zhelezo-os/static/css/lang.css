@@ -16,3 +16,14 @@
 @keyframes lang-nudge{50%{background:rgba(255,183,213,.22)}}
 @media (prefers-reduced-motion:reduce){ .lang-jp a.nudge{animation:none; background:rgba(255,183,213,.22)} }
 @media (max-height:520px){ .lang{margin-top:8px} }
+
+/* питание нажали раньше, чем загрузились модули (js/lang.js) */
+.power-btn[data-early]{animation:warmUp 1.1s ease-in-out infinite alternate}
+@keyframes warmUp{to{filter:brightness(1.35) saturate(1.3)}}
+/* система не ожила (js/lang.js): вместо подсказки — что случилось и что делать */
+#sos{display:grid; justify-items:center; gap:8px; max-width:min(440px,calc(100vw - 32px)); margin:10px auto 0; padding:14px 18px; border:2px solid #ffb7d5; border-radius:12px; background:#1d1730; line-height:1.45}
+#sos b{font-size:1.15rem; color:#ffe27a}
+#sos a,#sos button{margin-top:6px; padding:9px 18px; border:0; border-radius:8px; background:#ffb7d5; color:#2b2140; font:inherit; font-weight:800; text-decoration:none; cursor:pointer}
+#sos a:focus-visible,#sos button:focus-visible{outline:3px solid #fff; outline-offset:3px}
+#power.dead .power-hint,#power.dead .power-sub{display:none}
+#power.dead .power-btn{animation:none; opacity:.45; box-shadow:none}

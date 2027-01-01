@@ -1,0 +1,9 @@
+[
+{"ru": "дискета версии ${e.v}", "en": "floppy version ${e.v}"},
+{"ru": "это не PNG", "en": "not a PNG"},
+{"ru": "PNG без IHDR", "en": "PNG without IHDR"},
+{"ru": "ядро", "en": "core"},
+{"ru": "вид посылки ${b[0]}", "en": "package kind ${b[0]}"},
+{"ru": "ядро обрезано", "en": "core truncated"},
+{"ru": "ядро: буквы", "en": "core: bad characters"}
+]

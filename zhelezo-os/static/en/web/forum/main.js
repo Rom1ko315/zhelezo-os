@@ -13,10 +13,12 @@ import { PRINCE_GOSSIP, CERT, PRINCE_NEED, HELP_PRINCE, DEFAULT_TEXT_PRINCE } fr
 
 import { POLLS, POLL_CSS } from './polls.js';
 
+import { USERS_LAVKA, lavkaTopic } from './lavka.js';
 import { USERS3, BUILD_GOSSIP, NEED_BUILD, HELP_BUILD, DEFAULT_TEXT_BUILD, BOARD_BUILD, BUILD_TOTAL, CSS_BUILD } from './builds.js';
 
+import '../../js/world-boot.js';
 const get = (k, d) => { try { const v = localStorage.getItem('zos:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
-const set = (k, v) => { try { localStorage.setItem('zos:' + k, JSON.stringify(v)); } catch {  } };
+const set = (k, v) => globalThis.zosWorld.set(k, v);       
 const arr = k => { const v = get(k, []); return Array.isArray(v) ? v : []; };
 const count = (k, ids) => ids.filter(id => arr(k).includes(id)).length;
 const $ = id => document.getElementById(id);
@@ -34,7 +36,7 @@ const SHIFT = ['tea', 'ram', 'fans', 'standoff', 'drill'];
 const PAWS = ['amp', 'paste', 'psu', 'laser'];
 const shift = () => count('repairs2', SHIFT);
 const shiftOpen = () => repairs() >= 2;
-const WHO = { ...USERS, ...USERS2, ...USERS3 };
+const WHO = { ...USERS, ...USERS2, ...USERS3, ...USERS_LAVKA };
 const ALL_HELP = [...HELP, HELP2, HELP_NY, HELP_PRINCE, HELP_BUILD];
 const prince = () => Math.max(0, Math.floor(+get('prince', 0) || 0));
 
@@ -151,7 +153,7 @@ function gossipEl(g, head) {
 }
 function renderGossip(force) {
   const s = progress();
-  const talk = [...PRINCE_GOSSIP, ...BUILD_GOSSIP, ...NY_GOSSIP, ...GOSSIP].filter(g => g.when(s)), inner = INNER.filter(g => g.when(s));
+  const talk = [...lavkaTopic(get, nick()), ...PRINCE_GOSSIP, ...BUILD_GOSSIP, ...NY_GOSSIP, ...GOSSIP].filter(g => g.when(s)), inner = INNER.filter(g => g.when(s));
   const sig = [talk.map(g => g.id).join(), inner.map(g => g.id).join(), nick(), s.status, prince()].join('|');
   if (!force && sig === sigG) return;
   sigG = sig;

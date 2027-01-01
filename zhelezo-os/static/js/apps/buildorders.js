@@ -62,7 +62,7 @@ function sceneStand({ stage, say }) {
     save: (ids, c) => { store.set('pcBuild', ids); store.set('pcCables', c); },
     alive: () => stage.isConnected,
   });
-  stage.append(h('section', { class: 'asm-order' }, table.el));
+  stage.append(h('section', { class: 'asm-order', 'data-stand': '' }, table.el));
   say('Свой стенд: собирай что хочешь, никто не торопит и не платит. Цены — по прайсу Палыча, для сравнения.');
   return { refresh: table.refresh };
 }

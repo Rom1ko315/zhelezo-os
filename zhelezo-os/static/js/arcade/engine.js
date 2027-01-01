@@ -102,6 +102,9 @@ export class Music {
       }
     };
     this.timer = setInterval(() => {
+      // таймер проспал (вкладка спала): не догоняем пулемётом, а входим в такт
+      const late = ctx.currentTime - next;
+      if (late > 0.1) { const n = Math.ceil((late + 0.05) / sp); next += n * sp; step += n; }
       while (next < ctx.currentTime + 0.12) {
         const l = L.ev[step % L.len], b = Bs.ev[step % Bs.len];
         if (l) voice(l.f, next, l.len * sp * 0.92, 'square', 0.045);

@@ -1,4 +1,6 @@
 [
+{"ru": "Нажми, чтобы включить ЖелезоOS", "en": "Press to power on IronOS"},
+{"ru": "Нажми, чтобы включить", "en": "Press to power on"},
 {"ru": "  ✿ ЖелезоBIOS v6.26", "en": "  ✿ IronBIOS v6.26"},
 {"ru": "Плата: «Железячница-сама» Rev 2.0    BIOS 0xCAFE (прошит прищепкой)", "en": "Board: \"Iron Lady-sama\" Rev 2.0    BIOS 0xCAFE (flashed with a SOIC clip)"},
 {"ru": "Плата: «Железячница-сама» Rev 1.0    BIOS от 08.11.2026", "en": "Board: \"Iron Lady-sama\" Rev 1.0    BIOS Date: 11/08/26"},

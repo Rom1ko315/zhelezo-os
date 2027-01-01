@@ -1,6 +1,6 @@
 
 import { registerApp, open, dialog } from '../wm.js';
-import { h, bus, store, pick, fmtTime, settings, saveSettings, resetSettings, toast } from '../util.js';
+import { $$, h, bus, store, pick, plural, fmtTime, settings, saveSettings, resetSettings, toast, isTouch } from '../util.js';
 import { live, guestbookList, guestbookPost } from '../api.js';
 import { sfx } from '../sound.js';
 import { ACH, has, unlock, tally, resetAch, count } from '../achievements.js';
@@ -12,6 +12,9 @@ import { shiftComplete } from '../os13.js';
 import { nySeason, SEASON_ACH, hasSeasonAch } from '../season.js';
 import { hasItem, itemsOf } from '../wallet.js';
 import { deskFile, deskFiles, deskText, setDeskText } from '../deskfiles.js';
+import { needCss } from '../extra.js';
+import { hold } from '../unsaved.js';
+import '../world-boot.js';
 
 
 registerApp({
@@ -88,12 +91,12 @@ registerApp({
 
 const DOCS = {
   'readme.txt': `IronOS ${VERSION} — read me
-=====================
+====================
 
 Hi! You're inside IronOS: a tiny operating system that lives right in the browser.
 
 Its main resident is Server-tan 🌸. Her mood depends on the server
-the site runs on. On a real server she wasn't pretending.
+the site runs on. On a real one, she wasn't pretending.
 Right now this is a showcase with no server: the server, the weather
 and the other guests are simulated in your browser. Everything else
 is real.
@@ -108,24 +111,68 @@ On the real server, fullness and love were shared by all guests.
 In the showcase Server-tan remembers you between visits: stay away
 too long and she gets hungry and lonely.
 
-She also eats unneeded files. Drag a file into her room or onto her
-icon on the desktop. She opens wide before it even gets there.
+She also eats files you don't need. Drag one into her room or onto
+her icon on the desktop. She opens wide before it even gets there.
+
+New in version 2.0 "Magic Smoke":
+  - everything new is on display in one place: 🎁 What's New.
+    Eighteen wonders, each with its own button
+  - new instruments: an oscilloscope, a defragmenter and a 3D Bench
+    with a thermal camera
+  - the Studio writes music, the Cartridge Flasher makes games. Send
+    the result to a friend as a link or as a picture of a floppy
+  - the Iron Web now has an Auction and Homepages: make a page
+    of your own, like in 2003
+  - IronChat says "uh-oh" again. The people in it aren't real, and
+    they're honest about it
+  - the Time Machine, a storm on the glass, a magnet, and a boot to
+    the case. All of it reversible
+  - IronOS fits inside a beige monitor from 2001: the 📺 button
+    in the corner. It wouldn't fit on a phone, we tried
+  - you can drop a file from your computer on the desktop.
+    A photo, a song, anything: it never goes online
+  - "Hardware sounds", the 🌀 button right there: the hard drive
+    crunches, the fans hum, the neighbors knock
+  - "Senses": Server-tan notices a dying battery, a lost
+    connection, and that you've been away for a while
+
+Save yourself:
+  - your progress lives in this browser, and a browser can forget
+    everything
+  - "Drive A:" → "Save my progress". You get a picture of a floppy.
+    Put it somewhere you won't lose it
+  - to get your world back, drop the floppy on the desktop or on
+    the power-on screen
+  - moving to a phone: "Move your world" in the Start menu shows
+    a QR code or gives you a link
 
 Play:
-  - PixelBox-8: five cartridges and a hall of fame
+  - PixelBox-8: five factory cartridges, a hall of fame and room for
+    your own
+  - Cartridge Flasher: a level, or a whole game in IronBASIC
+  - Defragmenter: "By hand" turned out to be a puzzle game
   - Bad Caps: Minesweeper with bulging caps for mines
   - Thermal Paste: how many points for your blob?
   - Build a PC: parts, cables, the moment of truth at the power
     button. Now lives in the Bench, next to custom builds
 
 Poke:
-  - Terminal: help, neofetch, top, ping, hack, matrix
+  - Terminal: help, neofetch, top, ping, hack, matrix,
+    and now kick, weather and epoch too
   - BIOS: press DEL during boot
   - IronPaint: draw pixel art, hang it in the gallery
   - IronNavigator: the sites of the Iron Web
+  - 3D Bench: spin the tower around, then crack it open
+  - demoscene.exe: 90 seconds, 8 scenes, 0 images
   - the Guestbook and Driver Oracle
 
-New in version 1.7:
+Listen:
+  - ChipAmp: 9 chiptune tracks composed for IronOS,
+    9 live Radio Paradise channels and Claude FM: lo-fi beats to code to
+  - ChipAmp Studio: the "Write it for me" button and the Floppy Orchestra
+  - Oscilloscope: sound you can look at
+
+Added in version 1.7:
   - IronOS is now a showcase. The server is gone: Server-tan lives right
     in your browser and remembers you between visits
   - the server readings, the weather outside and the other guests are
@@ -185,10 +232,6 @@ Added in version 1.1:
   - Task Manager: right-click the taskbar. Not every process can be killed
   - word is, the leftover bolt isn't a leftover at all. Just a rumor
 
-Listen:
-  - ChipAmp: 9 chiptune tracks composed for IronOS,
-    9 live Radio Paradise channels and Claude FM: lo-fi beats to code to
-
 Test YOUR OWN computer:
   - IronInfo: what your browser knows about your rig + RAM/CPU tests
   - IronStress: roast the CPU and RAM, hunt for errors and throttling
@@ -202,6 +245,12 @@ Don't run rm -rf /. Or do. We don't judge.`,
   'bolt.txt': 'This is the leftover bolt.\nIt was left after the build. Origin: unknown.\nDo not discard: may come in handy.\n\nStatus: UNDEFINED.',
   'notes.txt': '',
 };
+const NOTE_MAX = 50000;               
+const chars = n => `${n.toLocaleString('en-GB')} ${plural(n, ['character', 'characters', 'characters'])}`;
+
+let rescued = null;                   
+bus.on('reset', () => { rescued = null; hold('notepad', false); });
+bus.on('os:desktop', () => { const r = rescued; if (!r) return; rescued = null; open('notepad', { rescue: r }); hold('notepad', false); });
 registerApp({
   id: 'notepad', title: 'Notepad', icon: '📝', w: 600, h: 480, color: 'ghost',
   render(body, win, args) {
@@ -209,7 +258,7 @@ registerApp({
     
     const deskId = f => (f.startsWith('desk:') ? f.slice(5) : null);
     let file = args.desk && deskFile(args.desk) ? 'desk:' + args.desk : args.file || 'readme.txt';
-    let goneName = '';
+    let goneName = '', clean = '';      
     const sel = h('select', { 'aria-label': 'File' });
     const fill = () => sel.replaceChildren(...Object.keys(DOCS).map(f => h('option', { value: f }, f)),
       ...deskFiles().filter(f => f.kind === 'txt').map(f => h('option', { value: 'desk:' + f.id }, `🖥️ ${f.name}`)),
@@ -222,7 +271,10 @@ registerApp({
     const revert = h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--ghost)' } }, '↩ Revert');
     body.append(h('div', { class: 'np' }, h('div', { class: 'np-bar' }, sel, save, revert), ta, h('div', { class: 'np-status' }, status, pos)));
     const key = f => 'doc:en:' + f;
-    function load(f) {
+    const dirty = () => ta.value !== clean;
+    const held = () => hold(win, dirty());
+    function load(f) { show(f); clean = ta.value; held(); }
+    function show(f) {
       const id = deskId(f), d = id && deskFile(id);
       if (id && !d) f = 'readme.txt';
       file = f; sel.value = f;
@@ -237,14 +289,37 @@ registerApp({
       win.setTitle(`${f} — Notepad`);
       status.textContent = store.get(key(f), null) != null ? 'Your copy (stored in the browser)' : 'Original';
     }
-    sel.addEventListener('change', () => load(sel.value));
-    save.addEventListener('click', () => {
-      const id = deskId(file);
-      if (id) {
-        if (!setDeskText(id, ta.value)) { sfx.error(); status.textContent = 'The file is no longer on the desktop. Nowhere to save it.'; return; }
-      } else store.set(key(file), ta.value);
+    
+    function keep() {
+      const id = deskId(file), all = ta.value, text = all.slice(0, NOTE_MAX);
+      const bad = why => { sfx.error(); status.textContent = why; return false; };
+      if (id && !deskFile(id)) return bad('The file is no longer on the desktop. Nowhere to save it.');
+      if (!(id ? setDeskText(id, text) : store.set(key(file), text) !== false)) return bad('Not saved: the browser is out of room. For now the text exists only in this window.');
+      clean = text; held();
+      if (all !== text) return bad(`${chars(NOTE_MAX)} fit, the rest (${(all.length - NOTE_MAX).toLocaleString('en-GB')}) exists only in this window. Move the tail to another document.`);
       status.textContent = 'Saved in the browser ✔'; sfx.notify();
-    });
+      return true;
+    }
+    
+    let asking = false;
+    async function letGo() {
+      if (!dirty()) return true;
+      if (asking) return false;
+      asking = true;
+      const id = deskId(file), d = id && deskFile(id), gone = id && !d, was = ta.value;
+      const v = await dialog({ title: 'Notepad', icon: '📝', text: gone ? `The file "${goneName}" is gone from the desktop, and the text is only here now. Throw it away?` : `"${d ? d.name : file}" has unsaved changes. What do we do with them?`,
+        buttons: [gone ? null : { label: '💾 Save', value: 'save' }, { label: 'Throw away', value: 'drop' }, { label: 'Cancel', value: null }].filter(Boolean) });
+      asking = false;
+      return v === 'save' ? keep() : v === 'drop' && ta.value === was;      
+    }
+    win.guard = letGo;
+    const turnTo = async f => {
+      
+      if (dirty() && (f === file || !await letGo())) { sel.value = file; return; }
+      if (body.isConnected) load(f);
+    };
+    sel.addEventListener('change', () => turnTo(sel.value));
+    save.addEventListener('click', keep);
     
     revert.addEventListener('click', () => { if (deskId(file)) { if (deskFile(deskId(file))) load(file); return; } store.set(key(file), null); load(file); });
     
@@ -254,11 +329,19 @@ registerApp({
       if (d) { goneName = d.name; win.setTitle(`${d.name} — Notepad`); }
       else if (id) status.textContent = 'This file is gone from the desktop. The text is still here: copy it if you need it.';
     });
-    ta.addEventListener('input', () => { status.textContent = 'Modified…'; });
+    ta.addEventListener('input', () => {
+      held();
+      const n = ta.value.length;
+      status.textContent = n > NOTE_MAX ? `There are ${chars(n)} here, and a document holds ${NOTE_MAX.toLocaleString('en-GB')}. Split it in two.` : 'Modified…';
+    });
     const upd = () => { const v = ta.value.slice(0, ta.selectionStart).split('\n'); pos.textContent = `Ln ${v.length}, Col ${v[v.length - 1].length + 1}`; };
     ta.addEventListener('keyup', upd); ta.addEventListener('click', upd);
     load(file);
-    return { onArgs: a => { if (a.desk && deskFile(a.desk)) { fill(); load('desk:' + a.desk); } else if (a.file) load(a.file); }, cleanup: offDesk };
+    const revive = r => { load(r.file); if (file !== r.file) { file = r.file; goneName = r.name; fill(); sel.value = file; }      
+      if (ta.value !== r.text) { ta.value = r.text; held(); status.textContent = 'Not saved. Notepad carried this out from under the reboot.'; } };
+    if (args.rescue) revive(args.rescue);
+    return { onArgs: a => { if (a.rescue) revive(a.rescue); else if (a.desk && deskFile(a.desk)) { fill(); sel.value = file; turnTo('desk:' + a.desk); } else if (a.file) turnTo(a.file); },
+      cleanup: why => { offDesk(); if (why === 'all' && dirty()) { rescued = { file, name: goneName, text: ta.value }; hold('notepad', true); } hold(win, false); } };
   },
 });
 
@@ -312,6 +395,32 @@ const SHOP_WALLS = {
   tape: ['Blue Electrical Tape', 'repeating-linear-gradient(-12deg,#2f6fd6 0 12px,#245fc0 12px 14px,#3a7de6 14px 26px,#245fc0 26px 28px)'],
   paste: ['Thermal Paste', 'repeating-radial-gradient(circle at 62% 56%,rgba(110,114,132,.35) 0 4px,transparent 4px 9px),#b4b8c6'],
 };
+
+
+
+needCss('css/wow-novinki.css');
+const unfolded = new Set(['🖼️', '🌗', '✨']);          
+const keyOf = title => title.trim().split(' ')[0];
+const onOff = box => { const i = box.querySelector('input[type="checkbox"]'); return i ? i.checked : null; };
+const SHORT = {             
+  '🧲': b => (onOff(b) ? 'magnet in hand' : 'magnet in the drawer'), '📺': b => (onOff(b) ? 'on the desk' : 'in the closet'), '🌀': b => (onOff(b) ? 'humming' : 'silence'),
+  '🫀': b => (onOff(b) ? 'tuned in' : 'not peeking'), '⛈️': b => (onOff(b) ? /: ([^.(]+)/.exec(b.querySelector('.wx-status')?.textContent)?.[1].trim() : 'off'),
+  '🌙': b => b.querySelector('input[type="radio"]:checked')?.parentNode.textContent, '⏳': b => b.querySelector('.walls .on')?.textContent, '🌍': () => 'floppy, code or link',
+  '🐛': b => (onOff(b) ? 'knocks once a day' : 'keeping quiet'), '🌼': () => 'online',
+};
+function section(title, state, ...kids) {
+  const key = keyOf(title);
+  return h('details', { class: 'set-sec', 'data-key': key, open: unfolded.has(key), ontoggle: e => { if (e.target.open) unfolded.add(key); else unfolded.delete(key); } },
+    h('summary', {}, h('b', {}, title), h('small', {}, state || '')), h('div', { class: 'set-in' }, kids));
+}
+function foldUp(more) {
+  for (const f of $$(':scope > fieldset', more)) {
+    const title = f.querySelector('legend')?.textContent || '', on = onOff(f), say = SHORT[keyOf(title)];
+    f.querySelector('legend')?.remove();
+    f.replaceWith(section(title, say ? say(f) : on === null ? '' : on ? 'on' : 'off', ...f.childNodes));
+  }
+}
+
 registerApp({
   id: 'settings', title: 'Control Panel', icon: '⚙️', w: 560, h: 600, color: 'mint',
   render(body) {
@@ -323,32 +432,59 @@ registerApp({
     function tog(key, label) {
       return h('label', { class: 'toggle' }, label, h('input', { type: 'checkbox', checked: !!settings[key], onchange: e => saveSettings({ [key]: e.target.checked }) }));
     }
+    
+    const more = h('div', { style: { display: 'contents' } });
+    
+    const stops = d => $$('summary,button,input,select', d);
+    let last = null;
+    const keep = e => { const d = e.target.closest('details'); last = d && { el: e.target, key: d.dataset.key, n: stops(d).indexOf(e.target) }; };
+    const lose = () => setTimeout(() => { if (last?.el.isConnected && document.activeElement !== last.el) last = null; }, 0);
+    const back = () => {
+      if (!last || last.el.isConnected || (document.activeElement && document.activeElement !== document.body)) return;
+      const d = $$('details', root).find(x => x.dataset.key === last.key);
+      if (d) (stops(d)[last.n] || stops(d)[0]).focus({ preventScroll: true });
+    };
+    root.addEventListener('focusin', keep); root.addEventListener('focusout', lose);
+    const watch = new MutationObserver(() => { foldUp(more); back(); });
+    watch.observe(more, { childList: true });
     function render() {
+      bus.emit('ui:settings', { box: more });
+      foldUp(more);
       root.replaceChildren(
-        h('fieldset', {}, h('legend', {}, '🖼️ Wallpaper'),
+        section('🖼️ Wallpaper', '',
           h('div', { class: 'walls' }, [...WALLS, ...(questSeen() ? [BOLT_WALL] : []), ...(shiftComplete() ? [MAT_WALL] : []),
             ...itemsOf('wall').filter(i => hasItem(i.id) && SHOP_WALLS[i.wall]).map(i => [i.wall, ...SHOP_WALLS[i.wall]])].map(([id, label, bg]) => h('button', { type: 'button', class: settings.wallpaper === id ? 'on' : '', style: { background: bg }, onclick: () => saveSettings({ wallpaper: id }) }, label)),
             questSeen() ? null : h('button', { type: 'button', style: { background: '#3a3350' }, onclick: () => toast({ icon: '🔒', title: 'Earn this wallpaper first', text: 'They say a hint comes in the mail.' }) }, '🔒 ???'))),
-        h('fieldset', {}, h('legend', {}, '🌗 Theme'), seg('theme', [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark'], ...(flashed() ? [['phosphor', '📟 Phosphor']] : [])])),
-        h('fieldset', {}, h('legend', {}, '✨ Effects'),
+        section('🌗 Theme', '', seg('theme', [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark'], ...(flashed() ? [['phosphor', '📟 Phosphor']] : [])])),
+        section('✨ Effects', '',
           tog('petals', 'Sakura petals'),
           
           nySeason() ? h('label', { class: 'toggle' }, '❄️ Desktop snow and snowdrift', h('input', { type: 'checkbox', checked: settings.snow !== false, onchange: e => saveSettings({ snow: e.target.checked }) })) : null,
-          tog('crt', 'CRT monitor effect'), tog('rgb', 'RGB mode (+30% FPS)'), tog('saver', '"Flying Bolts" screensaver'), 
+          tog('crt', 'CRT monitor effect'), tog('rgb', 'RGB mode (+30% FPS)'), 
           ...(live.mode === 'live' ? [tog('cursorsShow', 'Show other guests\' cursors'), tog('cursorsShare', 'Share my cursor')] : [tog('cursorsSim', 'Other guests\' cursors (simulation)')]),
           tog('fastboot', 'Fast boot (skip POST)'),
           
           pawsDone() ? h('label', { class: 'toggle' }, '🐈 Barsik on the windows', h('input', { type: 'checkbox', checked: settings.deskcat !== false, onchange: e => saveSettings({ deskcat: e.target.checked }) })) : null),
-        h('fieldset', {}, h('legend', {}, '🧹 Reset'),
+        more,
+        section('🧹 Reset', 'careful, it\'s for good',
           h('p', { class: 'muted', style: { margin: '0 0 10px' } }, 'Resets settings, achievements and notes. Server-tan won\'t forget you: she only remembers food.'),
           h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--danger)' }, onclick: async () => {
             const ok = await dialog({ title: 'Reset', icon: '🧹', text: 'Are you sure you want to reset everything stored in this browser?', buttons: [{ label: 'Reset', value: true }, { label: 'Cancel', value: false }] });
-            if (ok) { const keepNick = store.get('nick'); store.clear(); store.set('nick', keepNick); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'All reset', text: 'Like you were never here.' }); }
+            if (!ok) return;
+            const keepNick = store.get('nick');
+            
+            if (!globalThis.zosWorld.clear()) {
+              
+              if (!globalThis.zosWorld.stale()) dialog({ title: 'The reset didn\'t happen', icon: '🧹', text: 'Nothing was erased: the browser is packed so full that there is no room even for a note about the reset. Remove a spare document from the desktop and try again.', buttons: [{ label: 'Got it', value: true }] });
+              return;
+            }
+            store.set('nick', keepNick); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'All reset', text: 'Like you were never here.' });
           } }, 'Reset all')));
+      back();
     }
     render();
     const offs = [bus.on('settings', render), bus.on('quest', render), bus.on('paws', render), bus.on('flash', render), bus.on('repairs2', render), bus.on('shop', render)];
-    return () => offs.forEach(f => f());
+    return () => { watch.disconnect(); offs.forEach(f => f()); };
   },
 });
 
@@ -393,12 +529,15 @@ registerApp({
       h('p', { style: { margin: 0 } }, 'It\'s home to ', h('b', {}, 'Server-tan'), live.mode === 'live' ? ', a tamagotchi who feels this site\'s real server: its CPU, RAM, temperature and uptime. Feed her, pat her head, keep her from getting sad. Everyone online right now sees her.'
         : ', a tamagotchi who feels her server: its CPU, RAM, temperature and uptime. This is a showcase, so there\'s no real server here: the server and the other guests are simulated in your browser. Feed her, pat her head, keep her from getting sad. She remembers you between visits.'),
       h('ul', {},
-        h('li', {}, 'Double-click an icon to open it (on a phone, a single tap).'),
+        h('li', {}, isTouch() ? 'Icons open with a single tap.' : 'Icons open with a double-click.'),
         h('li', {}, 'In Terminal, type ', h('kbd', {}, 'help'), '. Or ', h('kbd', {}, 'neofetch'), '. Or something dangerous.'),
-        h('li', {}, 'Right-click the desktop to open a menu.'),
+        h('li', {}, isTouch() ? 'Long-press the desktop to open a menu.' : 'Right-click the desktop to open a menu.'),
+        h('li', {}, 'A magnet, a thunderstorm, the year 1995 and fifteen more wonders are on display in What\'s New.'),
+        h('li', {}, 'Your progress lives in this browser, and a browser can forget everything. Save it to a floppy in "Drive A:".'),
         h('li', {}, `${ACH.length} achievements here. Rumors tell of a secret code from the 2000s…`)),
       h('div', { class: 'msg-btns' },
         h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--sakura)' }, onclick: () => { win.close(); open('pet'); } }, '🌸 Meet Server-tan'),
+        h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--lemon)' }, onclick: () => { win.close(); open('novinki'); } }, '🎁 What\'s New'),
         h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => win.close() }, 'Got it'))));
   },
 });
@@ -410,7 +549,7 @@ registerApp({
     body.append(h('div', { class: 'msg' },
       h('div', { class: 'msg-row' }, av, h('div', {},
         h('h3', { style: { margin: '0 0 4px' } }, `IronOS ${VERSION}`),
-        h('div', { class: 'muted' }, 'Build 2026.12 "Showcase"'),
+        h('div', { class: 'muted' }, 'Build 2027.01 "Magic Smoke"'),
         h('div', {}, `Mode: ${live.mode === 'live' ? 'connected to the real server' : live.wasLive ? 'demo' : 'standalone (a showcase with no server)'}`))),
       h('p', { style: { margin: 0 } }, 'A retro OS in the browser by Iron Lady-sama. No frameworks, no images: everything is drawn in code, all music is synthesized on the fly, the backend is plain Python.'),
       h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Built together with Claude Code. Country flags: Twemoji (CC-BY 4.0). Radio: Radio Paradise; Claude FM is Anthropic\'s stream on YouTube. Weather: Open-Meteo. Land outlines on the radar: Natural Earth (public domain).'),

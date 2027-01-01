@@ -291,3 +291,50 @@ Nouns: Конденсатор Capacitor · Кулер Cooler · Радиатор
 
 Search the dictionaries first: a label quoted in a forum hint or a letter must be the exact text of the button.
 `python tools/i18n.py sheet <path>` prints the Russian and the English of a file side by side.
+
+## Names added in 1.8 (binding)
+
+| Russian | English |
+|---|---|
+| ЧипАмп Студия | ChipAmp Studio |
+| кассета / полка / «Тебе прислали кассету» | tape / shelf / "Someone sent you a tape" |
+| Оркестр дисководов / Дисководы: вкл | Floppy Orchestra / Floppies: on |
+| «Сочини за меня» / «без фальши» | Write it for me / stay in key |
+| Осциллограф С1-9000 | S1-9000 Oscilloscope |
+| Прозвонка (tab, tool) | Troubleshoot (tab) / continuity (tool) |
+| мычка (перемычка из провода) | bodge wire |
+| волшебный дым | magic smoke |
+| фигура «ЖЕЛЕЗО» (vector font has only I, R, O, N in Latin) | IRON |
+| Дисковод А: | Drive A: |
+| дискета / железо-дискета / ЖЕЛЕЗОДИСК 3.5" | floppy / iron floppy / IRONDISK 3.5" |
+| «Сохранить мой прогресс» / мир (прогресс гостя) / резерв | Save my progress / world / backup |
+| «Попробуй почини мой гроб!» | Try fixing my junker! |
+| визитка Сервер-тян | Server-tan's calling card |
+| Магнит от винчестера | Hard Drive Magnet |
+| Инструменты хулигана | Troublemaker's tools |
+| Пнуть корпус / Навести порядок | Kick the case / Tidy up |
+| БЕЖЕВИК·17 (monitor) / «Болтик Внутри» | BEIGEST·17 / Bolt Inside |
+| монитор на столе | the desk monitor |
+| 3D-стенд / тепловизор / подпорка | 3D Bench / thermal camera / GPU support |
+| Дефрагментатор: Залипать / Вручную / Удалённые сектора | Defragmenter: Zone out / By hand / Deleted sectors |
+| Диск дня | Disk of the Day |
+| Звуки железа | Hardware sounds |
+| заставки: Трубы из синей изоленты / Лабиринт из материнских плат / Плазменный тоннель / Случайная | Blue Tape Pipes / Motherboard Maze / Plasma Tunnel / Random |
+| demoscene.exe | demoscene.exe |
+| пустой перепрошиваемый картридж / Прошивальщик картриджей | blank flashable cartridge / Cartridge Flasher |
+| ЖелезоБейсик | IronBASIC |
+| Болтопад / Летучий кулер | Boltfall / Flappy Fan |
+| полка трофеев / экспонат | trophy shelf / exhibit |
+| пробки выбило / щиток | the breaker tripped / breaker box |
+| ИБП | UPS |
+| `ъуъ.txt`, «аааааъуъььь» (the cat walked on the keyboard) | `mrrp.txt`, `asdfghjjjjj;;;` |
+| Касса зажевала ленту | The register ate the receipt roll |
+| соседний экран / вторая ЖелезоOS | the screen next door / another IronOS |
+| Железо-Аська / #zhelezo / «о-оу» | IronChat / #iron / "uh-oh" |
+| Машина времени / эпоха | Time Machine / era |
+| СКАЧАТЬ_128ГБ_ОЗУ.exe / Доктор Болт | DOWNLOAD_128GB_RAM.exe / Doctor Bolt |
+| Аукцион.Железо / Народ.Железо | Auction.iron / Homepages.iron |
+| https://аукцион.железо / https://народ.железо/~ник | https://auction.iron / https://homepages.iron/~nick |
+
+IronBASIC keywords are a language, not interface text: in `js/wow/basic-core.js` the tables WORDS, FUNCS, KEYS, SCORE, TWINS, SOUND
+and the sprite names in `js/wow/cart-games.js` keep their Russian entries (`"cyr"`), so that Russian cartridges run on /en/. Example programs are translated as programs.

@@ -28,22 +28,23 @@ const load = () => {
   const v = store.get('deskFiles', []);
   return Array.isArray(v) ? v.filter(f => f && KINDS[f.kind] && typeof f.id === 'string' && typeof f.name === 'string').slice(0, MAX_FILES) : [];
 };
-let files = load();
+let files = load(), missed = false;      
+const fresh = () => { if (missed) { missed = false; files = load(); } };
 let root = null, selId = null, renaming = null, busy = false, dragging = false, draggedAt = 0;
 
 export const deskFiles = () => files.slice();
 export const deskFile = id => files.find(f => f.id === id) || null;
 export function deskText(id) { const t = store.get('deskText:' + id, ''); return typeof t === 'string' ? t : ''; }
+
 export function setDeskText(id, text) {
-  if (!deskFile(id)) return false;
-  store.set('deskText:' + id, String(text).slice(0, TEXT_MAX));
-  return true;
+  return !!deskFile(id) && store.set('deskText:' + id, String(text).slice(0, TEXT_MAX)) !== false;
 }
 
 function commit() { store.set('deskFiles', files); render(); bus.emit('deskfiles', deskFiles()); }
 function forget(id) {
+  fresh();
   files = files.filter(f => f.id !== id);
-  try { localStorage.removeItem('zos:deskText:' + id); } catch {  }
+  store.set('deskText:' + id, undefined);                 
   if (selId === id) selId = null;
   commit();
 }
@@ -123,6 +124,7 @@ function reveal(el) {
 export function createFile(kind = 'txt') {
   const K = KINDS[kind];
   if (!K || !root) return null;
+  fresh();
   if (files.length >= MAX_FILES) {
     sfx.error();
     toast({ icon: '🗂️', title: 'Desktop is full', text: `Only ${MAX_FILES} files fit here. Feed the extras to Server-tan.` });
@@ -192,6 +194,7 @@ function fileMenu(e, id) {
     item('🌸 Feed to Server-tan', () => feedFromMenu(id)),
     item('✏️ Rename', () => rename(id)),
     item('🗑️ Delete', () => remove(id)));
+  bus.emit('ui:filemenu', { menu, item, file: { id, kind: f.kind, name: f.name } });      
   menu.hidden = false;
   const r = desk.getBoundingClientRect();
   menu.style.left = Math.max(8, Math.min(e.clientX - r.left, r.width - menu.offsetWidth - 8)) + 'px';
@@ -226,6 +229,7 @@ async function flyBack(g, id) {
   if (visible(ico)) await fly(g, center(ico), 260);
   g.remove();
   el?.classList.remove('dragging');
+  if (missed && !dragging && !busy) { fresh(); render(); bus.emit('deskfiles', deskFiles()); }
 }
 
 
@@ -359,7 +363,10 @@ async function feed(id, g, [mx, my], viaIcon) {
   busy = true;
   let r;
   try {
+    const bite = { file: about(f), to: [mx, my], thief: null };
+    bus.emit('pet:bite', bite);              
     await fly(g, [mx, my], 200);
+    if (bite.thief && await bite.thief()) { g.remove(); forget(id); return; }
     r = await action('feed');
   } finally {
     busy = false;
@@ -426,7 +433,8 @@ export function initDeskFiles() {
   bus.on('reset', () => { files = load(); selId = null; render(); bus.emit('deskfiles', deskFiles()); });
   
   addEventListener('storage', e => {
-    if (e.key !== 'zos:deskFiles' || dragging || busy) return;
+    if (e.key !== 'zos:deskFiles') return;
+    if (dragging || busy) { missed = true; return; }
     files = load();
     render();
     bus.emit('deskfiles', deskFiles());

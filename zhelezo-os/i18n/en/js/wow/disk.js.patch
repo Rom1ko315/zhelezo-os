@@ -1,0 +1,12 @@
+# «раз»: первая и третья формы тройки совпадают, одной строкой словаря их не перевести. Строки не трогаем, подправляем plural()
+<<<<<<< 1
+pick, plural, reducedMotion, sleep } from '../util.js';
+=======
+pick, plural as plural0, reducedMotion, sleep } from '../util.js'; const plural = (n, f) => plural0(n, f[0] === f[2] ? [f[0], f[1], f[1]] : f);
+>>>>>>>
+# адрес на этикетке: друг с английской дискетой должен попасть в английскую версию
+<<<<<<<
+location.pathname.replace(/(index\.html|en\/)$/, '')
+=======
+location.pathname.replace(/index\.html$/, '')
+>>>>>>>

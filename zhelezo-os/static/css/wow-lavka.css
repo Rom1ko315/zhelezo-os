@@ -1,0 +1,17 @@
+/* Лавка при Верстаке */
+.lv-card.hot{background:var(--lemon); color:var(--on-accent)} .lv-card.hot small{color:inherit}
+.lv-pass{display:grid; grid-template-columns:minmax(0,1fr); gap:7px; align-content:start} .lv-pass .btn{white-space:normal} .ws.b3-asm .asm-form.lv-pass{max-height:min(74%,420px); width:min(330px,46%)}
+.lv-risk{padding:1px 8px; border:2px solid var(--line); border-radius:9px; background:var(--mint); color:var(--on-accent); font-weight:800} .lv-risk.mid{background:var(--lemon)} .lv-risk.bad{background:var(--sakura)}
+.lv-why{margin:0; font-size:.78rem; color:var(--muted)} .lv-ticks{display:grid; gap:4px}
+.lv-tick{text-align:left; padding:4px 8px; border:2px solid var(--line); border-radius:8px; background:var(--paper); color:var(--text); font-weight:700; font-size:.8rem; cursor:pointer} .lv-tick.on{background:var(--paper-2)}
+.lv-price{display:grid; gap:2px; font-size:.86rem} .lv-price input{width:100%; accent-color:var(--grape)} .lv-no{margin:0; color:#b0306a; font-weight:700; font-size:.8rem}
+.asm-wrap.lv{background:var(--paper); border:3px solid var(--line); border-radius:14px; box-shadow:4px 4px 0 var(--shadow); width:100%; max-width:560px; margin:0 auto; min-height:0; container-type:normal}
+.ws.b3-asm .asm-wrap.lv{margin:0; width:292px} .ws.b3-asm:has(.lv) :is(.ws-client,.ws-say,.ws-bar){margin-right:304px}
+.lv-in{display:flex; flex-direction:column; gap:8px; padding:12px; overflow:auto; width:100%; min-height:0} .lv-in h4{margin:0} .lv-in p{margin:0} .lv-lcd{display:none !important}
+.lv-talk{display:flex; gap:8px; align-items:flex-start} .lv-talk .ws-av{flex:none; width:40px; height:40px; font-size:1.4rem} .lv-talk>span:last-child{display:grid; gap:2px; flex:1; padding:7px 11px; border:3px solid var(--line); border-radius:4px 13px 13px 13px; background:var(--paper-2); font-size:.88rem; line-height:1.35} .lv-talk b{font-size:.76rem; color:var(--muted)}
+.lv-sum{display:grid; gap:2px; padding:8px 10px; border:2px dashed var(--line); border-radius:9px; font-size:.84rem} .lv-sum small{color:var(--muted)} .lv-off{font-size:1rem}
+.lv-btns,.lv-args{display:flex; flex-wrap:wrap; gap:6px} .lv-in .btn{white-space:normal}
+.lv-pc{display:grid; gap:4px; padding:8px 10px; border:2px solid var(--line); border-radius:10px; background:var(--paper-2)} .lv-pc .btn{justify-self:start} .lv-name{all:unset; cursor:pointer; font-weight:800; font-size:.84rem; line-height:1.3} .lv-name:focus-visible{outline:3px solid var(--grape)}
+.lv-big{font-size:2.4rem; text-align:center; line-height:1}
+.lv-book{margin:0; padding:8px 10px 8px 24px; min-height:84px; flex:1 1 84px; overflow:auto; background:#fffdf4; color:#2b2140; border:2px solid var(--line); border-radius:8px; font-size:.82rem; line-height:1.4} .lv-book .hot{font-weight:800; color:#b0306a}
+.ws .pc-tabs.lv-look{display:grid; grid-template-columns:repeat(7,1fr); gap:4px} .ws .pc-tabs.lv-look button{width:auto; min-width:0; height:36px; padding:0; letter-spacing:0; font-size:1.05rem; line-height:1; text-align:center}

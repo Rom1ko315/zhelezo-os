@@ -1,0 +1,45 @@
+
+.wq{display:grid; gap:14px; align-content:start; padding:18px}
+.wq h3,.wq h4,.wq p{margin:0}
+.wq-me,.wq-head{display:flex; align-items:center; gap:14px}
+.wq-me>span,.wq-head>span{font-size:2.6rem; line-height:1}
+.wq-me b,.wq-head h3{font-size:1.25rem; overflow-wrap:anywhere}
+.wq-me small,.wq-head small{display:block; color:var(--muted); font-weight:600}
+.wq-way{display:flex; align-items:center; gap:14px; width:100%; padding:12px 16px; text-align:left; cursor:pointer; color:var(--text); background:var(--paper-2); border:3px solid var(--line); border-radius:14px; box-shadow:4px 4px 0 var(--shadow); transition:transform .1s}
+.wq-way:hover{transform:translate(-1px,-2px)} .wq-way:active{transform:translate(3px,3px); box-shadow:none}
+.wq-way span{font-size:2rem; line-height:1} .wq-way b{display:block; font-size:1.05rem} .wq-way small{color:var(--muted); line-height:1.35}
+.wq-way.main{padding:18px; background:var(--mint); color:var(--on-accent)} .wq-way.main span{font-size:2.8rem} .wq-way.main b{font-size:1.3rem} .wq-way.main small{color:inherit; opacity:.85}
+.wq-two{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.wq-hush{padding:8px 12px; font-size:.88rem; border:2px dashed var(--muted); border-radius:10px}
+.wq-load{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:center}
+.wq-back{display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:10px 14px; background:var(--paper-2); border:3px solid var(--line); border-radius:12px}
+.wq-back>span{font-size:1.7rem} .wq-back p{flex:1; min-width:170px} .wq-back b,.wq-back small{display:block} .wq-back small{color:var(--muted)}
+
+.wq-qr{display:grid; gap:12px; justify-items:center; text-align:center}
+.wq-qr p{max-width:52ch}
+.wq-code{display:block; max-width:100%; height:auto; background:#fff; border:4px solid #2b2140; border-radius:10px; box-shadow:5px 5px 0 var(--shadow); image-rendering:pixelated}
+.wq-steps{display:flex; align-items:center; gap:14px} .wq-steps b{min-width:8em}
+.wq-dots{display:flex; gap:10px; margin-top:20px} .wq-dots i{display:grid; place-items:center; width:46px; height:46px; font-style:normal; font-weight:800; border:3px dashed var(--line); border-radius:10px}
+.wq-dots i.on{background:var(--mint); color:var(--on-accent); border-style:solid}
+.wq-big{font-size:5rem; line-height:1.1}
+
+.wq-vs{width:100%; border-collapse:collapse; border:3px solid var(--line); background:var(--paper)}
+.wq-vs th,.wq-vs td{padding:5px 12px; border-bottom:2px solid var(--paper-2); text-align:center} .wq-vs tbody th{text-align:left; font-weight:600} .wq-vs tbody td{font-weight:800; font-variant-numeric:tabular-nums}
+.wq-vs thead{background:var(--paper-2)}
+.wq-say{padding:10px 14px; color:var(--on-accent); background:var(--lemon); border:3px solid var(--line); border-radius:12px} .wq-say b{font-size:1.1rem}
+.wq-pick,.wq-till{display:grid; gap:3px; align-content:start; padding:10px 14px; text-align:left; cursor:pointer; color:var(--text); background:var(--paper-2); border:3px solid var(--line); border-radius:12px}
+.wq-pick.on,.wq-till.on{background:var(--mint); color:var(--on-accent); box-shadow:3px 3px 0 var(--shadow)}
+.wq-pick small,.wq-till small{line-height:1.3; opacity:.85; overflow-wrap:anywhere} .wq-till strong{font-size:1.3rem}
+.wq-pal{display:grid; gap:10px; padding:12px 14px; border:3px solid var(--line); border-radius:12px; background:var(--paper)}
+.wq-diff{padding:8px 14px; border-left:6px solid var(--mint); background:var(--paper-2)} .wq-diff.gone{border-color:var(--peach)}
+.wq-diff ul{margin:3px 0 0; padding-left:18px} .wq-diff li{overflow-wrap:anywhere}
+.wq-clock{display:flex; align-items:center; gap:12px; padding:10px 14px; font-size:1.02rem; line-height:1.4; font-weight:600; background:var(--paper-2); border:3px solid var(--line); border-radius:12px} .wq-clock.on{background:var(--lemon); color:var(--on-accent)} .wq-clock span{font-size:1.7rem; line-height:1}
+.wq-new{margin-left:8px; padding:1px 8px; font-style:normal; font-size:.78rem; font-weight:800; white-space:nowrap; color:var(--on-accent); background:var(--lemon); border:2px solid var(--line); border-radius:8px}
+.wq-door{font-size:.92rem; color:var(--muted)} .wq-door button{padding:0; font:inherit; font-weight:700; color:var(--text); background:none; border:0; text-decoration:underline; cursor:pointer}
+.wq-note{font-size:.9rem; line-height:1.4; color:var(--muted)} .wq-note.warn{padding:8px 12px; color:#2b2140; background:#ffd9c7; border:3px solid var(--line); border-radius:10px; font-weight:600}
+.wq-acts{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.wq-qr .wq-acts{justify-content:center}
+
+.wq-bar{position:sticky; bottom:0; z-index:1; margin:0 -18px -18px; padding:12px 18px; background:var(--paper); border-top:3px solid var(--line)}
+.wq-tick{display:flex; gap:10px; align-items:flex-start; cursor:pointer} .wq-tick input{width:20px; height:20px; flex:none; margin-top:1px} .wq-tick b{display:block; font-size:.9rem} .wq-tick small{display:block; line-height:1.35; color:var(--muted)}
+@media (max-width:700px){ .wq{padding:12px} .wq-bar{margin:0 -12px -12px; padding:10px 12px} .wq-load{grid-template-columns:1fr} .wq-two{grid-template-columns:1fr} .wq-vs th,.wq-vs td{padding:4px 7px} }

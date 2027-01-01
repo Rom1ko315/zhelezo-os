@@ -1,0 +1,161 @@
+/* Аукцион.Железо: барахолка 2006 года, у которой вдруг появились деньги на дизайнера */
+:root{--ink:#2b2140; --line:#2b2140; --blue:#2b5fb8; --blue2:#1c3f80; --sun:#ffd23e; --sun2:#ffae1a; --paper:#fffdf6; --row:#fff6d8; --soft:#8a7f9c; --red:#d8304a; --green:#1f8a55; --link:#1d4fa8}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable; background:#cfe0f5}
+body{margin:0; padding:10px 12px 40px; font:13px/1.45 Verdana,Tahoma,"DejaVu Sans",sans-serif; color:var(--ink);
+  background:#cfe0f5 linear-gradient(#a9c8ee,#e7f0fb 420px) no-repeat}
+canvas{image-rendering:crisp-edges; image-rendering:pixelated; display:block}
+.wrap{max-width:940px; margin:0 auto}
+button,input{font:inherit; color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+h1,h2,h3,p{margin:0}
+
+.top{display:flex; align-items:center; gap:14px; padding:7px 14px; border:3px solid var(--line); border-radius:12px 12px 0 0; background:linear-gradient(#ffe47c,var(--sun) 48%,var(--sun2)); box-shadow:inset 0 2px 0 rgba(255,255,255,.75)}
+#logo{width:48px; height:48px; flex:none; transform-origin:80% 85%}
+#logo.knock{animation:knock .45s}
+@keyframes knock{30%{transform:rotate(18deg)} 55%{transform:rotate(-26deg)} 75%{transform:rotate(4deg)}}
+.name{flex:1; min-width:0}
+h1{font:bold 27px/1 "Trebuchet MS",Tahoma,sans-serif; letter-spacing:-.02em; color:var(--blue2); text-shadow:0 1px 0 #fff3b8}
+h1 b{color:var(--red)}
+.name p{margin-top:3px; font-size:11.5px}
+.purse{flex:none; min-width:124px; padding:4px 12px; text-align:center; font-size:11px; line-height:1.3; background:var(--paper); border:3px solid var(--line); border-radius:10px; box-shadow:3px 3px 0 var(--line)}
+.purse>b{margin:0 5px; font:bold 21px/1.05 "Trebuchet MS",sans-serif; color:var(--green)}
+.purse small{font-size:11px}
+.purse div{margin-top:2px; padding-top:2px; border-top:1px dashed var(--soft); color:#8a4b00}
+
+.tabs{display:flex; gap:4px; padding:6px 12px 0; background:var(--blue); border:solid var(--line); border-width:0 3px}
+.tabs button{padding:7px 14px 8px; border:2px solid var(--line); border-bottom:0; border-radius:8px 8px 0 0; background:#bcd2f2; font-weight:bold; font-size:12px}
+.tabs button:hover{background:#e3edfb}
+.tabs button.on{background:var(--paper); margin-bottom:-3px; padding-bottom:11px; position:relative}
+.honest{padding:6px 14px; font-size:11.5px; font-weight:bold; text-align:center; background:var(--paper); border:solid var(--line); border-width:3px 3px 0}
+main{padding:12px 14px 16px; background:var(--paper); border:solid var(--line); border-width:0 3px 3px; border-radius:0 0 12px 12px; box-shadow:5px 5px 0 rgba(43,33,64,.35); min-height:360px}
+#broke{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px; padding:8px 14px; background:#fff3b8; border:solid var(--line); border-width:3px 3px 0; font-weight:bold; font-size:13px}
+#broke[hidden]{display:none}
+#news{background:var(--paper); border:solid var(--line); border-width:0 3px; padding:0 14px; display:flow-root}
+#news:empty{display:none}
+.note{display:flex; align-items:center; gap:10px; margin-top:8px; padding:8px 10px; border:2px solid var(--line); border-radius:8px; background:#e9f9ec}
+.note.lost{background:#fde9ec} .note.void{background:#eee9f6}
+.note canvas{width:32px; height:32px; flex:none}
+.note p{flex:1}
+h2{margin:16px 0 8px; font:bold 15px "Trebuchet MS",sans-serif; color:var(--blue2)}
+h2:first-child{margin-top:0}
+.btn{padding:7px 14px; border:2px solid var(--line); border-radius:7px; background:linear-gradient(#fff,#dfe7f4); font-weight:bold; font-size:12px; box-shadow:2px 2px 0 var(--line)}
+.btn:hover{background:linear-gradient(#fff,#fff3b8)}
+.btn:active{transform:translate(2px,2px); box-shadow:none}
+.btn:disabled{opacity:.5; cursor:not-allowed}
+.btn.go{background:linear-gradient(#7fe0a5,#3fb877)}
+.btn.go:hover{background:linear-gradient(#a5f0c2,#5cca8c)}
+.btn.sm{padding:4px 9px; font-size:11px}
+.ph{border:3px solid var(--line); background:#ddd; width:100%; height:auto}
+
+/* лот, который вот-вот уйдёт */
+.hot{display:grid; grid-template-columns:232px minmax(0,1fr); gap:16px; padding:12px; border:3px solid var(--line); border-radius:10px; background:linear-gradient(#fff4c4,#ffe79a); position:relative; text-align:left; width:100%; box-shadow:4px 4px 0 var(--line)}
+.hot:hover{background:linear-gradient(#fff8d8,#ffedb0)}
+.hot .flag{position:absolute; left:-9px; top:10px; z-index:1; padding:3px 10px; background:var(--red); color:#fff; font-weight:bold; font-size:11px; border:2px solid var(--line); transform:rotate(-4deg)}
+.hot h3{font:bold 19px/1.2 "Trebuchet MS",sans-serif; color:var(--link)}
+.hot .txt{margin:6px 0 10px; font-size:12px}
+.hot .nums{display:flex; flex-wrap:wrap; gap:8px 22px; align-items:flex-end}
+.num small{display:block; font-size:10.5px; color:#6d5a2e}
+.num b{font:bold 24px/1 "Trebuchet MS",sans-serif}
+.time.soon{color:var(--red)}
+
+.lots{border:2px solid var(--line); border-radius:8px; overflow:hidden}
+.lot{display:grid; grid-template-columns:84px minmax(0,1fr) 92px 92px; gap:12px; align-items:center; width:100%; padding:8px 12px 8px 8px; text-align:left; border:0; border-top:1px solid #d9cfa8; background:#fff}
+.lot:first-child{border-top:0}
+.lot:nth-child(even){background:var(--row)}
+.lot:hover{background:#e3edfb}
+.lot .ph{border-width:2px}
+.lot h3{font:bold 13px/1.3 Verdana,sans-serif; color:var(--link); text-decoration:underline}
+.lot .sub{margin-top:3px; font-size:11px; color:#5c5470}
+.lot .cell{text-align:right; font-size:11px; color:#5c5470}
+.lot .cell b{display:block; font:bold 17px/1.15 "Trebuchet MS",sans-serif; color:var(--ink)}
+.lot .cell b.soon{color:var(--red)}
+.badge{display:inline-block; padding:1px 6px; border-radius:4px; font-size:10.5px; font-weight:bold; color:#fff; background:var(--green)}
+.badge.bad{background:var(--red)}
+.gone{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px}
+.gone div{display:flex; gap:9px; align-items:center; padding:6px 8px; border:1px solid #d9cfa8; border-radius:6px; background:#f6f2e6; font-size:11px}
+.gone canvas{width:32px; height:32px; flex:none; filter:saturate(.45)}
+.gone b{display:block; font-size:11.5px; line-height:1.25}
+
+/* страница лота */
+.back{border:0; background:none; padding:2px 0 8px; color:var(--link); text-decoration:underline; font-weight:bold; font-size:12px}
+.page{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:18px; align-items:start}
+.page h2{font-size:21px; line-height:1.2; margin:0 0 3px}
+.meta{font-size:11px; color:#5c5470; margin-bottom:10px}
+.shot{position:relative; max-width:440px}
+.stamp{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-14deg); padding:6px 16px; font:bold 32px/1.1 Impact,"Arial Black",sans-serif; letter-spacing:.04em; color:var(--red); border:6px double var(--red); border-radius:8px; background:rgba(255,253,246,.86); white-space:nowrap; animation:stamp .28s ease-in}
+.stamp.won{color:var(--green); border-color:var(--green)}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-14deg) scale(2.6); opacity:0}}
+.descr{margin:12px 0; font-size:13.5px}
+.qa{padding:8px 11px; border-left:4px solid var(--blue); background:#edf3fc; font-size:12px}
+.qa p+p{margin-top:5px}
+.bidbox{padding:12px; border:3px solid var(--line); border-radius:10px; background:linear-gradient(#fff4c4,#ffe79a); box-shadow:4px 4px 0 var(--line)}
+.bidbox.lead{background:linear-gradient(#dcf8e4,#a9e8be)}
+.bidbox.out{background:linear-gradient(#ffe6ea,#ffc2cc)}
+.bb{display:flex; justify-content:space-between; gap:10px}
+.bb .num b{font-size:28px}
+.bb .num:last-child{text-align:right}
+.bb .pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.25); color:var(--red)}}
+.who{margin:8px 0; padding:6px 9px; min-height:33px; border-radius:6px; background:rgba(255,255,255,.72); font-size:12px}
+.bidbox form{display:flex; gap:6px; margin:8px 0 6px}
+.bidbox input{flex:1; min-width:0; padding:7px 10px; border:2px solid var(--line); border-radius:7px; background:#fff; font-weight:bold; font-size:17px}
+.quick{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px}
+.how{font-size:11px; color:#4f4430}
+.says{margin:6px 0 0; font-size:12px; font-weight:bold}
+.says.err{color:#a3152c} .says.ok{color:#0d6b3b}
+.watch{margin-top:12px; font-size:11.5px}
+.watch summary{cursor:pointer; font-weight:bold; color:var(--link)}
+.watch div{padding:4px 0; border-top:1px dashed #d9cfa8}
+.snipe{margin-top:10px; padding:7px 10px; border:2px dashed var(--line); border-radius:8px; background:#eee9f6; font-size:11.5px}
+.log{margin-top:12px; border:2px solid var(--line); border-radius:8px; overflow:hidden; background:#fff}
+.log h3{padding:5px 10px; font-size:12px; color:#fff; background:linear-gradient(#5b86d6,var(--blue))}
+.log ol{margin:0; padding:0; list-style:none; max-height:252px; overflow-y:auto}
+.log li{display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:2px 7px; padding:5px 10px; border-top:1px solid #ece4c8; font-size:11.5px}
+.log li.me{background:#e4f8ea}
+.log li:first-child{border-top:0}
+.log li.new{animation:fresh 1.1s}
+@keyframes fresh{from{background:#ffe27a}}
+.log .av{grid-row:1/3; font-size:16px; line-height:1.3}
+.log b{white-space:nowrap}
+.log i{grid-column:2/4; font-style:normal; color:#5c5470}
+.log .empty{display:block; color:#5c5470; padding:12px}
+
+/* гараж */
+.garage{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:12px}
+.thing{display:grid; grid-template-columns:76px minmax(0,1fr); gap:10px; padding:10px; border:3px solid var(--line); border-radius:10px; background:#fff; box-shadow:3px 3px 0 var(--line); align-content:start}
+.thing .pic{width:76px; height:76px; padding:4px; border:2px solid var(--line); border-radius:8px; background:radial-gradient(#fff,#ffe9a8)}
+.thing .pic canvas{width:64px; height:64px}
+.thing h3{font:bold 12.5px/1.3 Verdana,sans-serif}
+.thing .sub{margin-top:3px; font-size:11px; color:#5c5470}
+.thing p.t{grid-column:1/3; font-size:11.5px}
+.thing .acts{grid-column:1/3; display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:auto}
+.thing.shake .pic canvas{animation:shake .12s 10 alternate}
+@keyframes shake{from{transform:rotate(-7deg) translateY(1px)} to{transform:rotate(7deg) translateY(-2px)}}
+.thing.fresh{animation:fresh2 1.4s}
+@keyframes fresh2{from{background:#ffe27a; transform:scale(1.04)}}
+.empty-g{padding:26px 16px; text-align:center}
+.empty-g canvas{width:96px; height:96px; margin:0 auto 10px}
+.empty-g p{max-width:46ch; margin:0 auto 12px}
+.steps{display:grid; gap:10px; max-width:640px}
+.steps div{display:grid; grid-template-columns:40px 1fr; gap:10px; align-items:start; padding:9px 11px; border:2px solid var(--line); border-radius:8px; background:var(--row)}
+.steps span{font-size:25px; line-height:1.1; text-align:center}
+.poor{margin-top:8px; font-size:12px}
+footer{padding:12px 6px 0; font-size:11px; color:#3f4b66}
+footer p+p{margin-top:5px}
+.cpy{text-align:center; opacity:.85}
+
+@media (max-width:760px){
+  body{padding:6px 6px 30px}
+  .top{flex-wrap:wrap; gap:10px; padding:10px}
+  #logo{width:48px; height:48px} h1{font-size:20px} .name p{display:none} .purse>span{display:none}
+  .purse{min-width:96px; padding:5px 9px} .purse>b{font-size:20px}
+  .tabs{padding:8px 6px 0} .tabs button{padding:8px 8px 9px; font-size:11.5px; flex:1}
+  main{padding:10px 8px 14px}
+  .hot{grid-template-columns:minmax(0,1fr); gap:10px} .hot .ph{max-width:280px} .page{grid-template-columns:minmax(0,1fr)} .shot{max-width:280px}
+  .lot{grid-template-columns:72px minmax(0,1fr) auto; gap:4px 10px} .lot .ph{grid-row:1/3} .lot .mid{grid-column:2/4}
+  .lot .cell{grid-row:2; text-align:left} .lot .cell:last-child{text-align:right}
+  .btn,.quick .btn{min-height:40px}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none !important} }

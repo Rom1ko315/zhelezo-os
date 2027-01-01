@@ -34,6 +34,8 @@ import './apps/passport.js';
 import { syncPrince } from './prince.js';
 import { syncBuilds } from './builds.js';
 
+import { initWow } from './os18.js';
+
 applySettings();
 bus.on('settings', applySettings);
 connect();
@@ -51,7 +53,9 @@ setDesktopHandler(() => {
   initTouchMenu();
   syncPrince();
   syncBuilds();
-  const first = !store.get('welcomed', false);
+  
+  const linked = initWow();
+  const first = !linked && !store.get('welcomed', false);
   if (first) {
     store.set('welcomed', true);
     setTimeout(() => open('welcome', isNarrow() ? {} : { x: 130, y: 40 }), 500);

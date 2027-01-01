@@ -21,7 +21,7 @@ This is a summary; the license text is what counts.
 Where her drawings are (paths inside `zhelezo-os/static/`, plus the same files in the English build, `zhelezo-os/static/en/`):
 
 - `js/avatar.js`: the portrait, faces and outfits (the SVG markup; the functions are AGPL code);
-- `js/arcade/runner.js`: her pixel sprites in Board Runner (`HEAD`, `RUN_A`, `RUN_B`, `JUMP`, `DUCK`);
+- `js/wow/cart-core.js` and `js/arcade/runner.js`: her pixel sprites in Board Runner (`HEAD`, `GIRL`, `RUN_B`, `JUMP`, `DUCK`);
 - `web/zhelezyachnitsa/index.html`: the same portrait, used as the blog avatar;
 - `og.jpg`, `og-en.jpg` and `docs/screenshots/`: screenshots she appears in.
 
@@ -44,6 +44,6 @@ Where her drawings are (paths inside `zhelezo-os/static/`, plus the same files i
 Где лежат её рисунки (пути внутри `zhelezo-os/static/` и те же файлы в английской сборке, `zhelezo-os/static/en/`):
 
 - `js/avatar.js`: портрет, выражения лица и наряды (разметка SVG; функции — код под AGPL);
-- `js/arcade/runner.js`: её пиксельные спрайты в «Беге по плате» (`HEAD`, `RUN_A`, `RUN_B`, `JUMP`, `DUCK`);
+- `js/wow/cart-core.js` и `js/arcade/runner.js`: её пиксельные спрайты в «Беге по плате» (`HEAD`, `GIRL`, `RUN_B`, `JUMP`, `DUCK`);
 - `web/zhelezyachnitsa/index.html`: тот же портрет в роли аватара блога;
 - `og.jpg`, `og-en.jpg` и `docs/screenshots/`: скриншоты, на которых она видна.

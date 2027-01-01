@@ -5,8 +5,13 @@ let ctx = null, master = null, noiseBuf = null;
 let muted = store.get('muted', false);
 const VOL = 0.55;
 
+
+const rouse = () => { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume()?.catch?.(() => {  }); };
+for (const ev of ['pointerup', 'keydown']) addEventListener(ev, rouse, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) rouse(); });
+
 export function initAudio() {
-  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+  if (ctx) { rouse(); return ctx; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   ctx = new AC();

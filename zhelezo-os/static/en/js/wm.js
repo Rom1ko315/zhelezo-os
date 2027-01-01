@@ -1,5 +1,5 @@
 
-import { h, $, clamp, isNarrow, bus, store } from './util.js';
+import { h, $, clamp, isNarrow, isTouch, bus, store } from './util.js';
 import { sfx } from './sound.js';
 import { unlock } from './achievements.js';
 
@@ -15,6 +15,14 @@ export const openWindows = () => [...wins.values()];
 const layer = () => $('#windows');
 const bar = () => $('#taskWindows');
 
+
+function seat(app, area, step) {
+  const W = Math.min(app.w || 520, area.width - 16);
+  const H = app.h === 'auto' ? null : Math.min(app.h || 380, area.height - 16);
+  return { W, H, x: clamp((area.width - W) / 2 - 90 + step + (app.dx || 0), 8, Math.max(8, area.width - W - 8)),
+    y: clamp(40 + step + (app.dy || 0), 8, Math.max(8, area.height - (H || 260) - 8)) };
+}
+
 export function open(appId, args = {}) {
   const app = apps.get(appId);
   if (!app) return null;
@@ -23,12 +31,8 @@ export function open(appId, args = {}) {
     if (ex) { restore(ex); focus(ex); ex.onArgs?.(args); return ex; }
   }
   const id = 'w' + (++seq);
-  const area = layer().getBoundingClientRect();
-  const W = Math.min(app.w || 520, area.width - 16);
-  const H = app.h === 'auto' ? null : Math.min(app.h || 380, area.height - 16);
-  const step = (cascade++ % 7) * 30;
-  const x = args.x ?? clamp((area.width - W) / 2 - 90 + step + (app.dx || 0), 8, Math.max(8, area.width - W - 8));
-  const y = args.y ?? clamp(40 + step + (app.dy || 0), 8, Math.max(8, area.height - (H || 260) - 8));
+  const step = (cascade++ % 7) * 30, at = seat(app, layer().getBoundingClientRect(), step);
+  const { W, H } = at, x = args.x ?? at.x, y = args.y ?? at.y;
 
   const btnMin = h('button', { type: 'button', title: 'Minimize', 'aria-label': 'Minimize' }, '–');
   const btnMax = h('button', { type: 'button', title: 'Maximize', 'aria-label': 'Maximize' }, '□');
@@ -43,12 +47,13 @@ export function open(appId, args = {}) {
   const tbtn = h('button', { class: 'tbtn', type: 'button', title: app.title }, h('span', {}, app.icon), h('span', {}, app.title));
   const w = { id, app, el, body, tbtn, minimized: false, maximized: false, cleanup: null, onArgs: null,
     setTitle(t) { title.textContent = t; tbtn.title = t; tbtn.lastChild.textContent = t; },
-    close: () => close(w) };
+    guard: null,                
+    close: () => askClose(w) };
   wins.set(id, w);
   layer().append(el);
   bar().append(tbtn);
 
-  btnX.addEventListener('click', () => close(w));
+  btnX.addEventListener('click', () => w.close());
   btnMin.addEventListener('click', () => minimize(w));
   btnMax.addEventListener('click', () => toggleMax(w));
   barEl.addEventListener('dblclick', e => { if (!e.target.closest('button')) toggleMax(w); });
@@ -70,6 +75,7 @@ export function open(appId, args = {}) {
     body.append(h('div', { class: 'pad' }, '💥 The program crashed. Just like a real OS!'));
   }
 
+  if (isNarrow()) { w.narrow = !args.maximized; w.step = step; }      
   if (isNarrow() || args.maximized) setMax(w, true);
   focus(w);
   sfx.open();
@@ -80,7 +86,7 @@ export function open(appId, args = {}) {
 }
 
 function trackOpened(appId) {
-  const opened = new Set(store.get('opened', []));
+  const opened = new Set([store.get('opened', [])].flat().filter(x => typeof x === 'string'));
   opened.add(appId);
   store.set('opened', [...opened]);
   const need = [...apps.values()].filter(a => !a.hidden && !a.noExplore).map(a => a.id);
@@ -114,10 +120,18 @@ export function minimize(w) {
   focusTop();
 }
 
+
+function keepIn(w) {
+  const area = layer()?.getBoundingClientRect();
+  if (!area || w.maximized || w.minimized) return;
+  w.el.style.left = clamp(w.el.offsetLeft, -w.el.offsetWidth + 90, area.width - 90) + 'px';
+  w.el.style.top = clamp(w.el.offsetTop, 0, area.height - 36) + 'px';
+}
 export function restore(w) {
   if (!w.minimized) return;
   w.minimized = false;
   w.el.hidden = false;
+  keepIn(w);
 }
 
 function setMax(w, on) {
@@ -127,6 +141,13 @@ function setMax(w, on) {
 }
 export function toggleMax(w) { if (isNarrow()) return; setMax(w, !w.maximized); }
 
+
+async function askClose(w) {
+  if (!w.guard) return close(w);
+  if (w.asking || !wins.has(w.id)) return;
+  w.asking = true;
+  try { if (await w.guard()) close(w); } finally { w.asking = false; }
+}
 export function close(w) {
   if (!wins.has(w.id)) return;
   wins.delete(w.id);
@@ -139,7 +160,14 @@ export function close(w) {
   bus.emit('wm:close', w);
 }
 
-export function closeAll() { for (const w of [...wins.values()]) { try { w.cleanup?.(); } catch {  } w.el.remove(); w.tbtn.remove(); } wins.clear(); }
+
+
+export function closeAll() {
+  const all = [...wins.values()];
+  for (const w of all) { try { w.cleanup?.('all'); } catch {  } w.el.remove(); w.tbtn.remove(); }
+  wins.clear();
+  for (const w of all) bus.emit('wm:close', w);
+}
 
 function makeDraggable(w, handle) {
   let sx, sy, ox, oy, pid = null;
@@ -183,14 +211,22 @@ function makeResizable(w, grip) {
 window.addEventListener('resize', () => {
   const narrow = isNarrow();
   for (const w of wins.values()) {
-    if (narrow && !w.maximized) setMax(w, true);
-    const area = layer()?.getBoundingClientRect();
-    if (area && !w.maximized) {
-      w.el.style.left = clamp(w.el.offsetLeft, -w.el.offsetWidth + 90, area.width - 90) + 'px';
-      w.el.style.top = clamp(w.el.offsetTop, 0, area.height - 36) + 'px';
-    }
+    if (narrow && !w.maximized) { w.narrow = true; setMax(w, true); }
+    
+    else if (!narrow && w.narrow && !isTouch()) widen(w);
+    keepIn(w);
   }
 });
+function widen(w) {
+  w.narrow = false;
+  if (w.step != null) {
+    const { W, H, x, y } = seat(w.app, layer().getBoundingClientRect(), w.step);
+    Object.assign(w.el.style, { left: x + 'px', top: y + 'px', width: W + 'px', height: H ? H + 'px' : 'auto' });
+    w.step = null;
+  }
+  setMax(w, false);
+}
+
 
 
 registerApp({
@@ -201,7 +237,8 @@ registerApp({
     body.append(h('div', { class: 'msg' },
       h('div', { class: 'msg-row' }, h('span', { class: 'mi' }, icon), h('p', {}, text)),
       h('div', { class: 'msg-btns' }, buttons.map((b, i) => h('button', { class: 'btn sm', type: 'button', style: { '--c': i === 0 ? 'var(--mint)' : 'var(--ghost)' }, onclick: () => finish(b.value) }, b.label)))));
-    setTimeout(() => body.querySelector('button')?.focus(), 50);
+    const no = buttons.findIndex(b => b.value === false || b.value == null);
+    setTimeout(() => body.querySelectorAll('.msg-btns button')[Math.max(0, no)]?.focus(), 50);
     return () => { if (!done) { done = true; resolve(null); } };
   },
 });

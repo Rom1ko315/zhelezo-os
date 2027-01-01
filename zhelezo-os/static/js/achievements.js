@@ -79,7 +79,9 @@ export const ACH = [
   { id: 'all', icon: '👑', title: 'Железный коллекционер', desc: 'Собрал все остальные достижения' },
 ];
 
-const got = new Set(store.get('ach', []));
+// в хранилище может оказаться что угодно: не список — значит, пусто, а загрузке ОС это не помеха
+const saved = () => { const v = store.get('ach', []); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; };
+const got = new Set(saved());
 
 export const has = id => got.has(id);
 export const count = () => got.size;
@@ -88,6 +90,7 @@ export function unlock(id) {
   if (got.has(id)) return false;
   const a = ACH.find(x => x.id === id);
   if (!a) return false;
+  for (const x of saved()) got.add(x);      // соседнее окно могло выдать своё: не стираем
   got.add(id);
   store.set('ach', [...got]);
   sfx.achievement();
@@ -99,7 +102,7 @@ export function unlock(id) {
 
 // счётчик + разблокировка по порогу
 export function tally(key, threshold, id) {
-  const n = (store.get('tally:' + key, 0) || 0) + 1;
+  const was = store.get('tally:' + key, 0), n = (Number.isFinite(was) ? was : 0) + 1;
   store.set('tally:' + key, n);
   if (n >= threshold) unlock(id);
   return n;

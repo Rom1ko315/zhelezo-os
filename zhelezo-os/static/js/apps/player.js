@@ -4,6 +4,7 @@ import { h, store, toast, bus as busEv } from '../util.js';
 import { initAudio, audio, isMuted } from '../sound.js';
 import { unlock } from '../achievements.js';
 import { boltHome, hasPaw, findPaw } from '../os12.js';
+import { ampBuiltin, ampAttach, ampDetach, ampSections, ampVoice } from '../wow/amphub.js';
 
 // Каждая нота — восьмая. «-» тянет предыдущую, «.» пауза.
 const TRACKS = [
@@ -72,6 +73,7 @@ const STATIONS = [
 // Если эфир перезапустят под новым ID, кнопка «Открыть на YouTube» ведёт на clau.de/radio — она всегда редиректит на актуальный.
 const CLAUDE_FM = { title: 'Claude FM', note: 'лоу-фай для кода · YouTube', yt: 'tRsQsTMvPNg', link: 'https://clau.de/radio', by: 'Anthropic' };
 const YT_ORIGIN = 'https://www.youtube-nocookie.com';
+const GUEST = '📼 Включили только что';
 
 const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 function freq(tok) {
@@ -89,15 +91,26 @@ function parse(str) {
   return { ev, len: toks.length };
 }
 
+// js/wow/amphub.js: через него другие программы слушают ЧипАмп и приносят ему свои мелодии
+const builtin = () => (boltHome() ? [...TRACKS, BONUS] : TRACKS);
+ampBuiltin(builtin);
+
 registerApp({
   id: 'player', title: 'ЧипАмп', icon: '🎵', w: 460, h: 620, color: 'grape',
   render(body) {
-    const tracks = (boltHome() ? [...TRACKS, BONUS] : TRACKS).map(t => ({ ...t, L: parse(t.lead), B: parse(t.bass) }));
-    const items = [
-      ...tracks.map(t => ({ kind: 'chip', t, key: 'chip:' + t.title })),
+    // len — круг в восьмых: в чужой мелодии одна из дорожек может быть короче или пустой
+    const chip = t => { const L = parse(t.lead), B = parse(t.bass); return { ...t, L, B, len: Math.max(L.len, B.len, Math.ceil(t.drums.length / 2)) }; };
+    const own = builtin().map(t => ({ kind: 'chip', t: chip(t), key: 'chip:' + t.title }));
+    // sec — раздел списка: мелодии других программ и то, что включили из кода (guest). У встроенных его нет
+    let guest = null;
+    const build = () => [
+      ...own,
+      ...ampSections().flatMap(s => s.tracks.map(t => ({ kind: 'chip', sec: s.label, t: chip(t), key: `own:${s.id}:${t.id || t.title}` }))),
+      ...(guest ? [guest] : []),
       { kind: 'yt', st: CLAUDE_FM, key: 'yt:claudefm' },
       ...STATIONS.map(st => ({ kind: 'radio', st, key: 'radio:' + st.url })),
     ];
+    let items = build();
     const audioEl = new Audio(); audioEl.crossOrigin = 'anonymous'; audioEl.preload = 'none';
     let radioSrc = null, ytFrame = null;
     const saved = store.get('ampSel', null);
@@ -132,33 +145,42 @@ registerApp({
       const { master } = audio();
       if (!bus) {
         bus = ctx.createGain(); bus.gain.value = vol;
+        bus.channelCount = 2; bus.channelCountMode = 'explicit';      // выход всегда стерео: осциллографу нужны оба канала и у моно-мелодий
         analyser = ctx.createAnalyser(); analyser.fftSize = 128;
         bus.connect(analyser); analyser.connect(master);
+        busEv.emit('amp:tap', bus);
       }
       return ctx;
     }
-    function select(i) { cur = i; store.set('ampSel', items[i].key); }
+    function select(i) { cur = i; if (items[i] !== guest) store.set('ampSel', items[i].key); }      // принесённое на один раз не запоминаем
     function renderList() {
       const row = (it, i) => h('li', { class: i === cur ? 'on' : '' },
         h('button', { type: 'button', onclick: () => { select(i); restart(); } },
           it.kind === 'chip'
-            ? [h('span', { class: 'amp-name' }, `${i + 1}. ${it.t.title}`), h('span', {}, fmt(it.t.L.len * 60 / it.t.bpm / 2 * 3))]
+            ? [h('span', { class: 'amp-name' }, `${numOf(i)}. ${it.t.title}`), h('span', {}, fmt(chipLen(it.t)))]
+            : it.kind === 'buffer' ? [h('span', { class: 'amp-name' }, `📼 ${it.title}`), h('span', {}, fmt(it.buf.duration))]
             : [h('span', { class: 'amp-name' }, `${it.kind === 'yt' ? '🎧' : '📻'} ${it.st.title}`), h('span', { class: 'amp-note' }, it.st.note)]));
-      const sec = (label, kind) => [h('li', { class: 'amp-sec' }, label), ...items.map((it, i) => it.kind === kind ? row(it, i) : null).filter(Boolean)];
+      const sec = (label, kind) => [h('li', { class: 'amp-sec' }, label), ...items.map((it, i) => it.kind === kind && !it.sec ? row(it, i) : null).filter(Boolean)];
+      const more = [...new Set(items.map(it => it.sec).filter(Boolean))].flatMap(s => [h('li', { class: 'amp-sec' }, s), ...items.map((it, i) => it.sec === s ? row(it, i) : null).filter(Boolean)]);
       const locked = boltHome() ? [] : [h('li', { class: 'amp-locked' }, h('button', { type: 'button',
         onclick: () => toast({ icon: '🔒', title: 'Секретный трек', text: 'Его сыграют только тому, кто собрал один очень важный болтик.' }) },
       h('span', { class: 'amp-name' }, `${TRACKS.length + 1}. 🔒 ???`), h('span', {}, '--:--')))];
-      list.replaceChildren(...sec('🎹 Чиптюн', 'chip'), ...locked, ...sec('✳️ Claude FM', 'yt'), ...sec('📻 Интернет-радио', 'radio'));
+      list.replaceChildren(...sec('🎹 Чиптюн', 'chip'), ...locked, ...more, ...sec('✳️ Claude FM', 'yt'), ...sec('📻 Интернет-радио', 'radio'));
       showCur();
       const it = items[cur];
       titleEl.firstChild.textContent = it.kind === 'chip'
-        ? `${cur + 1}. ${it.t.title} *** ${it.t.bpm} BPM *** ЧипАмп — оно воспроизводит ламы… то есть болтики ***`
+        ? `${numOf(cur)}. ${it.t.title} *** ${it.t.bpm} BPM *** ЧипАмп — оно воспроизводит ламы… то есть болтики ***`
+        : it.kind === 'buffer' ? `📼 ${it.title} *** своя запись, никуда не отправляется ***`
         : `${it.kind === 'yt' ? '🎧' : '📻'} ${it.st.title} — ${it.st.note} *** ПРЯМОЙ ЭФИР *** ${it.st.by} *** `;
     }
     function showCur() {
       const on = list.querySelector('li.on');
       if (on) list.scrollTop = Math.max(0, Math.min(list.scrollTop, on.offsetTop - 28), on.offsetTop + on.offsetHeight - list.clientHeight);
     }
+    // соседи по разделу: номер в списке и «что играть следующим» считаются внутри него
+    const mates = i => items.flatMap((it, j) => (it.kind === 'chip' && it.sec === items[i].sec ? [j] : []));
+    const numOf = i => mates(i).indexOf(i) + 1;
+    const chipLen = t => t.len * 60 / t.bpm / 2 * 3;
     const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
     // YouTube-плеер слушает команды через postMessage (enablejsapi=1)
@@ -179,33 +201,54 @@ registerApp({
     }
     function ytStop() { ytFrame = null; ytBox.replaceChildren(); ytBox.hidden = true; cv.hidden = false; }
 
+    // ноты идут через свою ручку: в чужой мелодии нота может тянуться и минуту, и «стоп» должен её заглушить.
+    // Встроенные, как и раньше, дозвучивают сами
+    let deck = null, deckOwn = false;
+    function hush() {
+      const d = deck;
+      if (!d) return;
+      deck = null;
+      d.gain.setTargetAtTime(0, audio().ctx.currentTime, 0.015);
+      setTimeout(() => d.disconnect(), 200);
+    }
     function voice(ctx, f, t, dur, type, v) {
+      if (ampVoice(ctx, { f, t, dur, kind: type, part: type === 'square' ? 'lead' : 'bass' }, deck)) return;
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = type; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(v, t + 0.01);
       g.gain.setValueAtTime(v, t + Math.max(0.02, dur - 0.05));
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.02);
+      o.connect(g).connect(deck); o.start(t); o.stop(t + dur + 0.02);
     }
     function drum(ctx, kind, t) {
+      if (ampVoice(ctx, { f: null, t, dur: kind === 'k' ? 0.15 : kind === 'h' ? 0.04 : 0.12, kind, part: 'drum' }, deck)) return;
       const { noiseBuf } = audio();
       if (kind === 'k') {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
         g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-        o.connect(g).connect(bus); o.start(t); o.stop(t + 0.16);
+        o.connect(g).connect(deck); o.start(t); o.stop(t + 0.16);
       } else {
         const s = ctx.createBufferSource(); s.buffer = noiseBuf;
         const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = kind === 'h' ? 7000 : 1500;
         const g = ctx.createGain(), d = kind === 'h' ? 0.04 : 0.12;
         g.gain.setValueAtTime(kind === 'h' ? 0.12 : 0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-        s.connect(f).connect(g).connect(bus); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.01);
+        s.connect(f).connect(g).connect(deck); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.01);
       }
+    }
+    // amp:step — в момент, когда восьмую слышно: планировщик работает на 150 мс вперёд, да и колонки отстают
+    const beats = new Set();
+    function beat(ctx, step) {
+      const id = setTimeout(() => { beats.delete(id); busEv.emit('amp:step', step); }, Math.max(0, step.when - ctx.currentTime + Math.min(0.3, ctx.outputLatency || 0)) * 1000);
+      beats.add(id);
     }
     function scheduler() {
       const ctx = audio().ctx, tr = items[cur].t;
       const sp = 60 / tr.bpm / 2;               // длительность восьмой
+      // таймер проспал (вкладка спала): не догоняем пулемётом, а входим в такт там, где мелодия была бы сейчас
+      const late = ctx.currentTime - nextT;
+      if (late > 0.1) { const n = Math.ceil((late + 0.05) / sp); nextT += n * sp; step += n; }
       while (nextT < ctx.currentTime + 0.15) {
         const iL = step % tr.L.len, iB = step % tr.B.len;
         const l = tr.L.ev[iL], b = tr.B.ev[iB];
@@ -215,8 +258,10 @@ registerApp({
         const d1 = dr[(step * 2) % dr.length], d2 = dr[(step * 2 + 1) % dr.length];
         if (d1 !== '.') drum(ctx, d1, nextT);
         if (d2 !== '.') drum(ctx, d2, nextT + half);
+        const d = d1 + d2;
+        beat(ctx, { when: nextT, step, dur: sp, kick: d.includes('k'), snare: d.includes('s'), hat: d.includes('h'), lead: l ? l.f : null, bass: b ? b.f : null, title: tr.title });
         nextT += sp; step++;
-        if (step >= tr.L.len * 3) { select((cur + 1) % tracks.length); restart(); return; }    // трек играет 3 круга
+        if (step >= tr.len * 3) { const m = mates(cur); select(m[(m.indexOf(cur) + 1) % m.length]); restart(); return; }    // трек играет 3 круга
       }
     }
     function play() {
@@ -232,21 +277,78 @@ registerApp({
           titleEl.firstChild.textContent = `📻 ${it.st.title} молчит. Попробуй другую станцию ***`;
         });
       } else if (it.kind === 'yt') ytStart(it.st);
-      else sched = setInterval(scheduler, 25);
+      else if (it.kind === 'buffer') bufStart(ctx, it);
+      else { deck = ctx.createGain(); deck.connect(bus); deckOwn = !it.sec; sched = setInterval(scheduler, 25); }
       btnPlay.textContent = '⏸'; btnPlay.setAttribute('aria-label', 'Пауза');
       clearTimeout(pawT); pawT = setTimeout(() => { if (playing) showPaw(); }, 2500);
       unlock('dj');
       requestAnimationFrame(showCur);
       viz();
+      tell();
     }
     function stop() {
+      const was = playing;
       playing = false; clearInterval(sched); cancelAnimationFrame(raf);
+      beats.forEach(clearTimeout); beats.clear();
+      bufStop();
+      if (!deckOwn) hush();
       clearTimeout(pawT); pawBtn.hidden = true;
       if (!audioEl.paused || audioEl.src) { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); }
       if (ytFrame) ytStop();
       btnPlay.textContent = '▶'; btnPlay.setAttribute('aria-label', 'Играть');
       timeEl.textContent = '00:00'; drawBars(null);
+      if (was) tell();
     }
+
+    // ---- своя запись гостя (amphub.playBuffer): файл живёт только в памяти, пока открыто окно
+    let bufOff = null;
+    function bufStart(ctx, it) {
+      const src = ctx.createBufferSource();
+      src.buffer = it.buf;
+      let link = null;
+      try { link = it.chain?.(ctx) || null; } catch (e) { console.warn('ЧипАмп: фильтр записи не собрался, играю без него', e); }
+      src.connect(link ? link.input : bus); link?.output.connect(bus);
+      t0 = ctx.currentTime - it.at;
+      src.onended = () => stop();
+      src.start(0, it.at);
+      bufOff = () => {
+        src.onended = null;
+        try { src.stop(); src.disconnect(); link?.output.disconnect(); link?.dispose?.(); } catch (e) { console.warn('ЧипАмп: фильтр записи не разобрался', e); }
+      };
+    }
+    function bufStop() { const f = bufOff; bufOff = null; f?.(); if (guest?.buf) guest.at = 0; }
+    // пауза: запись помнит место, мелодии и эфир, как и раньше, начинаются заново
+    function pause() {
+      const it = items[cur], at = it.kind === 'buffer' ? audio().ctx.currentTime - t0 : 0;
+      stop();
+      if (at > 0 && at < it.buf.duration) { it.at = at; timeEl.textContent = fmt(at); }
+    }
+
+    // ---- связь с js/wow/amphub.js
+    function now() {
+      const it = items[cur], kind = it.kind;
+      return { playing, kind, title: kind === 'chip' ? it.t.title : kind === 'buffer' ? it.title : it.st.title,
+        time: playing ? Math.max(0, audio().ctx.currentTime - t0) : it.at || 0,
+        duration: kind === 'chip' ? chipLen(it.t) : kind === 'buffer' ? it.buf.duration : null };
+    }
+    function tell() { busEv.emit('amp:state', now()); }
+    const playGuest = it => { stop(); hush(); guest = it; items = build(); cur = items.indexOf(it); renderList(); play(); };
+    const drv = {
+      node: () => bus, now, stop,
+      playTrack(t) {
+        // такая мелодия уже есть в списке — включаем её на своём месте
+        const i = items.findIndex(x => x.kind === 'chip' && x !== guest && ['title', 'bpm', 'lead', 'bass', 'drums'].every(k => x.t[k] === t[k]));
+        if (i >= 0) { stop(); hush(); select(i); restart(); } else playGuest({ kind: 'chip', sec: GUEST, t: chip(t), key: 'guest' });
+      },
+      playBuffer(buf, { title, chain }) { playGuest({ kind: 'buffer', sec: GUEST, buf, title, chain, at: 0, key: 'guest' }); },
+    };
+    const offTracks = busEv.on('amp:tracks', () => {
+      const key = items[cur].key;
+      items = build();
+      const i = items.findIndex(x => x.key === key);
+      if (i < 0) { stop(); cur = 0; } else cur = i;        // играющую мелодию убрали из списка
+      renderList();
+    });
     function restart() { stop(); renderList(); play(); }
     function go(d) { select((cur + d + items.length) % items.length); if (playing) restart(); else renderList(); }
 
@@ -279,7 +381,7 @@ registerApp({
       raf = requestAnimationFrame(viz);
     }
 
-    btnPlay.addEventListener('click', () => (playing ? stop() : play()));
+    btnPlay.addEventListener('click', () => (playing ? pause() : play()));
     range.addEventListener('input', () => {
       vol = +range.value; store.set('ampVol', vol);
       if (bus) bus.gain.value = vol;
@@ -288,8 +390,9 @@ registerApp({
     });
     const offMute = busEv.on('muted', () => { if (ytFrame) ytSync(); });
     renderList();
+    ampAttach(drv);
     requestAnimationFrame(() => drawBars(null));
     audioEl.addEventListener('error', () => { if (playing && items[cur].kind === 'radio') titleEl.firstChild.textContent = `📻 ${items[cur].st.title} не отвечает. Попробуй другую станцию ***`; });
-    return () => { offMute(); stop(); try { radioSrc?.disconnect(); bus?.disconnect(); analyser?.disconnect(); } catch { /* */ } };
+    return () => { offMute(); offTracks(); stop(); ampDetach(drv); try { radioSrc?.disconnect(); bus?.disconnect(); analyser?.disconnect(); } catch { /* */ } };
   },
 });

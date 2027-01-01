@@ -1,0 +1,19 @@
+
+
+export const TALK = {
+  dust: { hunt: 'Silent to the very end. Strikes two seconds before the hammer.', bid: ['I\'ve been here a while.', 'I was posing as dust.', 'Surprise.'], pass: ['…fine.'], win: ['Sometimes it pays not to rustle.', 'Two seconds. All I need.'] },
+  tihiy: { hunt: 'Bids once. Will not explain further.', bid: ['…', 'Mine.'], pass: ['…'], win: ['…', 'Yep.'] },
+  hot: { hunt: 'Every "outbid" winds him up.', bid: ['THAT\'S MINE!', '99 degrees and climbing!', 'More!', 'Who did that?!', 'I\'m not backing down!', 'I\'m about to boil over!'], pass: ['I\'m throttling.', 'That\'s it, thermal shutdown.'], win: ['Cooling down. Taking it home.', 'Mine! Wait, what is it?'] },
+  samodel: { hunt: 'Bids in bursts. Will most likely drill a hole in it.', bid: ['Ooh, plenty of places to drill.', 'I\'ll go higher, my drill\'s getting cold.', 'How thick is it?'], pass: ['Fine, I\'ll drill my own.', 'I\'ll make one out of a ruler.'], win: ['I\'ll make it a neat little hole.', 'Wake up, drill bit.'] },
+  newbie: { hunt: 'First auction ever. Clicks everything.', bid: ['What did I just click?', 'That\'s a good deal, right? Right?', 'Oops.'], pass: ['Mom says that\'s enough.', 'That was my lunch money.'], win: ['I won! What did I win?', 'Does it come with a manual?'] },
+  kabel: { hunt: 'Bids the exact increment. Will not give up a cable.', bid: ['One increment. Exactly.', 'I\'ll route it nicely.', 'I\'ve already labeled a spot for it.', 'And a zip tie on top.'], pass: ['Doesn\'t fit in the cable tray.', 'Unplugging myself.'], win: ['Gets a label and its own hook.', 'One more for the "might need it someday" box.'] },
+  lamp: { hunt: 'Collects antiques. Bids without hurry.', bid: ['I remember these. They had soul.', 'These used to cost more.', 'Runs nice and warm. Worth having.', 'Had one. Gave it away. Regret it.'], pass: ['The memories I get to keep for free.', 'These used to cost less, too.'], win: ['It\'s going next to the Pentium.', 'Let\'s go home, old girl.'] },
+  floppy: { hunt: 'Buys anything you can write data to.', bid: ['If it fits on a floppy, I\'m in.', 'Plus 1.44 on top.', 'Has it got a write-protect tab?'], pass: ['Disk full.', 'Please insert another bidder.'], win: ['Saved. Disk 1 of 9.', 'Into the little box you go.'] },
+  doubt: { hunt: 'Thinks long. Bids short.', bid: ['Allegedly.', 'Bidding under protest.', 'What\'s the appraisal methodology?'], pass: ['This price is unproven.', 'Source for that price?'], win: ['It goes on the shelf, citations attached.', 'Well, at least something got confirmed.'] },
+  dacha: { hunt: 'Everything ends up in the garden.', bid: ['It\'ll come in handy in the garden.', 'Stick it in the ground and it\'ll do.', 'The tomatoes will love it.'], pass: ['Cucumbers are cheaper.', 'Gotta go, the beans need watering.'], win: ['Into the trunk and off to the veggies!', 'I\'ll tie it to the greenhouse.'] },
+  sleepy: { hunt: 'Rarely wakes up. Bids without looking.', bid: ['Hm? Yeah. Bid.', 'I wasn\'t asleep.'], pass: ['Zzzzz…', 'Wake me when it\'s cheaper.'], win: ['For me? What did I ask for?', 'Just leave it by the bed.'] },
+  sweet: { hunt: 'Trying not to spill. Bids with a mug in hand.', bid: ['One hand for bidding, one for the tea.', 'And two sugars on top.'], pass: ['Tea\'s cold, I\'m out.', 'Oops. Keyboard. Again.'], win: ['Goes perfectly with tea!', 'I\'ll wipe it down and take it.'] },
+  wind: { hunt: 'Buys anything that blows.', bid: ['It\'ll go on intake.', 'I feel a draft of savings.'], pass: ['Blown away.', 'The wind has changed.'], win: ['This makes eight.', 'I\'ll hold the side panel on later.'] },
+  prince: { hunt: 'Offers bolts. The register won\'t take them.', bid: ['I offer 400,000 bolts!', '500,000 bolts and eternal friendship!', 'Installments? In bolts?'], pass: ['My late uncle would have left more.'], win: ['It cannot be.'] },
+};
+export const BOLTS_NOTE = 'bid rejected: bolts are not a currency';

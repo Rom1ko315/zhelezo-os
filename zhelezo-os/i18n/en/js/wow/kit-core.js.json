@@ -1,0 +1,9 @@
+[
+{"ru": "Тебе прислали кассету.", "en": "Someone sent you a tape."},
+{"ru": "Тебе прислали картридж.", "en": "Someone sent you a cartridge."},
+{"ru": "Тебе прислали страничку.", "en": "Someone sent you a homepage."},
+{"ru": "Тебе прислали дискету.", "en": "Someone sent you a floppy."},
+{"ru": "Тебе прислали мир на дискете.", "en": "Someone sent you a world on a floppy."},
+{"ru": "плохой тип ссылки: ${type}", "en": "bad link type: ${type}"},
+{"ru": "Без названия", "en": "Untitled"}
+]
