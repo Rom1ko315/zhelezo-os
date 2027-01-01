@@ -15,6 +15,8 @@
 
 По-русски: [включить ЖелезоOS][demo]
 
+**No sign-up, no account, nobody watching.** Sit down and play: IronOS never asks who you are. Your progress saves itself in your own browser and stays there, because there is simply no server that collects players' data. Want a backup, or moving to another device? Write your whole world to a [floppy](#a-floppy-with-your-whole-world): it is an ordinary picture file, and it is yours to keep. [The fine print, in plain words](#security-and-privacy).
+
 > **About this project.** IronOS was conceived as a website on a real web server, not as a page on GitHub. It ran on its own domain: a small Linux server with nginx in front and a Python backend behind it. Server-tan felt that machine's actual CPU, memory, network and temperature, and every visitor shared one Server-tan, one guestbook, one hall of fame and one gallery, and saw the cursors of the other guests live.
 >
 > It was also an experiment: a way to find out what Claude Code and the current models, Claude Opus 5.5 and Claude Fable 5.2, can actually do. Later the project was frozen and reworked into the showcase you see here, so that it could live on GitHub as an exhibit of what Claude Code is capable of. GitHub Pages only serves files, so the server's part is now simulated right in your browser. The backend is still in the repository, and [The showcase and the live server](#the-showcase-and-the-live-server-what-changed) explains what changed. In January 2027 the frozen project got a big update, 2.0 "Magic Smoke", and right after it 2.1 "Working apt" and 2.2 "Server-tan's Laptop": see what's new [in 2.2](#whats-new-in-22), [in 2.1](#whats-new-in-21) and [in 2.0](#whats-new-in-20).
@@ -644,6 +646,16 @@ JS and CSS were cached for five minutes, so at any moment a guest could hold a m
 
 ### Security and privacy
 
+**The showcase on GitHub Pages has no accounts, no analytics, no ads and no cookies of its own.** Progress, your nickname, notes and files stay in your browser. What does come from elsewhere:
+
+- the page itself is served by GitHub Pages, and its fonts come from Google Fonts;
+- Radio Paradise and Claude FM (YouTube) connect only when you switch them on;
+- `git` in the terminal goes to GitHub only after you agree.
+
+Like any website, these services see your IP address. IronOS sends them nothing about you or your game.
+
+How it was on the live server:
+
 - Nowhere in the API is guest input executed: every action comes from an allow-list, numbers are range-checked, links are rejected.
 - Free text existed only in the guestbook (up to 300 characters) and in drawing titles (up to 24). The frontend renders it as text.
 - Rate limits sat at two levels: in nginx and in the backend.
@@ -651,7 +663,7 @@ JS and CSS were cached for five minutes, so at any moment a guest could hold a m
 - About a guest, the server knew a nickname hash and a country code. The diary and the atlas kept daily numbers only.
 - Mail, quests, jobs, your files, benchmark results and details about the guest's computer were never sent to the server.
 
-The features of 2.0 and 2.1 send nothing anywhere, with one exception:
+The features added since 2.0 send nothing anywhere, with one exception:
 
 - `git` in the terminal downloads public repositories from GitHub. It asks first; GitHub then sees your IP address and which repository you opened. There are no tokens or passwords, nothing is uploaded, and the download stays in your browser.
 - Files from your computer are read by your browser only. Music and photos stay in memory while you need them; a text file becomes a desktop document stored in your browser.
@@ -827,6 +839,8 @@ All characters are fictional. The chiptunes were written for IronOS.
 [<img src="docs/power-on-ru.svg" width="430" alt="▶ Включить ЖелезоOS">][demo]
 
 In English: [power on IronOS][demo-en]
+
+**Без регистрации, без аккаунта, без слежки.** Садись и играй: ЖелезоOS не спрашивает, кто ты. Прогресс сам сохраняется в твоём браузере и там же остаётся, потому что сервера, который собирал бы данные игроков, просто нет. Нужна копия про запас или переезжаешь на другое устройство? Запиши весь свой мир на [дискету](#дискета-со-всем-твоим-миром): это обычный файл-картинка, и хранится он у тебя. [Мелкий шрифт, но простыми словами](#безопасность-и-приватность).
 
 > **О проекте.** ЖелезоOS задумывалась как сайт на настоящем веб-сервере, а не как страница на GitHub. Она работала на собственном домене: небольшой сервер на Linux, впереди nginx, за ним бэкенд на Python. Сервер-тян чувствовала настоящие процессор, память, сеть и температуру этой машины, а все посетители делили одну Сервер-тян, одну гостевую книгу, один зал славы и одну галерею и видели курсоры других гостей вживую.
 >
@@ -1455,6 +1469,16 @@ JS и CSS кешировались на пять минут, поэтому у �
 
 ### Безопасность и приватность
 
+**У витрины на GitHub Pages нет аккаунтов, аналитики, рекламы и своих кук.** Прогресс, ник, заметки и файлы остаются в твоём браузере. Что всё-таки приходит со стороны:
+
+- саму страницу раздаёт GitHub Pages, а шрифты к ней — Google Fonts;
+- Radio Paradise и Claude FM (YouTube) подключаются, только если включить их самому;
+- `git` в терминале обращается к GitHub только после твоего согласия.
+
+Как и любой сайт, эти сервисы видят твой IP-адрес. Ничего о тебе и твоей игре ЖелезоOS им не передаёт.
+
+Как было на живом сервере:
+
 - В API нет места, где ввод гостя исполняется: все действия из белых списков, числа проверяются по диапазонам, ссылки отклоняются.
 - Свободный текст был только в гостевой (до 300 символов) и в названиях рисунков (до 24). Фронтенд выводит его как текст.
 - Ограничения частоты стояли на двух уровнях: в nginx и в бэкенде.
@@ -1462,7 +1486,7 @@ JS и CSS кешировались на пять минут, поэтому у �
 - О госте сервер знал ник-хеш и код страны. Дневник и атлас хранили только суточные числа.
 - Почта, квесты, заказы, свои файлы, результаты тестов и сведения о компьютере гостя на сервер не отправлялись.
 
-Новинки 2.0 и 2.1 никуда ничего не отправляют, кроме одного случая:
+Всё добавленное начиная с 2.0 никуда ничего не отправляет, кроме одного случая:
 
 - `git` в терминале скачивает открытые репозитории с GitHub. Сначала он спрашивает; после согласия GitHub видит твой IP-адрес и то, какой репозиторий ты открыл. Токенов и паролей нет, наружу ничего не выгружается, скачанное лежит в твоём браузере.
 - Файлы с компьютера читает только твой браузер. Музыка и фото живут в памяти, пока нужны; текстовый файл становится документом на столе и хранится в браузере.
