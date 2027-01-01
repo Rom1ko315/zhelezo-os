@@ -199,7 +199,7 @@ The browser can forget everything. A floppy can't: **Drive A: → Save my progre
 ![A floppy disk with the guest's progress on it](docs/screenshots/en-floppy.jpg)
 
 - **Two layers.** A chunk inside the PNG carries everything, losslessly. A pattern on the label carries the core of your progress and survives the picture being recompressed, like a photo sent through a messenger. The pattern uses Reed–Solomon error correction.
-- **How it was tested.** By simulation: JPEG, downscaling, forwarding twice, cropped margins, a stain in the middle, rotation. A real Telegram round trip has not been tested. To get everything back, send it as a file.
+- **How it was tested.** By simulation: JPEG, downscaling, forwarding twice, cropped margins, a stain in the middle, rotation. And for real: a floppy went through Telegram with its photo compression, and a world started on a computer opened on a phone. To get everything back, private texts included, send it as a file.
 - **Private texts** (your documents and notes) never go into the pattern, the QR code or the link. They go into the file only, and a checkbox turns that off. Whoever has the file can read them.
 - **Nothing is overwritten blindly.** Before loading you see a card comparing the two worlds, with "Merge" and "Replace" where they differ. The previous world goes to a backup, and "Restore previous world" brings it back.
 - **Several devices, no cloud.** Play on the computer, carry the world to the phone as a floppy, a link or a QR code, then bring it back. If only one side was played, IronOS simply continues it. If both were, the card shows where the last game was and recommends the newer one, but which till to keep is up to you. The time comes from our own site's reply, so a wrong clock on a device doesn't confuse it; offline, the card says the time is approximate.
@@ -1010,7 +1010,7 @@ In English: [power on IronOS][demo-en]
 ![Дискета с прогрессом гостя](docs/screenshots/ru-floppy.jpg)
 
 - **Два слоя.** Блок внутри PNG несёт всё, без потерь. Узор на этикетке несёт ядро прогресса и переживает пережатие картинки, как фото в мессенджере. В узоре коды Рида–Соломона.
-- **Как проверяли.** Имитацией: JPEG, уменьшение, двойная пересылка, обрезанные поля, пятно посередине, поворот. Живой Telegram не проверялся. Чтобы вернулось всё, отправляй файлом.
+- **Как проверяли.** Имитацией: JPEG, уменьшение, двойная пересылка, обрезанные поля, пятно посередине, поворот. И вживую: дискета прошла через Telegram со сжатием, а мир, начатый на компьютере, открылся на телефоне. Чтобы вернулось всё, вместе с личными текстами, отправляй файлом.
 - **Личные тексты** (твои документы и заметки) в узор, QR-код и ссылку не попадают никогда. Только в файл, и это отключается галочкой. Кому достался файл, тот их прочтёт.
 - **Вслепую ничего не затирается.** Перед загрузкой показывается карточка с двумя мирами, а если они разошлись — выбор «Объединить» или «Заменить». Прежний мир уходит в резерв, и «Вернуть как было» его возвращает.
 - **Несколько устройств без облака.** Поиграл на компьютере, унёс мир на телефон дискетой, ссылкой или QR-кодом, принёс обратно. Если играли только на одном, ЖелезоOS просто продолжит. Если на обоих, карточка покажет, где играли позже, и посоветует более свежий мир, но какую кассу оставить, решаешь ты. Время берётся из ответа нашего же сайта, поэтому сбитые часы устройства не путают; без сети карточка честно скажет, что время неточное.
