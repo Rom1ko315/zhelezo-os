@@ -7,7 +7,7 @@
 
 **🇬🇧 English** · [🇷🇺 Русский](#ru)
 
-![The IronOS desktop: Server-tan's window and the nyash terminal](docs/screenshots/en-desktop.jpg)
+![The IronOS desktop: Server-tan's window, the nyash terminal and Ossie sitting on top of it](docs/screenshots/en-desktop.jpg)
 
 ### [▶ Power on IronOS][demo-en] · [ЖелезоOS по-русски][demo]
 
@@ -61,7 +61,7 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 | Achievements | 69, plus 3 seasonal ones and an ultra-secret one |
 | Music | 9 chiptune tracks and a hidden one, your own tapes from the Studio, 9 internet radio channels, Claude FM |
 | Letters in IronMail | 43 templates |
-| Forum | 55 threads, 310 posts, 21 characters |
+| Forum | 55 threads, 310 posts, 23 characters |
 | IronChat | 24 contacts, 102 quiz questions |
 | Auction | 76 items in the catalog |
 | Screensavers | 4 |
@@ -75,7 +75,7 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 
 "Magic Smoke" has a shop window of its own: **🎁 What's New**, eighteen tiles and a row of smaller buttons below them. Each tile has a live picture and one button that shows the trick at once; whatever it switches on can be switched off from the same place. A returning guest sees the window open by itself, once.
 
-The ideas came from the Gemini Neon model and the owner picked among them. The code, texts and reviews are by Claude Opus 5.6 and Sonnet 5.6, Claude Fable 5.2 walked the site through a guest's eyes, and Codex and Gemini Neon did independent checks.
+The ideas came from the Gemini Neon model and the owner picked among them. The code, texts and reviews are by Claude Opus 5.6 and Sonnet 5.6, Claude Fable 5.2 walked the site through a guest's eyes and helped design the shop and Calculator-tan, and Codex and Gemini Neon did independent checks.
 
 **Ossie, the OS herself.** A small 2D figure with a mouse cursor for a cowlick, a floppy slot in her hoodie and a power cord for a tail. She sits on windows, hangs on when you reach for the close button, holds down a minimised window so it doesn't run away, and answers kicks, thunder and floppies. She shares a wardrobe with Server-tan, and dresses for winter by the calendar and the weather outside the data centre. She is drawn in code: about 34 KB compressed, no images, nothing running while the tab is hidden. Off switch in Control Panel. The idea of a figure living on the edge of a window comes from [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles) (MIT); no code or art was taken.
 
@@ -85,13 +85,21 @@ The ideas came from the Gemini Neon model and the owner picked among them. The c
 
 ![IronOS inside a beige monitor on a desk](docs/screenshots/en-monitor.jpg)
 
-**3D bench with a thermal camera.** A tower you can spin, open and poke part by part. The thermal view shows where it runs hot and where the air goes, and a heavy graphics card sags until you give it a support. Your build from the Repair Bench can be put on it.
+**3D bench with a thermal camera.** A tower you can spin, open and poke part by part. The thermal view shows where it runs hot and where the air goes, and a heavy graphics card sags until you give it a support. It opens inside the Repair Bench: look at your own build there, or put an example on your bench with one button.
 
 ![The 3D bench in thermal view](docs/screenshots/en-3d-bench.jpg)
 
 **Oscilloscope.** A green-phosphor lab instrument that draws real stereo audio: the left channel moves the beam along X, the right along Y. Server-tan's face is two sounds, and she blinks. There is also a signal generator, a view of what ChipAmp is playing and a table of sick boards to probe.
 
 ![Server-tan's face drawn by sound on the oscilloscope](docs/screenshots/en-scope.jpg)
+
+**The Repair Bench went 3D, and got a shop**
+
+- **Repairs and PC building in 3D.** Parts fly into a real case, cables plug in with a click, and when a build fails the camera zooms in on the culprit. [More](#the-repair-bench)
+- **Your own shop.** Build PCs to sell, haggle with the regulars from the forum, handle warranty returns. [More](#your-own-shop)
+- **Calculator-tan.** An anti-calculator with a tsundere temper. Ask her to add up the price of your build and see what happens.
+
+![A finished build on the 3D bench and Calculator-tan refusing to add up its price](docs/screenshots/en-pc-build.jpg)
 
 **Troublemaking at the desk**
 
@@ -339,6 +347,8 @@ Next to the job board you can build PCs to sell. You buy the parts from Palych w
 - **Warranty.** Some builds come back. You open the case, look for evidence and decide: fix it, refund it or refuse.
 - **Reviews** appear on the forum and affect how much people are willing to pay.
 
+![Haggling in the shop: Quiet Resistor asks which PSU is inside](docs/screenshots/en-shop.jpg)
+
 A bad sale can eat your fee, never the washers you put into parts. The buyers are simulated, and nothing leaves your browser.
 
 ### Washers and the Swap Meet
@@ -393,7 +403,7 @@ IronNavigator is a browser with an address bar, bookmarks, history and a dial-up
 **The Ironheads Forum** is a parody of a mid-2000s forum: a gradient header, a search that has been broken since 2009, a marquee with the rules, signatures under posts, "Powered by phpBolt 2.0.6".
 
 - **Sections:** Announcements, Repairs & Troubleshooting, Classifieds, The Lounge, Shop Talk, Forum Polls and the closed Inner Circle.
-- **Characters:** 21 members, each with a voice. The tired moderator Seasoned_Senpai, Quiet_Resistor who answers with three dots, Cable_Manager and his faith in blue electrical tape, Redeye who sleeps while it compiles, MacGyver_2006 with his drill, and others.
+- **Characters:** 23 members, each with a voice. The tired moderator Seasoned_Senpai, Quiet_Resistor who answers with three dots, Cable_Manager and his faith in blue electrical tape, Redeye who sleeps while it compiles, MacGyver_2006 with his drill, and others.
 - **The quest board** in the sticky thread shows the guest's progress on everything.
 - **"Stuck? Ask the Forum."** The guest starts a thread by choosing where they are stuck. The members answer in escalating steps: first a nudge, clearer after a bump, then almost direct. Only the guest can see the thread.
 - **The forum reacts to the guest.** After every repair, build or quest a thread appears in which customers and members discuss the tech by nickname. Unread threads carry a "NEW" badge.
@@ -636,7 +646,7 @@ The first version fits almost entirely into November 2026; the big update came i
 | 11–12 November | **1.6.** Custom builds. The English version, IronOS |
 | 20 November | Your own files on the desktop |
 | 10 December | **1.7 "Showcase".** The project was frozen and published on GitHub: a standalone mode with no server, generated filler content, nine Radio Paradise channels instead of twenty stations, open source code |
-| January 2027 | **2.0 "Magic Smoke".** Eighteen new things on the "What's New" window: the desk monitor, the 3D bench, the oscilloscope, ChipAmp Studio, your own cartridges, IronChat, two sites, floppies with your progress and more |
+| January 2027 | **2.0 "Magic Smoke".** Eighteen new things on the "What's New" window: the desk monitor, the 3D bench, the oscilloscope, ChipAmp Studio, your own cartridges, IronChat, two sites, floppies with your progress and more. Ossie moved in on the desktop. The Repair Bench and PC building went 3D, with your own shop next to them, and Calculator-tan arrived |
 
 ## Spoilers
 
@@ -730,7 +740,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 [🇬🇧 English](#en) · **🇷🇺 Русский**
 
-![Рабочий стол ЖелезоOS: окно Сервер-тян и терминал nyash](docs/screenshots/ru-desktop.jpg)
+![Рабочий стол ЖелезоOS: окно Сервер-тян, терминал nyash и Ося, которая на нём сидит](docs/screenshots/ru-desktop.jpg)
 
 ### [▶ Включить ЖелезоOS][demo] · [IronOS in English][demo-en]
 
@@ -782,7 +792,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 | Достижения | 69, плюс 3 сезонных и одно ультрасекретное |
 | Музыка | 9 чиптюн-треков и один скрытый, свои кассеты из Студии, 9 каналов интернет-радио, Claude FM |
 | Письма в ЖелезоПочте | 43 шаблона |
-| Форум | 55 тем, 310 сообщений, 21 персонаж |
+| Форум | 55 тем, 310 сообщений, 23 персонажа |
 | Железо-Аська | 24 собеседника, 102 вопроса викторины |
 | Аукцион | 76 вещей в каталоге |
 | Заставки | 4 |
@@ -796,7 +806,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 У «Волшебного дыма» есть своя витрина: **🎁 «Новинки»**, восемнадцать плиток и ряд кнопок поменьше под ними. У каждой плитки живая картинка и одна кнопка, которая сразу показывает чудо; всё, что она включает, отсюда же и выключается. Вернувшемуся гостю витрина открывается сама, один раз.
 
-Идеи предложила модель Gemini Neon, отбирал владелец. Код, тексты и ревью — Claude Opus 5.6 и Sonnet 5.6, прогулку по сайту глазами гостя сделал Claude Fable 5.2, независимые проверки — Codex и Gemini Neon.
+Идеи предложила модель Gemini Neon, отбирал владелец. Код, тексты и ревью — Claude Opus 5.6 и Sonnet 5.6, Claude Fable 5.2 прошёл по сайту глазами гостя и помог придумать лавку и Калькулятор-тян, независимые проверки — Codex и Gemini Neon.
 
 **Ося, сама ОС.** Маленькая 2D-фигурка: вихор в виде курсора, щель дисковода на худи, хвост-шнур с вилкой. Сидит на окнах, вцепляется, когда тянешься к крестику, придерживает свёрнутое окно, чтобы не убежало, и отвечает на пинки, грозу и дискеты. Гардероб у неё общий с Сервер-тян, а зимнее она надевает по календарю и погоде за окном дата-центра. Нарисована кодом: около 34 КБ в сжатом виде, без картинок, в скрытой вкладке не делает ничего. Выключается в Панели управления. Идея фигурки, живущей на краю окна, — из [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles) (MIT); код и рисунки не брались.
 
@@ -806,13 +816,21 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 ![ЖелезоOS внутри бежевого монитора на столе](docs/screenshots/ru-monitor.jpg)
 
-**3D-стенд с тепловизором.** Системник, который можно покрутить, вскрыть и потрогать по деталям. Тепловизор показывает, где греется и куда идёт воздух, а тяжёлая видеокарта провисает, пока не подставишь подпорку. На стенд можно поставить свою сборку с Верстака.
+**3D-стенд с тепловизором.** Системник, который можно покрутить, вскрыть и потрогать по деталям. Тепловизор показывает, где греется и куда идёт воздух, а тяжёлая видеокарта провисает, пока не подставишь подпорку. Стенд открывается прямо в Верстаке: там можно осмотреть свою сборку или одной кнопкой забрать пример к себе на стол.
 
 ![3D-стенд в режиме тепловизора](docs/screenshots/ru-3d-bench.jpg)
 
 **Осциллограф.** Лабораторный прибор с зелёным люминофором, который рисует настоящий стереозвук: левый канал водит луч по X, правый по Y. Лицо Сервер-тян — это два звука, и она моргает. Есть ещё генератор, вид того, что играет ЧипАмп, и стол с больными платами под щуп.
 
 ![Лицо Сервер-тян, нарисованное звуком на осциллографе](docs/screenshots/ru-scope.jpg)
+
+**Верстак теперь в 3D, и при нём лавка**
+
+- **Ремонты и сборка ПК в объёме.** Детали влетают в настоящий корпус, кабели подключаются щелчком, а если сборка не запустилась, камера наезжает на виновника. [Подробнее](#верстак-ремонтника)
+- **Своя лавка.** Собирай компьютеры на продажу, торгуйся со знакомыми с форума, разбирайся с гарантией. [Подробнее](#своя-лавка)
+- **Калькулятор-тян.** Антикалькулятор с характером цундере. Попроси её сложить цену сборки и посмотри, что будет.
+
+![Готовая сборка на 3D-столе и Калькулятор-тян, которая отказывается складывать её цену](docs/screenshots/ru-pc-build.jpg)
 
 **Похулиганить за столом**
 
@@ -1060,6 +1078,8 @@ All characters are fictional. The chiptunes were written for IronOS.
 - **Гарантия.** Часть сборок возвращается. Открываешь корпус, ищешь улику и решаешь: чинить, вернуть деньги или отказать.
 - **Отзывы** появляются на форуме и влияют на то, сколько готовы заплатить.
 
+![Торг в лавке: Тихий Резистор спрашивает, какой внутри блок питания](docs/screenshots/ru-shop.jpg)
+
 Плохая продажа может съесть заработок, но не шайбы, вложенные в детали. Покупатели выдуманы, из браузера ничего не уходит.
 
 ### Шайбы и радиорынок
@@ -1114,7 +1134,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 **Форум железячников** — пародия на форум середины двухтысячных: шапка в градиентах, сломанный с 2009 года поиск, бегущая строка с правилами, подписи под сообщениями, «Powered by phpBolt 2.0.6».
 
 - **Разделы:** «Важное», «Ремонт и диагностика», «Барахолка», «Курилка», «Про нашу мастерскую», «Опросы форума» и закрытый раздел «Для своих».
-- **Персонажи:** 21 форумчанин со своим голосом. Усталый модератор Бывалый_Сенпай, Тихий_Резистор, который отвечает многоточием, Кабель_Менеджер с верой в синюю изоленту, Красноглазик, который спит, пока компилируется, Самоделкин_2006 с дрелью и другие.
+- **Персонажи:** 23 форумчанина со своим голосом. Усталый модератор Бывалый_Сенпай, Тихий_Резистор, который отвечает многоточием, Кабель_Менеджер с верой в синюю изоленту, Красноглазик, который спит, пока компилируется, Самоделкин_2006 с дрелью и другие.
 - **Доска квестов** в закреплённой теме показывает прогресс гостя по всем делам.
 - **«Закопался? Спроси форум».** Гость создаёт свою тему, выбрав, где застрял. Форумчане отвечают по нарастающей: сначала намёк, после «апа» яснее, потом почти прямо. Тему видит только сам гость.
 - **Форум реагирует на гостя.** После каждого ремонта, сборки или квеста появляется тема, где клиенты и форумчане обсуждают мастера по нику. Непрочитанное помечено значком «НОВОЕ».
@@ -1357,7 +1377,7 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 | 11–12 ноября | **1.6.** Сборка под заказ. Английская версия IronOS |
 | 20 ноября | Свои файлы на рабочем столе |
 | 10 декабря | **1.7 «Витрина».** Проект заморожен и выложен на GitHub: автономный режим без сервера, генерируемое наполнение, девять каналов Radio Paradise вместо двадцати станций, открытый исходный код |
-| Январь 2027 | **2.0 «Волшебный дым».** Восемнадцать новинок на витрине «Новинки»: монитор на столе, 3D-стенд, осциллограф, ЧипАмп Студия, свои картриджи, Аська, два сайта, дискеты с прогрессом и другое |
+| Январь 2027 | **2.0 «Волшебный дым».** Восемнадцать новинок на витрине «Новинки»: монитор на столе, 3D-стенд, осциллограф, ЧипАмп Студия, свои картриджи, Аська, два сайта, дискеты с прогрессом и другое. На рабочем столе поселилась Ося. Верстак и сборка ПК переехали в 3D, рядом открылась своя лавка, появилась Калькулятор-тян |
 
 ## Спойлеры
 
