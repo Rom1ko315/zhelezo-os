@@ -1,0 +1,15 @@
+[
+{"ru": "после перенаправления нужно имя файла", "en": "a file name is needed after a redirect"},
+{"ru": "перед «${t.o}» нужна команда", "en": "a command is needed before \"${t.o}\""},
+{"ru": "после «${pipe.length ? '|' : op}» нужна команда", "en": "a command is needed after \"${pipe.length ? '|' : op}\""},
+{"ru": "гость", "en": "guest"},
+{"ru": "слишком хитрое выражение", "en": "that expression is too clever"},
+{"ru": "нужен -f или -c, например: cut -d: -f1", "en": "-f or -c is required, for example: cut -d: -f1"},
+{"ru": "на что менять? Например: tr а-я А-Я", "en": "replace with what? For example: tr a-z A-Z"},
+{"ru": "понимаю s/что/на что/g, 3d и -n 1,5p", "en": "I understand s/this/that/g, 3d and -n 1,5p"},
+{"ru": "это не base64", "en": "that's not base64"},
+{"ru": "например: seq 5 или seq 2 2 10", "en": "for example: seq 5 or seq 2 2 10"},
+{"ru": "${x}: не разложить", "en": "${x}: cannot factor"},
+{"ru": "не хватает слов. Справка: man ", "en": "not enough words. Help: man "},
+{"ru": "нужен файл или конвейер: cat файл | ", "en": "need a file or a pipe: cat file | "}
+]

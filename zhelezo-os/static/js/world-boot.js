@@ -23,6 +23,11 @@
 //   zos-try     отметка «новый мир ещё не доказал, что работает»: { s: 'new' | 'go' | 'bad', t, n }. 'go' — гость нажал кнопку питания, n — сколько раз
 //               подряд на этом всё и оборвалось, 'bad' — загрузка при нём встала. Снимается, когда показан рабочий стол. Экран возврата — только на 'bad'
 //               или второй обрыв подряд. Гость ушёл сам (F5, другая вкладка, телефон убрал страницу из памяти) — это не неудача: отметка снова 'new'.
+//   zos-away    «мир в отъезде»: { e: поколение на время сна, was: прежнее, id, at: когда сняли копию, что уехала }. Гость унёс мир на другое устройство и сам
+//               попросил усыпить его здесь, чтобы из одного мира не выросло два. Мир лежит на месте и цел, но никто в zos:* не пишет, пока не разбудят.
+//               Засыпая, меняем и поколение: по нему замолкают все окна, даже с прежним кодом из кеша. Просыпаясь, возвращаем: для родословной ничего не было.
+//               Порядок записей такой, что обрыв между ними оставляет мир бодрым, а отметка чужого поколения убирается при запуске. Ключ вне zos:*,
+//               в дискету и резерв не попадает; загрузка, сброс и возврат резерва дают своё поколение, и она теряет силу сама.
 // ФОРМАТ ПОСЫЛКИ (zos-next и оба zos-backup)
 //   строка JSON { v: 1, id, t, why, n, b, sum, of? }, перевод строки, сжатые данные.
 //   id — номер посылки, он же станет поколением мира; t — когда сделана, мс; why — причина; n — сколько ключей;
@@ -44,7 +49,7 @@
 (function () {
   'use strict';
   if (globalThis.zosWorld) return;
-  const P = 'zos:', EPOCH = 'zos:epoch', TX = 'zos:tx', NEXT = 'zos-next', PET = 'zos:world', BACKUP = 'zos-backup', SPARE = 'zos-backup2', TRY = 'zos-try', PROBE = 'zos-probe', DONE = 'zos-done';
+  const P = 'zos:', EPOCH = 'zos:epoch', TX = 'zos:tx', NEXT = 'zos-next', PET = 'zos:world', BACKUP = 'zos-backup', SPARE = 'zos-backup2', TRY = 'zos-try', PROBE = 'zos-probe', DONE = 'zos-done', AWAY = 'zos-away';
   const own = k => k.startsWith(P) && k !== EPOCH && k !== TX;
   const page = typeof document === 'undefined' ? null : document;
   const site = /\/web\//.test(location.pathname);                 // страница «паутины», а не сама ЖелезоOS
@@ -135,9 +140,11 @@
   const plan = () => read(NEXT) ?? (read(PET) === '-' ? '-' : null);
   const pending = () => plan() != null;
   // мир сменился или вот-вот сменится: писать нельзя
+  const away = () => { const s = read(AWAY), a = s == null ? null : parse(s); return a && a.e && a.e === epochNow() && !pending() ? a : null; };
   function stale() {
+    if (told) return true;                                       // окно уже сказало, что замолчало: пока оно стояло, мир могли разбудить, поменять и вернуть
     if (epochNow() === epoch && !pending()) return false;
-    if (!told && !frozen && !halted) { told = true; if (site) location.reload(); else alarm(); }       // у страниц «паутины» своей памяти нет: им хватит перечитать мир
+    if (!frozen && !halted) { told = true; if (site) location.reload(); else alarm(); }       // у страниц «паутины» своей памяти нет: им хватит перечитать мир
     return true;
   }
   const writable = () => !frozen && !stale();
@@ -324,8 +331,8 @@
   }
   function alarm() {
     if (!page) return;
-    const show = () => screen('Мир сменился в соседнем окне', ['Там загрузили другой мир или сбросили всё. Здесь остался прежний, и дальше он ничего не записывает, чтобы не затереть новый.',
-      'Перезагрузи страницу, и это окно окажется в том же мире.'], [['Перезагрузить', () => location.reload()]]);
+    const show = () => (away() ? screen('Мир усыпили в соседнем окне', ['Он цел. Пока не разбудишь, в нём ничего не меняется, и это окно тоже больше ничего не записывает.'], [['Перезагрузить', () => location.reload()]]) : screen('Мир сменился в соседнем окне', ['Там загрузили другой мир или сбросили всё. Здесь остался прежний, и дальше он ничего не записывает, чтобы не затереть новый.',
+      'Перезагрузи страницу, и это окно окажется в том же мире.'], [['Перезагрузить', () => location.reload()]]));
     if (page.documentElement) show(); else setTimeout(show, 0);
   }
   // Модули не должны начаться вовсе. window.stop() здесь не годится: остановленную в <head> страницу Chrome не рисует.
@@ -335,7 +342,7 @@
     const ban = page.createElement('meta');
     ban.setAttribute('http-equiv', 'Content-Security-Policy'); ban.setAttribute('content', "script-src 'none'");
     page.head.append(ban);
-    screen(...what);
+    return screen(...what);
   }
   function trial(due) {
     const m = parse(read(TRY)), tight = applied?.why === 'rescue' && applied.error === 'space';
@@ -379,6 +386,18 @@
     addEventListener('pagehide', left); addEventListener('pageshow', back);
     page.addEventListener('visibilitychange', () => (page.hidden ? left() : back()));
   }
+  function resting(a) {
+    // экран мог провисеть сутки, а мир за это время разбудить или сменить в соседнем окне: кнопка действует, только если всё как было
+    const mine = read(AWAY), act = fn => () => { if (plan() == null && read(AWAY) === mine && epochNow() === a.e && write(EPOCH, a.was || null)) { write(AWAY, null); fn?.(); } location.reload(); };
+    if (site) { const home = location.pathname.replace(/web\/.*$/, ''); halt('Мир в отъезде', ['Он цел и спит. Разбудить его или вставить дискету можно на главной странице ЖелезоOS.'], [['Открыть ЖелезоOS', () => { (globalThis.top || globalThis).location.href = home; }]]); return; }
+    const day = t => new Date(t).toLocaleString(page.documentElement.lang === 'en' ? 'en-GB' : 'ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const back = () => { try { sessionStorage.setItem('zos-load', '1'); } catch { /* приватный режим: окно загрузки гость откроет сам */ } };
+    const box = halt('Мир в отъезде', ['Записка от Сервер-тян: «Уехала на дискете. Вернусь — вставь меня обратно».', `${a.at ? `Уехала копия от ${day(a.at)}. ` : ''}Здесь мир цел и спит: пока не разбудишь, в нём ничего не меняется.`,
+      'Вернулся с того устройства — нажми «Мир вернулся» и вставь дискету или открой ссылку. Дискета потерялась, не открылась или ты передумал — просто разбуди. Только не играй в двух местах сразу.'],
+    [['Мир вернулся: вставить дискету', act(back)], ['Разбудить мир здесь', act()]]);
+    const hint = text => { if (!box.hint) { box.hint = page.createElement('div'); box.hint.style.cssText = 'margin-top:1em;color:#ffe27a'; box.append(box.hint); } box.hint.textContent = text; }, link = () => { if (/^#save=/.test(location.hash || '')) hint('Ссылка с миром уже в адресе. Нажми «Мир вернулся», и я её открою.'); };
+    addEventListener('drop', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) hint('Дискету вижу. Сначала нажми «Мир вернулся», потом брось её ещё раз: спящий мир сам её не прочтёт.'); }); addEventListener('hashchange', link); link();
+  }
   function booted() {
     if (read(TRY) == null || stale()) return;
     write(TRY, null);
@@ -391,6 +410,13 @@
     freeze(on = true) { frozen = on; },                       // окно само сейчас перезагрузится: тревогу в нём не поднимать
     watch(fn) { watcher = fn; }, hear: list => watcher?.(list),
     get halted() { return halted; }, get applied() { return applied; },
+    // at — когда сняли копию, которая уехала. → false: места нет или мир уже не наш, и он не спит. Вышло — окно замолкает и ждёт перезагрузки
+    sleep(at) {
+      if (!writable()) return false; recover(); const id = newId(), e = id + 'z';
+      if (!write(AWAY, JSON.stringify({ e, was: epoch, id, at: at || 0 }))) return false;
+      if (!write(EPOCH, e)) { write(AWAY, null); return false; }
+      frozen = true; return true;
+    }, away,
     seal, unseal, headOf, read, write, room, weigh, reserve, NEXT, BACKUP, SPARE,           // для js/wow/world.js
   };
   // lang.js уже уводит гостя на en/: пусть мир применит та страница
@@ -402,10 +428,13 @@
     if (due == null) { recover(); if (read(SPARE) != null && read(BACKUP) != null) tidy(); }
     epoch = epochNow();
     if (!site && page) trial(due);
+    if (!halted && read(AWAY) != null) { const a = away(); if (a) { frozen = true; if (page) resting(a); } else if (due == null) write(AWAY, null); }      // отметка чужого поколения — про мир, которого здесь уже нет
   }
   // Файл бросили раньше, чем загрузились модули, или на экран в духе BIOS: браузер открыл бы картинку вместо сайта. Дальше файлы ловит js/wow/drop.js
   if (!site) for (const ev of ['dragover', 'drop']) addEventListener(ev, e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
   const look = () => { if (epochNow() !== epoch) stale(); };
+  // замолчавшее окно не должно хрустеть дискетами под экраном
+  for (const ev of ['dragover', 'drop']) addEventListener(ev, e => { if (told) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   // событие может опоздать или потеряться (вкладка спала), поэтому главное — проверка перед каждой записью, а это лишь быстрее
   addEventListener('storage', e => { if (e.key === EPOCH || e.key === null) look(); });
   addEventListener('pageshow', look);

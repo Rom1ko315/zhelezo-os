@@ -41,10 +41,15 @@
 
 
 
+
+
+
+
+
 (function () {
   'use strict';
   if (globalThis.zosWorld) return;
-  const P = 'zos:', EPOCH = 'zos:epoch', TX = 'zos:tx', NEXT = 'zos-next', PET = 'zos:world', BACKUP = 'zos-backup', SPARE = 'zos-backup2', TRY = 'zos-try', PROBE = 'zos-probe', DONE = 'zos-done';
+  const P = 'zos:', EPOCH = 'zos:epoch', TX = 'zos:tx', NEXT = 'zos-next', PET = 'zos:world', BACKUP = 'zos-backup', SPARE = 'zos-backup2', TRY = 'zos-try', PROBE = 'zos-probe', DONE = 'zos-done', AWAY = 'zos-away';
   const own = k => k.startsWith(P) && k !== EPOCH && k !== TX;
   const page = typeof document === 'undefined' ? null : document;
   const site = /\/web\//.test(location.pathname);                 
@@ -135,9 +140,11 @@
   const plan = () => read(NEXT) ?? (read(PET) === '-' ? '-' : null);
   const pending = () => plan() != null;
   
+  const away = () => { const s = read(AWAY), a = s == null ? null : parse(s); return a && a.e && a.e === epochNow() && !pending() ? a : null; };
   function stale() {
+    if (told) return true;                                       
     if (epochNow() === epoch && !pending()) return false;
-    if (!told && !frozen && !halted) { told = true; if (site) location.reload(); else alarm(); }       
+    if (!frozen && !halted) { told = true; if (site) location.reload(); else alarm(); }       
     return true;
   }
   const writable = () => !frozen && !stale();
@@ -324,8 +331,8 @@
   }
   function alarm() {
     if (!page) return;
-    const show = () => screen('World changed in another window', ['Another window loaded a different world or reset everything. This window still has the old one. It will write nothing more, so the new one does not get overwritten.',
-      'Reload the page to bring this window into the same world.'], [['Reload', () => location.reload()]]);
+    const show = () => (away() ? screen('The world was put to sleep in another window', ['It is safe. Nothing in it changes until you wake it up, and this window has stopped saving too.'], [['Reload', () => location.reload()]]) : screen('World changed in another window', ['Another window loaded a different world or reset everything. This window still has the old one. It will write nothing more, so the new one does not get overwritten.',
+      'Reload the page to bring this window into the same world.'], [['Reload', () => location.reload()]]));
     if (page.documentElement) show(); else setTimeout(show, 0);
   }
   
@@ -335,7 +342,7 @@
     const ban = page.createElement('meta');
     ban.setAttribute('http-equiv', 'Content-Security-Policy'); ban.setAttribute('content', "script-src 'none'");
     page.head.append(ban);
-    screen(...what);
+    return screen(...what);
   }
   function trial(due) {
     const m = parse(read(TRY)), tight = applied?.why === 'rescue' && applied.error === 'space';
@@ -379,6 +386,18 @@
     addEventListener('pagehide', left); addEventListener('pageshow', back);
     page.addEventListener('visibilitychange', () => (page.hidden ? left() : back()));
   }
+  function resting(a) {
+    
+    const mine = read(AWAY), act = fn => () => { if (plan() == null && read(AWAY) === mine && epochNow() === a.e && write(EPOCH, a.was || null)) { write(AWAY, null); fn?.(); } location.reload(); };
+    if (site) { const home = location.pathname.replace(/web\/.*$/, ''); halt('The world is away', ['It is safe and asleep. You can wake it up or insert the floppy on the main IronOS page.'], [['Open IronOS', () => { (globalThis.top || globalThis).location.href = home; }]]); return; }
+    const day = t => new Date(t).toLocaleString(page.documentElement.lang === 'en' ? 'en-GB' : 'en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const back = () => { try { sessionStorage.setItem('zos-load', '1'); } catch {  } };
+    const box = halt('The world is away', ['A note from Server-tan: \'Left on a floppy. When I\'m back, pop me in again.\'', `${a.at ? `The copy that left is from ${day(a.at)}. ` : ''}The world here is safe and asleep: nothing in it changes until you wake it up.`,
+      'Coming back from the other device? Press \'The world is back\' and insert the floppy or open the link. Floppy lost, won\'t open, or you changed your mind? Just wake the world up. Only don\'t play in two places at once.'],
+    [['The world is back: insert the floppy', act(back)], ['Wake the world up here', act()]]);
+    const hint = text => { if (!box.hint) { box.hint = page.createElement('div'); box.hint.style.cssText = 'margin-top:1em;color:#ffe27a'; box.append(box.hint); } box.hint.textContent = text; }, link = () => { if (/^#save=/.test(location.hash || '')) hint('The link with your world is already in the address bar. Press \'The world is back\' and I\'ll open it.'); };
+    addEventListener('drop', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) hint('I can see the floppy. Press \'The world is back\' first, then drop it again: a sleeping world can\'t read it.'); }); addEventListener('hashchange', link); link();
+  }
   function booted() {
     if (read(TRY) == null || stale()) return;
     write(TRY, null);
@@ -391,6 +410,13 @@
     freeze(on = true) { frozen = on; },                       
     watch(fn) { watcher = fn; }, hear: list => watcher?.(list),
     get halted() { return halted; }, get applied() { return applied; },
+    
+    sleep(at) {
+      if (!writable()) return false; recover(); const id = newId(), e = id + 'z';
+      if (!write(AWAY, JSON.stringify({ e, was: epoch, id, at: at || 0 }))) return false;
+      if (!write(EPOCH, e)) { write(AWAY, null); return false; }
+      frozen = true; return true;
+    }, away,
     seal, unseal, headOf, read, write, room, weigh, reserve, NEXT, BACKUP, SPARE,           
   };
   
@@ -402,10 +428,13 @@
     if (due == null) { recover(); if (read(SPARE) != null && read(BACKUP) != null) tidy(); }
     epoch = epochNow();
     if (!site && page) trial(due);
+    if (!halted && read(AWAY) != null) { const a = away(); if (a) { frozen = true; if (page) resting(a); } else if (due == null) write(AWAY, null); }      
   }
   
   if (!site) for (const ev of ['dragover', 'drop']) addEventListener(ev, e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
   const look = () => { if (epochNow() !== epoch) stale(); };
+  
+  for (const ev of ['dragover', 'drop']) addEventListener(ev, e => { if (told) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   
   addEventListener('storage', e => { if (e.key === EPOCH || e.key === null) look(); });
   addEventListener('pageshow', look);

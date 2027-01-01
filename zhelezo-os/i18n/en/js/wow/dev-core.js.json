@@ -1,0 +1,10 @@
+[
+{"ru": "отказано: только чтение. Болтик ещё пригодится", "en": "denied: read-only. The bolt may still come in handy"},
+{"ru": "ошибка синтаксиса. Например: SELECT имя, цена FROM детали WHERE цена < 100 ORDER BY цена LIMIT 3", "en": "syntax error. For example: SELECT name, price FROM parts WHERE price < 100 ORDER BY price LIMIT 3"},
+{"ru": "отношение «${m[2]}» не существует. Список таблиц: \\\\dt", "en": "relation '${m[2]}' does not exist. List tables: \\\\dt"},
+{"ru": "не понимаю условие: ${c}", "en": "cannot parse condition: ${c}"},
+{"ru": "столбец «${q[1]}» не существует", "en": "column '${q[1]}' does not exist"},
+{"ru": "столбец «${ag[2]}» не существует", "en": "column '${ag[2]}' does not exist"},
+{"ru": "столбец «${m[4]}» не существует", "en": "column '${m[4]}' does not exist"},
+{"ru": "столбец «${no}» не существует", "en": "column '${no}' does not exist"}
+]

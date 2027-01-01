@@ -952,7 +952,7 @@ test('обычный запуск: ни одной записи и горстк�
   const w = new Win(box), get = w.ctx.localStorage.getItem;
   w.ctx.localStorage.getItem = k => { reads++; return get(k); };
   w.boot();
-  assert.equal(box.writes, 0); assert.ok(reads <= 8, `чтений: ${reads}`);
+  assert.equal(box.writes, 0); assert.ok(reads <= 9, `чтений: ${reads}`);
   assert.equal(w.doc.on.click, undefined);
   // переезд на en/: пусть мир применит та страница
   change(box).$.applyWorld(NEW); box.data.set('zos-lang', 'en');
@@ -1001,10 +1001,34 @@ test('обмен с резервом из окна: миры меняются м
   // передумал трижды подряд: миры меняются местами, лишних посылок не остаётся
   const box = make(); for (const want of [old, NEW, old]) { assert.equal(change(box).$.restoreBackup().ok, true); open(box).world.booted(); assert.deepEqual(box.world(), want); assert.equal(one(box), 1); }
   // где бы резерв ни лежал, его видят, а следующая загрузка вытесняет
-  for (const k of ['zos-backup', 'zos-backup2']) { const away = make(), raw = new Win(away).boot().world.reserve(); away.data.delete('zos-backup'); away.data.delete('zos-backup2'); away.data.set(k, raw); const w = change(away); assert.equal(w.$.backupInfo().reason, 'load'); assert.equal(w.$.applyWorld({ 'zos:coins': '3' }).ok, true); open(away); assert.equal(one(away), 1); same(backupOf(away).map, NEW); w.$.dropBackup(); assert.equal(one(away), 0); }
+  for (const k of ['zos-backup', 'zos-backup2']) { const away = make(), raw = new Win(away).boot().world.reserve(); away.data.delete('zos-backup'); away.data.delete('zos-backup2'); away.data.set(k, raw); const w = change(away); assert.equal(w.$.backupInfo().reason, 'load'); assert.equal(w.$.applyWorld({ 'zos:coins': '3' }).ok, true); open(away); assert.equal(one(away), 1); same(backupOf(away).map, NEW); assert.equal(w.$.dropBackup(), false, 'окно прежнего мира чужой резерв не трогает'); change(away).$.dropBackup(); assert.equal(one(away), 0); }
 });
 test('страница во фрейме передаёт ЖелезоOS свою запись одним списком', () => {
   const box = new Box({ coins: 100 }), os1 = open(box), seen = []; os1.world.watch(x => seen.push(JSON.parse(JSON.stringify(x)).map(y => y[0])));
   const frame = new Win(box, { page: '/web/auction/index.html' }); frame.ctx.parent = os1.ctx; frame.boot(); frame.world.tx(() => ({ coins: 150, auction: { lots: {}, news: [] }, spent: 3 })); assert.deepEqual(seen, [['zos:coins', 'zos:auction', 'zos:spent']]);
   const alone = new Win(box, { page: '/web/auction/index.html' }).boot(); Object.defineProperty(alone.ctx, 'parent', { get() { throw new Error('чужой сайт'); } }); assert.equal(alone.world.set('coins', 1), true);
+});
+test('мир в отъезде: спит во всех окнах, цел до байта, будится и не мешает ни загрузке, ни сбросу', () => {
+  const scr = (w, label) => [...w.doc.documentElement.all()].find(e => e.attrs['aria-label'] === label), press = (w, t) => w.doc.documentElement.button(t).click(), world = w => w.ctx.zosWorld;
+  for (const was of ['', 'поколение7']) {
+    const box = OLD(); if (was) box.data.set('zos:epoch', was); else box.data.delete('zos:epoch'); const before = box.world(), A = open(box), B = open(box), lazy = open(box), shop = open(box, { page: '/web/shop/index.html' }); lazy.asleep = true;
+    assert.equal(world(A).sleep(box.now), true); same(box.world(), before); assert.notEqual(box.data.get('zos:epoch') || '', was, 'поколение другое: замолкают и окна с прежним кодом');
+    for (const [w, n] of [[A, 'своё'], [B, 'соседнее'], [lazy, 'спавшее'], [shop, 'магазин']]) { assert.equal(world(w).set('coins', 999), false, n); assert.equal(world(w).tx(() => ({ coins: 999, spent: 1 })), false, n); }
+    same(box.world(), before, 'мир байт в байт'); assert.ok(scr(B, 'Мир усыпили в соседнем окне')); assert.equal([...B.doc.documentElement.all()].filter(e => e.attrs.role === 'alertdialog').length, 1); assert.equal(shop.reloads, 1); assert.equal(B.load('js/wow/world.js').applyWorld(NEW).ok, false, 'соседнее окно не заменит спящий мир'); assert.equal(B.load('js/wow/world.js').dropBackup(), false);
+    const C = open(box); assert.equal(C.stopped, true); assert.ok(scr(C, 'Мир в отъезде')); const shop2 = open(box, { page: '/web/shop/index.html' }); assert.equal(shop2.stopped, true); assert.ok(shop2.doc.documentElement.button('Открыть ЖелезоOS')); assert.equal(world(shop2).set('coins', 1), false);
+    const stuck = open(box); press(C, 'Разбудить мир здесь'); assert.equal(C.reloads, 1); assert.equal(box.data.has('zos-away'), false); assert.equal(box.data.get('zos:epoch') || '', was, 'поколение вернулось'); same(box.world(), before);
+    const D = open(box); assert.equal(D.stopped, false); assert.equal(world(D).set('coins', 5), true); assert.equal(world(B).set('coins', 7), false, 'застигнутое сном окно само не просыпается'); assert.equal(box.read('coins'), 5);
+    world(D).sleep(0); press(stuck, 'Разбудить мир здесь'); assert.equal(box.data.has('zos-away'), true, 'старая кнопка чужой сон не трогает');
+    const tab = new Map(), E = open(box, { tab }); press(E, 'Мир вернулся'); assert.equal(tab.get('zos-load'), '1'); assert.equal(open(box, { tab }).stopped, false);
+  }
+});
+test('мир в отъезде: обрыв на любой записи, нехватка места, чужая отметка', () => {
+  for (const act of ['sleep', 'wake']) for (let n = 0; n < 4; n++) {
+    const box = OLD(), before = box.world(); if (act === 'wake') open(box).ctx.zosWorld.sleep(1);
+    const w = open(box, { dieAt: n }); try { if (act === 'sleep') w.ctx.zosWorld.sleep(1); else w.doc.documentElement.button('Разбудить мир здесь').click(); } catch { /* окно погибло */ }
+    const next = open(box); same(box.world(), before, `${act} ${n}`); if (next.stopped) next.doc.documentElement.button('Разбудить мир здесь').click(); const last = open(box); assert.equal(last.stopped, false, `${act} ${n}`); assert.equal(last.ctx.zosWorld.set('coins', 3), true); assert.equal(box.data.has('zos-away'), false);
+  }
+  const box = OLD(), A = open(box); A.ctx.zosWorld.sleep(1); const mark = box.data.get('zos-away'), C = open(box); C.doc.documentElement.button('Разбудить').click(); change(box).$.applyWorld(NEW); box.data.set('zos-away', mark);
+  const B = open(box); assert.equal(B.stopped, false); assert.equal(box.data.has('zos-away'), false); assert.equal(B.ctx.zosWorld.set('coins', 3), true);
+  const full = OLD(), F = open(full); full.quota = full.size() + 5; assert.equal(F.ctx.zosWorld.sleep(1), false); assert.equal(full.data.has('zos-away'), false); full.quota = Infinity; assert.equal(F.ctx.zosWorld.set('coins', 4), true);
 });

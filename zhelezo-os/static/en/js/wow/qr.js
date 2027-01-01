@@ -81,6 +81,31 @@ function here() {
 }
 
 
+
+
+const shots = new Map(); let kept = null;                          
+const signOf = kin => S.canon([epoch, kin.t, kin.fp]);
+const taken = id => { const s = shots.get(id); if (s) { kept = s; store.set('shotAt', s); } };
+const lastShot = () => { const s = store.get('shotAt', null); return s && typeof s === 'object' && typeof s.sign === 'string' ? s : kept; };
+const freshShot = async () => { await needDeals(); const s = lastShot(); return s && s.sign === signOf(here().kin) ? s : null; };
+async function moveOut() {
+  const s = lastShot();
+  if (!await freshShot()) {
+    const v = await dialog({ title: s ? 'The copy is out of date' : 'Make a copy first', icon: '🧳', text: s ? `The last copy was made ${when(s.t)}, and there has been some playing here since. Make a fresh one and take that, or the old world will be the one that moves.` : 'What moves is what you take with you. Save the world to a floppy, show the code to your phone or copy the link, then come back here.', buttons: [{ label: '💾 Save to a floppy', value: 1 }, { label: 'Cancel', value: 0 }] });
+    if (v) bus.emit('disk:write', { type: 'save' }); return;
+  }
+  const busy = () => unsaved() && (toast({ icon: '📝', title: 'Finish what you started first', text: 'There is unsaved text or a repair in progress. Finish or close it, make a fresh copy and come back.' }), true);
+  if (busy()) return;
+  const v = await dialog({ title: 'Put the world to sleep here?', icon: '🧳', text: `The floppy, the code and the link are copies: the world is still here too. Play in both places and you will have two worlds, and when they meet only one cash box can stay.\n\nA sleeping world is safe, just closed. Waking it takes one button. Last copy: ${when(s.t)}. Has it already opened on the other device?`, buttons: [{ label: '🧳 It opened, put to sleep', value: 1 }, { label: 'Cancel', value: 0 }] });
+  if (!v || busy()) return;
+  const now = await freshShot(); if (!now || now.sign !== s.sign) return moveOut();      
+  const W = globalThis.zosWorld; if (!W.sleep) return toast({ icon: '🧳', title: 'The site was updated', text: 'Refresh the page and try again.' });
+  if (!W.sleep(now.t)) return toast({ icon: '🧳', title: 'Still awake', text: 'The browser won\'t let me save anything. The world is awake and nothing has changed.' });
+  location.reload();
+}
+bus.on('disk:saved', d => { if (d?.type === 'save') taken(d.id); }); bus.on('world:move', moveOut);
+
+
 function shoot() {
   if (isStale()) throw new Error('the world changed in another window');
   const a = here();
@@ -91,7 +116,8 @@ function shoot() {
   }
   const now = clock.stamp();
   
-  return { W: now.ok ? S.sane(a.W, now.t, clock.skew()) : a.W, kin, id: snapId(), at: now.t, atOk: now.ok, last: a.last };
+  const id = snapId(); shots.set(id, { t: now.t, sign: signOf(kin) }); if (shots.size > 20) shots.delete(shots.keys().next().value);
+  return { W: now.ok ? S.sane(a.W, now.t, clock.skew()) : a.W, kin, id, at: now.t, atOk: now.ok, last: a.last };
 }
 
 
@@ -135,9 +161,10 @@ bus.on('disk:types', list => list.push({
 
 const LINK_BUDGET = 2900;                                          
 async function copyLink() {
-  let ok = false, left = '', big = false;
-  try { const core = S.encodeCore(shoot(), LINK_BUDGET); left = called(core.left); ok = await copyText(shareUrl('save', S.toLink(core.bytes))); } catch (e) { big = e.code === 'big'; console.warn('qr: link could not be built', e); }
-  if (ok) { sfx.notify(); toast({ icon: '🔗', title: 'Your world is on the clipboard', text: `Send the link to yourself, don't post it on the forum: anyone can load your world.${left ? ` Left out: ${left}. Those travel in the floppy file.` : ''}`, ms: 9000 }); }
+  let ok = false, left = '', big = false, id = '';
+  await needDeals();
+  try { const s = shoot(); id = s.id; const core = S.encodeCore(s, LINK_BUDGET); left = called(core.left); ok = await copyText(shareUrl('save', S.toLink(core.bytes))); } catch (e) { big = e.code === 'big'; console.warn('qr: link could not be built', e); }
+  if (ok) { taken(id); sfx.notify(); toast({ icon: '🔗', title: 'Your world is on the clipboard', text: `This is a copy: the world is still here too. Send the link to yourself, not to a forum: anyone could load your world.${left ? ` Left out: ${left}. Those travel in the floppy file.` : ''}`, ms: 9000 }); }
   else if (big) { sfx.error(); toast({ icon: '🔗', title: 'Your world won\'t fit in a link', text: 'A link this long gets torn in half by messengers. Save your world to a floppy: it fits whole.' }); }
   else { sfx.error(); toast({ icon: '🔗', title: 'The link got away', text: 'The clipboard is locked. Save your world to a floppy: it\'s more reliable.' }); }
 }
@@ -149,7 +176,7 @@ function qrSet(everything) {
   
   if (shown && performance.now() - shown.at < 15 * 60000 && shown.key === keyOf(here().kin)) return shown.set;
   const s = shoot(), core = S.encodeCore(s, everything ? 1e6 : Math.max(one, S.coreFloor(s))), codes = S.toCodes(core.bytes, room);
-  shown = { key: keyOf(s.kin), at: performance.now(), set: { left: core.left, codes: codes.map(c => { const i = c[0] === 'q' ? 1 : c.lastIndexOf('-') + 1; return makeQR([{ text: base + c.slice(0, i) }, { digits: c.slice(i) }], { max: 40 }); }) } };
+  shown = { key: keyOf(s.kin), id: s.id, at: performance.now(), set: { left: core.left, codes: codes.map(c => { const i = c[0] === 'q' ? 1 : c.lastIndexOf('-') + 1; return makeQR([{ text: base + c.slice(0, i) }, { digits: c.slice(i) }], { max: 40 }); }) } };
   return shown.set;
 }
 function drawQR(qr, room) {
@@ -177,7 +204,7 @@ const NOUN = {
   localBook: ['guestbook entry', 'guestbook entries', 'guestbook entries'], forumThreads: ['forum thread', 'forum threads', 'forum threads'], records: ['high score', 'high scores', 'high scores'], days: ['diary day', 'diary days', 'diary days'],
   says: ['IronChat line', 'IronChat lines', 'IronChat lines'], mailNew: ['email will be updated', 'emails will be updated', 'emails will be updated'],
 };
-const NAMED = { deskFiles: 'Desktop files', changed: 'Will change', trophies: 'Exhibits', studioTracks: 'Tapes', cartShelf: 'Cartridges' };
+const NAMED = { deskFiles: 'Desktop files', changed: 'Will change', trophies: 'Exhibits', nyashFs: 'Terminal files', nyash: 'Terminal settings', studioTracks: 'Tapes', cartShelf: 'Cartridges' };
 const OTHER = { settings: 'settings', nick: 'nickname', garlandFx: 'tree lights', wearOff: 'wardrobe', pcBuild: 'build on your own bench', pcCables: 'build on your own bench', paintDraft: 'IronPaint drawing', scopeDraw: 'beam drawing', studioDraft: 'Studio draft', cartDraft: 'cartridge draft',
   case3d: 'case on the 3D Bench', crontab: 'cron schedule', dropPoster: 'poster on the wall', termHistory: 'terminal history', pollLocal: 'poll votes', saverKind: 'screensaver', osEpoch: 'era', narod: 'Homepages.iron page', 'icq:me': 'IronChat settings', osEpochTube: 'era',
   buildDrafts: 'custom build drafts', buildNotes: 'customer notes', haggle: 'today\'s haggling', 'icq:day': 'today\'s quiz winnings', sweeps: 'counters', narodHits: 'counters', deskFiles: 'file names' };
@@ -249,6 +276,7 @@ registerApp({
         way('💾', 'Save to a floppy', 'The whole world in one picture. Sent as a file, it brings back everything. Progress survives even being sent "as a photo".', () => bus.emit('disk:write', { type: 'save' }), 'main'),
         h('div', { class: 'wq-two' }, way('📱', 'To your phone', 'QR code: point your camera', () => qr(false)), way('🔗', 'Copy link', 'Message it to yourself', copyLink)),
         h('p', { class: 'wq-hush' }, '🤫 The code and the link carry your till, achievements, records and whatever else fits. Documents, cartridges and the gallery travel by floppy only. Send the link to yourself, not to the forum.'),
+        h('div', { class: 'wq-back' }, h('span', {}, '🧳'), h('p', {}, h('b', {}, 'Already opened your world on another device?'), h('small', {}, 'There is still a copy here. Put it to sleep so you don\'t end up with two worlds.')), btn('I\'m moving', 'lemon', moveOut, 'sm')),
         h('h4', {}, 'Load'),
         h('div', { class: 'wq-load' }, btn('📂 Choose a floppy', 'mint', () => file.click()), file, link, btn('Open', 'sky', paste)),
         h('p', { class: 'muted' }, 'I\'ll show you what changes first. Nothing gets touched until you press the button.'),
@@ -260,7 +288,7 @@ registerApp({
     function qr(everything, at = 0) {
       let set;
       try { set = qrSet(everything); } catch (e) { console.warn('qr: code could not be built', e); sfx.error(); toast({ icon: '📱', title: 'Too big for a code', text: 'Your world is too big even for nine codes. Save it to a floppy.' }); return; }
-      state = { view: 'qr' };
+      state = { view: 'qr' }; taken(shown.id);
       const many = set.codes.length > 1;
       const draw = () => {
         const code = set.codes[at], room = Math.min(560, body.clientWidth - (isNarrow() ? 24 : 48), Math.max(260, innerHeight - 320));
@@ -270,7 +298,7 @@ registerApp({
           h('h3', {}, many ? 'Scan the codes one by one' : 'Point your phone\'s camera here'),
           h('p', {}, many ? 'Any order works. Each code opens IronOS. Power it on, then come back for the next code: the phone remembers what it already has.' : 'The phone will open IronOS, show you which world is coming, and ask whether to load it.'),
           called(set.left) ? h('p', { class: 'wq-note' }, `Not in ${many ? 'the codes' : 'the code'}: ${called(set.left)}. All of that stays here. To move everything, use the floppy file.`) : null,
-          h('div', { class: 'wq-acts' }, !everything && /[mtci]/.test(set.left) ? btn('Show as several codes', 'sky', () => qr(true), 'sm') : null, btn('← Back', 'ghost', home, 'sm')),
+          h('div', { class: 'wq-acts' }, !everything && /[mtci]/.test(set.left) ? btn('Show as several codes', 'sky', () => qr(true), 'sm') : null, btn('🧳 It opened, I\'m moving', 'lemon', moveOut, 'sm'), btn('← Back', 'ghost', home, 'sm')),
           h('small', { class: 'muted' }, 'This is your progress. Don\'t show it to somebody else\'s camera.')));
       };
       draw();
@@ -403,6 +431,7 @@ bus.on('reset', () => setTimeout(refreshSettings, 0));
 
 const safari = () => /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);
 export function init() {
+  try { if (sessionStorage.getItem('zos-load')) { sessionStorage.removeItem('zos-load'); setTimeout(() => open('world'), 600); } } catch {  }
   setTimeout(() => clock.poke(), 1500);                              
   const r = lastApply();
   if (r?.ok) open('world', { done: r });

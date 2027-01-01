@@ -85,7 +85,7 @@ import { crc32, toBase64url, fromBase64url, CodecError } from './codec.js';
 import { cleanTrophies, TROPHY_MAX } from './kit-core.js';
 
 export const SAVE_VERSION = 1, CORE_VERSION = 1;
-export const SCHEMA = 3;                                             
+export const SCHEMA = 4;                                             
 const fail = (code, why) => { throw new CodecError(code, why); };
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const BAD = new Set(['prototype', ...Object.getOwnPropertyNames(Object.prototype)]);      
@@ -108,7 +108,7 @@ export function hash(s) {
 const words = s => s.split(' ');
 export const N = {
   ach: words('boot bios oc_fail feed feed10 pet wake bsod sudo neofetch hacker sweep_win sweep_lose paste paste_bad guestbook konami saver night trash dj oracle explorer shutdown arcade runner cable boss dust hall builder blackscreen artist surfer stress hwinfo fur radar diary mail ram taskkill hydra boltpart quest oc_ok root paw paws fix1 master smoke hexkey flash forum shift2 caramel honest shiftmaster daily streak shop haggle passport heir belt contract exact all'),
-  secretAch: ['cron', 'elite'], seasonAch: ['ny_garland', 'ny_eve', 'ny_snow'],
+  secretAch: ['cron', 'elite', 'keys'], seasonAch: ['ny_garland', 'ny_eve', 'ny_snow'],
   quest: words('head slot rod thread washer'), paws: words('amp paste psu laser'), hexkeys: words('cafe dead b017'),
   repairs: words('power film socket caps brick gpu'), repairs2: words('tea ram fans standoff drill'), seasonal: ['garland'],
   builds: words('b-school b-office b-game b-server b-dusty b-lamp'), rules: words('gpu mark nogpu psu rgb cool ram ssd load g90 eco water hdd'),
@@ -239,6 +239,23 @@ const filled = v => v !== undefined && v !== null && v !== '' && !(Array.isArray
 const hereFull = (a, b, mode) => (!filled(a) ? b ?? a : !filled(b) ? a : here(a, b, mode));      
 const perKey = some((a, b, mode) => ({ ...a, ...(mode === 'newer' || mode === 'empty' ? b : Object.fromEntries(Object.entries(b).filter(([k]) => !Object.hasOwn(a, k)))) }));
 
+
+const HOME_MAX = 60000, whole = fn => ({ cap: Infinity, join(a, b, mode) { if (mode === 'newer' || mode === 'empty') return { list: b ?? a, over: [] }; if (a === undefined || b === undefined || mode === 'older') return { list: a ?? b, over: [] }; return fn(a, b); } });
+const homes = whole((a, b) => {
+  const out = { ...a }, over = [], moved = new Map(), up = k => k.slice(0, k.lastIndexOf('/')), free = k => { const i = k.lastIndexOf('/') + 1, n = copyName(k.slice(i)); let t = k.slice(0, i) + n; for (let q = 2; Object.hasOwn(out, t) || Object.hasOwn(b, t); q++) t = `${k.slice(0, i)}${q} ${n}`; return t; };
+  const put = (k, v, from) => { out[k] = v; if (JSON.stringify(out).length > HOME_MAX || Object.keys(out).length > 200) { delete out[k]; if (typeof v === 'string') over.push(from); } };
+  for (const k0 of Object.keys(b).sort()) {
+    const x = b[k0]; let k = k0; for (let d = up(k0); d; d = up(d)) { if (moved.has(d)) { k = moved.get(d) + k0.slice(d.length); break; } if (typeof out[d] === 'string') { const t = free(d); moved.set(d, t); put(t, { d: 1 }, d); k = t + k0.slice(d.length); break; } }
+    const y = out[k], had = Object.hasOwn(out, k); if (!had) { if (x !== null || !Object.keys(out).some(q => q.startsWith(k + '/'))) put(k, x, k0); continue; } if (same(x, y) || x === null) continue; if (y === null) { delete out[k]; put(k, x, k0); if (!Object.hasOwn(out, k)) out[k] = null; continue; }
+    if (isObj(x)) { if (typeof y === 'string') { const t = free(k); moved.set(k0, t); put(t, x, k0); } continue; }
+    const i = k.lastIndexOf('/') + 1, n = k.slice(0, i) + copyName(k.slice(i)); if (out[n] === x) continue; put(free(k), x, k0);      
+  }
+  return { list: out, over };
+});
+
+const shell = whole((a, b) => { const out = { ...a, env: { ...a.env }, alias: { ...a.alias }, sys: { ...a.sys } }, over = []; for (const s of ['env', 'alias', 'sys']) for (const [k, v] of Object.entries(b[s] || {})) { const was = out[s][k]; if (was !== undefined && !(s === 'sys' && isObj(was) && isObj(v))) continue; out[s][k] = was === undefined ? v : { ...v, ...was }; if (JSON.stringify(out).length > 36000) { if (was === undefined) delete out[s][k]; else out[s][k] = was; over.push(k); } } return { list: out, over }; });
+const packs = whole((a, b) => { const has = { ...a.has }, all = k => [...new Set([...(Array.isArray(a[k]) ? a[k] : []), ...(Array.isArray(b[k]) ? b[k] : [])])]; for (const [k, n] of Object.entries(b.has || {})) has[k] = has[k] === 1 || n === 1 ? 1 : 2; return { list: { ...a, has, hold: all('hold'), ppa: all('ppa'), half: all('half') }, over: [] }; });
+
 const lowWins = game => /^sweeper[1-3]$/.test(game);
 const scores = some((a, b) => {
   const out = { ...a };
@@ -320,6 +337,7 @@ export const KEYS = {
   
   ach: own(PROGRESS, 'a', unionOf(400, N.ach), names(400, N.ach)), secretAch: own(PROGRESS, 'a', unionOf(100, N.secretAch), names(100, N.secretAch)), seasonAch: own(PROGRESS, 'a', unionOf(100, N.seasonAch), names(100, N.seasonAch)),
   quest: own(PROGRESS, 'a', unionOf(40, N.quest), names(40, N.quest)), paws: own(PROGRESS, 'a', unionOf(40, N.paws), names(40, N.paws)), hexkeys: own(PROGRESS, 'a', unionOf(40, N.hexkeys), names(40, N.hexkeys)), opened: own(PROGRESS, 'a', unionOf(200, N.apps), names(200, N.apps)),
+  doors: own(PROGRESS, 'a', some((a, b, mode) => (mode === 'newer' || mode === 'empty' ? b : mode === 'older' ? a : { on: a.on || b.on, wear: [...new Set([...(a.wear || []), ...(b.wear || [])])].sort().slice(0, 30) })), shape({ on: flag, 'wear?': names(30) }), 4),
   questSeen: own(PROGRESS, 'a', or, flag), boltDone: own(PROGRESS, 'a', or, flag), pawLaser: own(PROGRESS, 'a', or, flag), flashed: own(PROGRESS, 'a', or, flag), caramelized: own(PROGRESS, 'a', or, flag),
   boltDate: own(PROGRESS, 'a', some((a, b) => (Math.abs(a - b) < 60000 ? Math.max(a, b) : Math.min(a, b))), stamp), sweeps: own(PROGRESS, 'a', max, count), defrag: own(PROGRESS, 'a', defrag, DEFRAG),
   
@@ -364,6 +382,7 @@ export const KEYS = {
   'icq:room': own(BULK, 'n', room, SAYS), 'icq:pm': own(BULK, 'n', chats, dict(SAYS, 60)),
   'icq:new': own(BULK, 'g', bestMax, dict(count, 60)), 'icq:seen': own(BULK, 'g', unionEach, dict(items(int(0, 1e6), 500), 200)), 'icq:knock': own(BULK, 'g', lastDay, shape({ d: text(20), ids: names(60) })),
   narodHits: own(BULK, 'n', max, count), narod: own(BULK, 'n', hereFull, box(6000)),
+  nyash: own(BULK, 'g', shell, box(80000), 4), aptState: own(BULK, 'g', packs, box(6000), 4), nyashFs: own(BULK, 'n', homes, box(150000), 4),
   crontab: own(BULK, 'n', hereFull, text(20000)), cronLog: own(BULK, 'n', hereFull, items(text(400), 200)), termHistory: own(BULK, 'n', hereFull, items(text(2000), 100)),
 
   
@@ -372,7 +391,7 @@ export const KEYS = {
 
   
   ...Object.fromEntries(words('muted ampSel ampVol arcSel swLevel hwSec hwBench furCfg stressCfg diskColor dropDither dropFx dropGrit crtMonitor crtKnobs scope hwsound studioFloppy weather:on sense:on sense:last sense:said icq:quiz icq:lead '
-    + 'multi:argue cronLast cronMinute lastSeen lastSeenLocal mailBoot fakeDate saveParts saveTexts replicas newsSeen played diskAsked').map(k => [k, machine])),
+    + 'multi:argue cronLast cronMinute lastSeen lastSeenLocal mailBoot fakeDate saveParts saveTexts replicas newsSeen played diskAsked shotAt gitMe').map(k => [k, machine])),
 };
 
 export const FAMILIES = {
@@ -928,7 +947,7 @@ export function toRaw(raw, before, p, { sec }) {
   if (p.stop) fail('version', 'world from a newer IronOS');       
   const out = {}, W = thaw(p.W, sec);
   for (const [k, v] of Object.entries(raw)) if (!specOf(k.slice(4)) || specOf(k.slice(4))[0] === MACHINE) out[k] = v;
-  delete out['zos:lastSeenLocal']; delete out['zos:lastSeen']; delete out['zos:saveParts'];      
+  delete out['zos:lastSeenLocal']; delete out['zos:lastSeen']; delete out['zos:saveParts']; delete out['zos:shotAt'];      
   const keep = (k, v) => {
     const r = raw['zos:' + k], still = r !== undefined && same(p.W[k], before[k]);
     if (still && k !== 'world') return r;                          

@@ -1,0 +1,7 @@
+[
+{"ru": "имя ${k}", "en": "name ${k}"},
+{"ru": "${k}: нет ${q}", "en": "${k}: no ${q}"},
+{"ru": "${c}: и ${who[c]}, и ${k}", "en": "${c}: both ${who[c]} and ${k}"},
+{"ru": "круг ${[...path, q].join(' → ')}", "en": "cycle ${[...path, q].join(' → ')}"},
+{"ru": "${k}: зависимость ${q} спрятана", "en": "${k}: dependency ${q} is hidden"}
+]

@@ -1,0 +1,21 @@
+.drs{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;align-content:center;gap:26px;background:radial-gradient(circle at 50% 42%,#33264e,#0c0815 72%);color:#f6ecff;font:600 15px/1.4 Rubik,sans-serif;text-align:center;cursor:pointer;animation:drs-in .5s both}
+.drs.bye{animation:drs-out .6s both}
+.drs-row{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 18px;max-width:512px;padding:0 14px}
+.drs-d{width:104px;perspective:520px}
+.drs-f{position:relative;height:138px;border:7px solid #6b4a35;border-bottom-width:3px;border-radius:8px 8px 0 0;background:#0a0612;overflow:hidden;box-shadow:0 12px 30px #0009}
+.drs-f::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,#fff6c9,#ffc86b 45%,#ff8fbf);opacity:0;transition:opacity .7s}
+.drs-f>span{position:absolute;inset:0;display:grid;place-items:center;font-size:46px;opacity:0;transform:scale(.5);transition:opacity .5s .2s,transform .6s .2s cubic-bezier(.2,1.6,.5,1)}
+.drs-f>i{position:absolute;inset:0;transform-origin:0 50%;transition:transform .85s cubic-bezier(.4,0,.2,1);border-radius:2px;background:linear-gradient(90deg,#0004,transparent 12%,transparent 88%,#0005),repeating-linear-gradient(90deg,#a8714a 0 22px,#98633f 22px 24px)}
+.drs-f>i::after{content:"";position:absolute;right:9px;top:50%;width:11px;height:11px;border-radius:50%;background:#ffd76b;box-shadow:0 0 0 2px #7a5a1e,0 16px 0 -3px #1b1020}
+.drs-d.on .drs-f>i{transform:rotateY(-108deg)}
+.drs-d.on .drs-f::before{opacity:1}
+.drs-d.on .drs-f>span{opacity:1;transform:none}
+.drs-d.on .drs-f{box-shadow:0 0 44px #ffc86b88}
+.drs-d small{display:block;margin-top:8px;font-size:12px;opacity:.55;transition:opacity .4s}
+.drs-d.on small{opacity:1}
+.drs-cap{min-height:3em;max-width:560px;padding:0 16px;font-size:17px}
+.drs-key{position:absolute;left:0;top:0;font-size:38px;transition:transform .45s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 12px #ffd76b);pointer-events:none}
+@keyframes drs-in{from{opacity:0}}
+@keyframes drs-out{to{opacity:0}}
+@media (max-width:700px){.drs{gap:16px}.drs-row{gap:12px 10px}.drs-d{width:78px}.drs-f{height:108px}.drs-f>span{font-size:34px}.drs-cap{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.drs,.drs.bye,.drs-f>i,.drs-f::before,.drs-f>span,.drs-key{animation:none;transition:none}}

@@ -75,7 +75,7 @@ export function backupInfo() {
   return h && { id: h.id, t: h.t, reason: h.why, keys: h.n, size: raw.length };
 }
 
-export const dropBackup = () => { W.write(W.SPARE, null); return W.write(W.BACKUP, null); };
+export const dropBackup = () => { if (W.stale()) return false; W.write(W.SPARE, null); return W.write(W.BACKUP, null); };
 
 
 export function restoreBackup({ reload = true } = {}) {

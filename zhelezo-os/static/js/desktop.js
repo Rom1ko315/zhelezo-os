@@ -240,7 +240,7 @@ function buildContextMenu() {
     if (onBar && !hasTaskmgr && !own.length) return;
     e.preventDefault();
     const item = (label, fn) => h('button', { type: 'button', role: 'menuitem', onclick: () => { hide(); fn(); } }, label);
-    const walls = questSeen() ? [...WALLS, 'bolts'] : WALLS;
+    const walls = boltHome() ? [...WALLS, 'bolts'] : WALLS;
     if (own.length) menu.replaceChildren(...own.map(x => item(...x)));
     else if (onBar) {
       menu.replaceChildren(

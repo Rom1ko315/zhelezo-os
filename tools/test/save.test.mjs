@@ -29,7 +29,8 @@ const COMPUTED = {
 };
 // Кто трогает хранилище мимо store и хранителя мира, и почему это можно
 const DIRECT = {
-  'js/util.js': 'сам store', 'js/lang.js': 'язык, ключ вне zos:', 'js/local.js': 'сравнивает сырую строку мира', 'js/wow/defrag.js': 'показывает занятое место, только читает', 'js/wow/defrag-core.js': 'то же',
+  'js/wow/git-store.js': 'репозитории в IndexedDB: в сейв не едут, ключей zos: нет',
+  'js/util.js': 'сам store', 'js/lang.js': 'язык, ключ вне zos:', 'js/local.js': 'сравнивает сырую строку мира', 'js/wow/apt-dev.js': 'ncdu: показывает занятое место, только чтение', 'js/wow/defrag.js': 'показывает занятое место, только читает', 'js/wow/defrag-core.js': 'то же',
   'web/auction/main.js': 'чтение', 'web/narod/main.js': 'чтение', 'web/boltik/main.js': 'чтение', 'web/forum/main.js': 'чтение', 'web/forum/season.js': 'чтение', 'web/shop/main.js': 'чтение', 'web/technocats/js/main.js': 'свои ключи tk_*, отдельный сайт',
 };
 const code = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;{}(,])\/\/.*$/gm, '$1');
@@ -98,7 +99,7 @@ test('у каждой строки таблицы есть группа, раз�
   // разделы g, k, n едут только файлом; из остальных в ядро попадает каждый ключ, иначе «пусто» на фото стёрло бы здешнее
   for (const [k, s] of Object.entries(S.KEYS)) {
     if (s[0] === 'машинное' || 'gkn'.includes(s[1]) || s[1] === 'm') continue;
-    const v = [true, 7, 'dust', ['dust'], [], { dust: 7 }, '1'.repeat(1023) + '2', { Новичок: 5 }, [{ id: 'a', t: 'песня', b: 'AAAA' }], [{ id: 'a', t: 1, b: 'AAAA', icon: '🪲', title: 'x', text: '' }], { cpu: 'b1' }, { seed: 7, n: 1, made: 1, sales: 0, clock: 60, next: 90, shelf: [{ id: 1, i: 'b1.mb1.r8.none.hdd.p450.box', c: 200, p: 210, f: 2 }], b: { who: 'vnuk', pc: 1, off: 205, lim: 208, pat: 2 } }, { runner: { score: 5, t: 60 } }, { sect: { got: ['irc'] }, lv: [1] }, { born: 60, seen: 0, sat: 5, love: 5, c: { feeds: 5 } }, { paid: ['gpu'], tour: true }, { done: true, pay: 1, total: 2, streak: 1 }, { day: '2026-12-20', map: { air: 0.9 } }, { d: '2026-12-20', won: 5 }, { lots: { '498000-1': { i: 'modem', b: [[T0, 5]], h: 5 } }, news: [] }, [{ l: '498000-1', i: 'modem', p: 5, t: T0 }], { 'b-lamp': ['psu'] }, { 'b-lamp': { ids: { cpu: 'b1' }, cables: ['atx'] } }]
+    const v = [{ on: true, wear: ['cap'] }, true, 7, 'dust', ['dust'], [], { dust: 7 }, '1'.repeat(1023) + '2', { Новичок: 5 }, [{ id: 'a', t: 'песня', b: 'AAAA' }], [{ id: 'a', t: 1, b: 'AAAA', icon: '🪲', title: 'x', text: '' }], { cpu: 'b1' }, { seed: 7, n: 1, made: 1, sales: 0, clock: 60, next: 90, shelf: [{ id: 1, i: 'b1.mb1.r8.none.hdd.p450.box', c: 200, p: 210, f: 2 }], b: { who: 'vnuk', pc: 1, off: 205, lim: 208, pat: 2 } }, { runner: { score: 5, t: 60 } }, { sect: { got: ['irc'] }, lv: [1] }, { born: 60, seen: 0, sat: 5, love: 5, c: { feeds: 5 } }, { paid: ['gpu'], tour: true }, { done: true, pay: 1, total: 2, streak: 1 }, { day: '2026-12-20', map: { air: 0.9 } }, { d: '2026-12-20', won: 5 }, { lots: { '498000-1': { i: 'modem', b: [[T0, 5]], h: 5 } }, news: [] }, [{ l: '498000-1', i: 'modem', p: 5, t: T0 }], { 'b-lamp': ['psu'] }, { 'b-lamp': { ids: { cpu: 'b1' }, cables: ['atx'] } }]
       .filter(x => { const y = s[3](x); return y !== undefined && S.canon(y) !== '{}' && S.canon(y) !== '{"b-lamp":{}}' && S.canon(y) !== '[]'; }).map(s[3]);
     assert.ok(v.length, `${k}: допиши в тест пример значения, которое проходит проверку`);
     const last = v.at(-1), got = S.decodeCore(S.encodeCore({ W: { [k]: last }, kin: S.cleanKin({}), id: 'x', at: 0 }, 1e6).bytes).W[k];
@@ -917,7 +918,7 @@ test('имя, дописанное в словарь без нового клю�
 });
 // Отпечаток формата каждого поколения: словари, слоты, байты эталонных ядер и поля файла. Формат вырос (имя, слот, флаг, поле, кусок) — отпечаток другой,
 // и тогда поднимай SCHEMA на единицу и ДОПИШИ строку. Править строку уже выпущенного поколения нельзя: старая страница примет новый файл за свой
-const SHAPES = { 1: '1romwu908e5rk5', 2: '0uns6w11gn9yjf', 3: '0ne7bwv0jisctj' };
+const SHAPES = { 1: '1romwu908e5rk5', 2: '0uns6w11gn9yjf', 3: '0ne7bwv0jisctj', 4: '1etuz4c0oos9t4' };
 const shapeOf = X => X.hash(X.canon([X.N, X.PC, gold.cores.map(g => Buffer.from(X.encodeCore({ ...g.world }, 1e6).bytes).toString('hex')), X.packFull(gold.disk.full), X.packFull({ ...gold.cores.at(-1).world })]));
 test('формат вырос — поколение обязано вырасти', async () => {
   assert.equal(shapeOf(S), SHAPES[S.SCHEMA], `формат изменился, а поколение прежнее (${S.SCHEMA}). Подними SCHEMA в save-core.js и допиши сюда ${S.SCHEMA + 1}: '${shapeOf(S)}'`);
@@ -932,4 +933,20 @@ test('лавка едет вместе с кассой: чужая касса н
   // там претензию закрыли и получили 15
   const claim = { id: 1, w: 'hot', i: shelf[0].i, p: 210, g: 10, f: 2, t: 50, d: 60, c: 'oc' }, A = S.clean({ nick: 'я', coins: 300, pcshop: { ...base, shelf: [], back: [claim] } }), a = { W: A, kin: S.mark(S.kinHere(null, 'e', newId), A) }, done = S.decodeCore(E6(S, S.clean({ nick: 'я', coins: 315, pcshop: { ...base, shelf: [] } })), NOW);
   for (const mode of ['replace', 'merge']) { const r = S.plan(a, done, { mode, work: 'there' }); assert.deepEqual([r.W.coins, r.W.pcshop.back || []], [315, []], mode); }
+});
+test('терминал двух миров складывается: файлы по путям, настройки по именам, пакеты вместе', () => {
+  const mk = (W, d, n) => { const w = S.clean(W); return { W: w, kin: S.mark(S.kinHere(null, 'e' + n, newId), w), id: d, at: NOW }; };
+  const A = mk({ nick: 'а', nyashFs: { '~/общий.txt': 'здесь', '~/a': 'A', '/etc/motd': null }, aptState: { has: { git: 1, libnya: 2 }, hold: [], ppa: [], half: [] }, nyash: { env: { X: '1' }, alias: { a: 'ls' }, sys: {} }, doors: { on: true, wear: ['cap'] } }, 'aaaaaaaaaa', 1);
+  const B = mk({ nick: 'б', nyashFs: { '~/общий.txt': 'там', '~/b': 'B', '/etc/motd': 'привет' }, aptState: { has: { htop: 1, libnya: 1 }, hold: [], ppa: ['palych/podval'], half: [] }, nyash: { env: { X: '2', Y: '3' }, alias: { b: 'pwd' }, sys: { rootpw: 5 } }, doors: { on: false, wear: [] } }, 'bbbbbbbbbb', 2);
+  const W = S.plan(A, S.readFull(S.packFull(B)), { mode: 'merge' }).W; assert.deepEqual(W.nyashFs, { '/etc/motd': 'привет', '~/a': 'A', '~/b': 'B', '~/общий.txt': 'здесь', '~/общий (с дискеты).txt': 'там' });
+  assert.deepEqual(W.aptState.has, { git: 1, libnya: 1, htop: 1 }); assert.deepEqual(W.nyash, { env: { X: '1', Y: '3' }, alias: { a: 'ls', b: 'pwd' }, sys: { rootpw: 5 } }); assert.equal(W.doors.on, true);
+  const fat = n => Object.fromEntries(Array.from({ length: 3 }, (_, i) => [`~/${n}${i}`, 'ж'.repeat(18000)])), F = mk({ nyashFs: fat('a') }, 'cccccccccc', 3), G = mk({ nyashFs: fat('b') }, 'dddddddddd', 4), R = S.plan(F, S.readFull(S.packFull(G)), { mode: 'merge' }).W.nyashFs;
+  for (const k of Object.keys(fat('a'))) assert.ok(R[k], 'здешнее не вытеснено'); assert.ok(S.clean({ nyashFs: R }).nyashFs, 'сложенное проходит проверку');
+});
+test('терминал двух миров: что не поместилось — названо, папка и файл с одним именем не мешают, повтор ничего не плодит', () => {
+  let n = 0; const mk = fs_ => { const W = S.clean({ nick: 'я' + n, nyashFs: fs_ }); return { W, kin: S.mark(S.kinHere(null, 'e' + ++n, newId), W), id: 'id' + n, at: NOW }; }, plan = (A, B) => S.plan(mk(A), S.readFull(S.packFull(mk(B))), { mode: 'merge' });
+  const P1 = plan({ '~/f': 'a' }, { '~/f': { d: 1 }, '~/f/x': 'c' }); assert.equal(P1.W.nyashFs['~/f'], 'a'); const dir = Object.keys(P1.W.nyashFs).find(k => P1.W.nyashFs[k].d); assert.equal(P1.W.nyashFs[dir + '/x'], 'c');
+  const P2 = plan(Object.fromEntries(Array.from({ length: 200 }, (_, i) => ['~/' + i, 'х'])), { '~/новый': 'н' }); assert.deepEqual(P2.diff.over.nyashFs, ['~/новый']); assert.equal(Object.keys(P2.W.nyashFs).length, 200);
+  const one = plan({ '~/a.txt': '1' }, { '~/a.txt': '2' }).W.nyashFs, two = plan(one, { '~/a.txt': '2' }).W.nyashFs; assert.deepEqual(two, one); assert.equal(Object.keys(plan(one, { '~/a.txt': '3' }).W.nyashFs).length, 3);
+  const env = k => Object.fromEntries(Array.from({ length: 40 }, (_, i) => [k + i, 'x'.repeat(400)])), W = S.clean({ nyash: { env: env('a'), alias: env('a'), sys: {} } }), Q = S.plan({ W, kin: S.mark(S.kinHere(null, 'q1', newId), W) }, S.readFull(S.packFull({ ...mk({}), W: S.clean({ nyash: { env: env('b'), alias: env('b'), sys: {} } }) })), { mode: 'merge' }); assert.ok(Q.diff.over.nyash.length > 0); assert.ok(S.clean(Q.W).nyash.env.a39);
 });

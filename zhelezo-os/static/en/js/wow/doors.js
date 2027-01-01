@@ -1,0 +1,13 @@
+
+import { h, sleep, reducedMotion } from '../util.js';
+import { tone, noise, sfx } from '../sound.js';
+import { needCss } from '../extra.js';
+
+const ROOMS = [['📋', 'All the orders', 'A heavy key ring. Somebody spent ages putting it together.'], ['🌙', 'Night Shift', 'It smells of tea and flux in here.'], ['🎄', 'Holiday', 'Nobody ever switched off the string lights.'], ['👗', 'Wardrobe', 'Server-tan: "Hey! I\'m changing! …Fine, come in."'], ['🖼️', 'Wallpaper', 'The rolls were standing facing the wall.'], ['🎵', 'Secret track', 'Something was always playing behind this door.'], ['📟', 'Green light', 'A color that wasn\'t on the menu lives here.'], ['🔩', 'The last door', 'This door was hanging on a single bolt. Not a leftover one.']];
+export async function corridor(gone = () => false) {
+  needCss('css/wow-doors.css'); const calm = reducedMotion(), key = h('div', { class: 'drs-key' }, '🗝️'), cap = h('div', { class: 'drs-cap', role: 'status' }, 'Click.'), doors = ROOMS.map(([i, n]) => h('div', { class: 'drs-d' }, h('div', { class: 'drs-f' }, h('span', {}, i), h('i')), h('small', {}, n))), box = h('div', { class: 'drs', tabindex: '0', 'aria-label': 'Click to skip' }, h('div', { class: 'drs-row' }, doors), cap, key);
+  let stop = false; const end = () => { stop = true; }; box.addEventListener('click', end); box.addEventListener('keydown', e => { if (['Escape', 'Enter', ' '].includes(e.key) || (e.ctrlKey && e.key === 'c')) { e.preventDefault(); e.stopPropagation(); end(); } }); box.style.visibility = 'hidden'; document.body.append(box); for (let i = 0; i < 40 && getComputedStyle(box).position !== 'fixed'; i++) await sleep(50); box.style.visibility = ''; box.focus({ preventScroll: true });
+  const wait = async ms => { const t = performance.now() + ms; while (!stop && !(stop = gone()) && performance.now() < t) await sleep(40); }, go = d => { const b = d.getBoundingClientRect(); key.style.transform = `translate(${b.right - 34}px, ${b.top + b.height * 0.38}px) rotate(${calm ? 0 : 40}deg)`; }; go(doors[0]); await wait(900);
+  for (const [i, d] of doors.entries()) { if (stop) break; go(d); await wait(480); if (stop) break; tone(1900, 0.03, { type: 'square', vol: 0.05 }); tone(1300, 0.03, { type: 'square', vol: 0.05 }); await wait(140); d.classList.add('on'); cap.textContent = ROOMS[i][2]; noise(0.5, { vol: 0.03, hp: 300, lp: 900 }); tone(392 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][i] / 12), 0.5, { type: 'triangle', vol: 0.09 }); await wait(calm ? 1100 : 820); }
+  doors.forEach(d => d.classList.add('on')); if (!stop) { cap.textContent = 'Everything\'s open. You still have to walk through it yourself.'; sfx.win?.(); await wait(2600); } box.classList.add('bye'); await sleep(calm || gone() ? 0 : 560); box.remove(); return !stop;
+}

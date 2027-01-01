@@ -43,7 +43,8 @@ export function setDeskText(id, text) {
 function commit() { store.set('deskFiles', files); render(); bus.emit('deskfiles', deskFiles()); }
 function forget(id) {
   fresh();
-  files = files.filter(f => f.id !== id);
+  const was = files; files = files.filter(f => f.id !== id);
+  if (store.set('deskFiles', files) === false) { files = was; render(); return; }      // список не записался — и текст не трогаем
   store.set('deskText:' + id, undefined);                 // undefined убирает ключ
   if (selId === id) selId = null;
   commit();
@@ -430,6 +431,8 @@ export function initDeskFiles() {
     selId = null;
     $$('.dfile.sel').forEach(x => x.classList.remove('sel'));
   });
+  bus.on('deskfiles:drop', id => { if (deskFile(id)) forget(id); });      // rm из терминала (js/wow/nyash-desk.js)
+  bus.on('deskfiles:rename', ({ id, name }) => { fresh(); const f = deskFile(id), was = f?.name; if (!f || clean(name) !== name || taken(name, id)) return; f.name = name; if (store.set('deskFiles', files) === false) { f.name = was; return; } commit(); });
   bus.on('reset', () => { files = load(); selId = null; render(); bus.emit('deskfiles', deskFiles()); });
   // вторая вкладка создала или съела файл
   addEventListener('storage', e => {

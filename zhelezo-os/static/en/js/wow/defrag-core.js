@@ -41,7 +41,7 @@ const L = {
   garlandFx: ['tools', 'How the fairy lights blink', 1], defrag: ['tools', 'Map of this very map', 1],
   nick: ['own', 'What you\'re called', 1], ach: ['own', 'Achievement'], 'tally:oracle': ['own', 'Question for the oracle'], quest: ['own', 'Pocket junk'], questSeen: ['own', 'Note to self'], paws: ['own', 'Oddly shaped dust'], pawLaser: ['own', 'Overexposed sector'],
   hexkeys: ['own', 'Scrap with numbers'], flashed: ['own', 'Sealed sector'], caramelized: ['own', 'Sticky sector'], prince: ['own', 'Sealed envelope'], boltDone: ['own', 'Sector that holds on tight'], boltDate: ['own', 'Date circled in pen'],
-  secretAch: ['own', 'Nameless sector. Move along'], seasonAch: ['own', 'Snowflake in a folder'],
+  secretAch: ['own', 'Nameless sector. Move along'], doors: ['own', 'Something jingled'], shotAt: ['sys', 'When the world had its picture taken', 1], gitMe: ['sys', 'The signature on your commits'], nyash: ['sys', 'Terminal habits', 1], nyashFs: ['docs', 'Your files in the terminal', 1], aptState: ['sys', 'Package list', 1], seasonAch: ['own', 'Snowflake in a folder'],
 };
 export const KNOWN_KEYS = Object.keys(L);
 const REC = { runner: 'Board Runner high score', cable: 'Cable high score', firewall: 'Firewall high score', dust: 'Dust Buster high score', belt: 'Conveyor high score', sweeper1: 'Bad Caps high score', sweeper2: 'Bad Caps high score', sweeper3: 'Bad Caps high score', paste: 'Best thermal paste dab' };

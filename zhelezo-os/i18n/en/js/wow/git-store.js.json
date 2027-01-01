@@ -1,0 +1,6 @@
+[
+{"ru": "~/${to}: в браузере нет места, изменения пока только в этой вкладке. Не закрывай её: унеси коммиты командой git bundle", "en": "~/${to}: the browser is out of space, the changes live only in this tab. Don't close it: take your commits out with git bundle"},
+{"ru": "~/${to}: мир уснул или сменился в соседнем окне, изменения остались только в этой вкладке", "en": "~/${to}: the world fell asleep or changed in another window, the changes live only in this tab"},
+{"ru": "~/${id} изменили или удалили в соседней вкладке. Твоя версия сохранена рядом: ~/${to}", "en": "~/${id} was changed or deleted in another tab. Your version is saved next to it: ~/${to}"},
+{"ru": "~/${id} успели изменить в соседней вкладке, поэтому он не удалён", "en": "~/${id} was changed in another tab in the meantime, so it was not deleted"}
+]

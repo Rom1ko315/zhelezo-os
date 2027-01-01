@@ -114,7 +114,7 @@ function post(alive) {
       line('    The RAM heatspreader is held down by that very bolt. It\'s holding. For luck.', 'hi');
       line('    Profile: DDR5-9000 CL14 [BOLT-MOD]', 'logo');
       unlock('oc_fail');
-      unlock('oc_ok');
+      if (questSeen()) unlock('oc_ok');
     } else if (settings.ram === '9000') {
       line('');
       line('!!! Memory overclock to 9000 MHz failed.', 'bad');

@@ -7,6 +7,7 @@ import { unlock } from '../achievements.js';
 import { fill, needCss } from '../extra.js';
 import { ORDER_IDS, repairsDone, masterRank, KEYS, keysFound, keysDone, flashed, salute, ding, syncAch, applyOs12 } from '../os12.js';
 // 1.3: вторая смена. Её заказы лежат отдельно (os13.js, workshop2.js) и звание мастера не трогают.
+import { allOpen } from '../wow/pass.js';
 import { SHIFT_IDS, SHIFT_NEED, shiftOpen, shiftDone, syncAch13 } from '../os13.js';
 import { ORDERS2 } from './workshop2.js';
 // сезонные заказы: видны только в сезон, на звание и табель не влияют
@@ -476,7 +477,7 @@ const isSeasonal = o => ORDERS3.includes(o);
 const isBuild = o => BUILD_ORDERS.includes(o);
 const isShop = o => o === SHOP || o === SHOP_NEW;
 const isStand = o => o === STAND || isShop(o);               // без клиента, звания и общей кассы
-const unlockedAt = o => (isStand(o) ? true : isBuild(o) ? buildOpen(o) : isSeasonal(o) ? nySeason() : isShift(o) ? shiftOpen() && shiftDone().length >= o.need : repairsDone().length >= o.need);
+const unlockedAt = o => (isStand(o) || allOpen() ? true : isBuild(o) ? buildOpen(o) : isSeasonal(o) ? nySeason() : isShift(o) ? shiftOpen() && shiftDone().length >= o.need : repairsDone().length >= o.need);
 const FORUM = 'https://форум.железо';
 // заказ дня каждый день новый, поэтому в общий список не входит и собирается при обращении
 const isDaily = o => o.id === 'daily';
@@ -524,10 +525,10 @@ registerApp({
         })(),
         h('div', { class: 'ws-h' }, '📋 Доска заказов'),
         ORDERS.map(card),
-        nySeason() ? [h('div', { class: 'ws-h ws-h2' }, '🎄 Сезонный заказ'), ORDERS3.map(card), h('small', { class: 'muted' }, 'Только до 10 января. Доверяют всем: праздник.')] : null,
+        nySeason() || allOpen() ? [h('div', { class: 'ws-h ws-h2' }, '🎄 Сезонный заказ'), ORDERS3.map(card), h('small', { class: 'muted' }, 'Только до 10 января. Доверяют всем: праздник.')] : null,
         // вторая смена: открывается после двух заказов основной доски, до этого — одна запертая карточка без названий
         h('div', { class: 'ws-h ws-h2' }, '🌙 Вторая смена'),
-        shiftOpen() ? [
+        shiftOpen() || allOpen() ? [
           h('div', { class: 'ws-sheet', title: 'Табель второй смены: отметка за каждый ночной заказ' }, h('small', {}, 'Табель смены'),
             h('div', {}, ORDERS2.map(o => h('span', { class: 'ws-stamp' + (got2.includes(o.id) ? ' got' : '') }, got2.includes(o.id) ? o.icon : '·')))),
           ORDERS2.map(card),
@@ -562,7 +563,7 @@ registerApp({
 
     function openOrder(id) {
       const o = findOrder(id);
-      if (!o) return;
+      if (!o || !unlockedAt(o)) return;
       stopScene();
       cur = id; root.classList.add('working'); root.classList.toggle('night', isShift(o));
       const my = token;

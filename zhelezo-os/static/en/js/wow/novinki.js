@@ -8,7 +8,6 @@ import { registerApp, open, openWindows, minimize, restore, focus, dialog } from
 import { $, h, bus, store, toast, clamp, isTouch, isNarrow, reducedMotion } from '../util.js';
 import { initAudio } from '../sound.js';
 import { needCss, seeded } from '../extra.js';
-import { VERSION } from '../os12.js';
 import { addIcon, loop } from './kit.js';
 import { parseHash } from './kit-core.js';
 import { monitorLayout, MON_MIN_W, MON_MIN_H } from './physics-core.js';
@@ -591,8 +590,8 @@ registerApp({
     };
     const puffs = Array.from({ length: 7 }, (_, i) => h('i', { style: { left: 4 + i * 15 + '%', '--s': 46 + i * 29 % 44 + 'px', animationDelay: -i * 1.7 + 's', animationDuration: 7 + i % 3 * 1.6 + 's' } }));
     const root = h('div', { class: 'nv' },
-      h('header', { class: 'nv-top' }, h('div', { class: 'nv-smoke', 'aria-hidden': 'true' }, puffs), h('div', { class: 'nv-ver', 'aria-hidden': 'true' }, VERSION),
-        h('div', {}, h('h3', {}, 'IronOS ', VERSION, ' "Magic Smoke"'), h('p', {}, 'Electronics run on magic smoke. We added more. Whatever turns it on turns it off again.'))),
+      h('header', { class: 'nv-top' }, h('div', { class: 'nv-smoke', 'aria-hidden': 'true' }, puffs), h('div', { class: 'nv-ver', 'aria-hidden': 'true' }, NEWS),
+        h('div', {}, h('h3', {}, 'IronOS ', NEWS, ' "Magic Smoke"'), h('p', {}, 'Electronics run on magic smoke. We added more. Whatever turns it on turns it off again.'))),
       h('div', { class: 'nv-grid' }, cards.map(k => k.el)),
       h('div', { class: 'nv-more', role: 'group', 'aria-label': 'It can also' }, h('b', {}, 'It can also:'), MORE.map(([label, fn]) => h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => { initAudio(); fn(); } }, label))),
       h('footer', { class: 'nv-end' }, h('p', {}, 'That\'s not all: the rest will turn up by itself.'), h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => open('notepad', { file: 'readme.txt' }) }, '📝 Read readme.txt')));

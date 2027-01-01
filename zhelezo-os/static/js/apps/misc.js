@@ -9,6 +9,7 @@ import { findPart, questSeen } from '../quest.js';
 import { VERSION, flashed, pawsDone } from '../os12.js';
 import { ownedSecrets } from '../secret.js';
 import { shiftComplete } from '../os13.js';
+import { allOpen } from '../wow/pass.js';
 import { nySeason, SEASON_ACH, hasSeasonAch } from '../season.js';
 import { hasItem, itemsOf } from '../wallet.js';
 import { deskFile, deskFiles, deskText, setDeskText } from '../deskfiles.js';
@@ -112,6 +113,14 @@ const DOCS = {
 
 А ещё она ест лишние файлы. Перетащи файл к ней в комнату или на её
 значок на рабочем столе. Пока несёшь, она уже открывает рот.
+
+Новое в версии 2.1 «Рабочий apt»:
+  - терминал теперь настоящий: файлы, конвейеры, sudo
+    и apt с программами. Начни с help
+  - git clone владелец/имя загрузит открытый репозиторий
+    с GitHub, коммиты унесёшь файлом
+  - переехал на другое устройство? «Я переезжаю»
+    в Дисководе уложит этот мир спать
 
 Новое в версии 2.0 «Волшебный дым»:
   - всё новое стоит на одной витрине: 🎁 «Новинки». Там
@@ -450,10 +459,10 @@ registerApp({
       foldUp(more);
       root.replaceChildren(
         section('🖼️ Обои', '',
-          h('div', { class: 'walls' }, [...WALLS, ...(questSeen() ? [BOLT_WALL] : []), ...(shiftComplete() ? [MAT_WALL] : []),
-            ...itemsOf('wall').filter(i => hasItem(i.id) && SHOP_WALLS[i.wall]).map(i => [i.wall, ...SHOP_WALLS[i.wall]])].map(([id, label, bg]) => h('button', { type: 'button', class: settings.wallpaper === id ? 'on' : '', style: { background: bg }, onclick: () => saveSettings({ wallpaper: id }) }, label)),
-            questSeen() ? null : h('button', { type: 'button', style: { background: '#3a3350' }, onclick: () => toast({ icon: '🔒', title: 'Эти обои надо заслужить', text: 'Говорят, подсказка приходит по почте.' }) }, '🔒 ???'))),
-        section('🌗 Тема', '', seg('theme', [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Ночная'], ...(flashed() ? [['phosphor', '📟 Фосфор']] : [])])),
+          h('div', { class: 'walls' }, [...WALLS, ...(questSeen() || allOpen() ? [BOLT_WALL] : []), ...(shiftComplete() || allOpen() ? [MAT_WALL] : []),
+            ...itemsOf('wall').filter(i => (hasItem(i.id) || allOpen()) && SHOP_WALLS[i.wall]).map(i => [i.wall, ...SHOP_WALLS[i.wall]])].map(([id, label, bg]) => h('button', { type: 'button', class: settings.wallpaper === id ? 'on' : '', style: { background: bg }, onclick: () => saveSettings({ wallpaper: id }) }, label)),
+            questSeen() || allOpen() ? null : h('button', { type: 'button', style: { background: '#3a3350' }, onclick: () => toast({ icon: '🔒', title: 'Эти обои надо заслужить', text: 'Говорят, подсказка приходит по почте.' }) }, '🔒 ???'))),
+        section('🌗 Тема', '', seg('theme', [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Ночная'], ...(flashed() || allOpen() ? [['phosphor', '📟 Фосфор']] : [])])),
         section('✨ Эффекты', '',
           tog('petals', 'Лепестки сакуры'),
           // зимой (js/season.js) на рабочем столе идёт снег; выключается здесь же
@@ -471,9 +480,11 @@ registerApp({
             if (!ok) return;
             const keepNick = store.get('nick');
             // не через store: у старого util.js из кеша clear ничего не отвечает
+            // загруженные репозитории лежат отдельно: отметка проследит, чтобы стёрлись и они (js/wow/git-store.js)
+            globalThis.zosWorld.write?.('zos-git-wipe', '1');
             if (!globalThis.zosWorld.clear()) {
               // мир сменился рядом или сброс доделает перезагрузка: об этом говорит сам хранитель мира
-              if (!globalThis.zosWorld.stale()) dialog({ title: 'Не сбросилось', icon: '🧹', text: 'Ничего не стёрто: браузер забит до отказа, и даже отметку о сбросе записать некуда. Убери со стола лишний документ и попробуй ещё раз.', buttons: [{ label: 'Понятно', value: true }] });
+              if (!globalThis.zosWorld.stale()) { globalThis.zosWorld.write?.('zos-git-wipe', null); dialog({ title: 'Не сбросилось', icon: '🧹', text: 'Ничего не стёрто: браузер забит до отказа, и даже отметку о сбросе записать некуда. Убери со стола лишний документ и попробуй ещё раз.', buttons: [{ label: 'Понятно', value: true }] }); }
               return;
             }
             store.set('nick', keepNick); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'Всё сброшено', text: 'Как будто ты здесь впервые.' });

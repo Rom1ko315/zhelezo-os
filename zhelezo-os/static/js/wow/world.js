@@ -75,7 +75,7 @@ export function backupInfo() {
   return h && { id: h.id, t: h.t, reason: h.why, keys: h.n, size: raw.length };
 }
 // гость больше не хочет, чтобы прежний мир здесь лежал
-export const dropBackup = () => { W.write(W.SPARE, null); return W.write(W.BACKUP, null); };
+export const dropBackup = () => { if (W.stale()) return false; W.write(W.SPARE, null); return W.write(W.BACKUP, null); };
 // Прежний мир — на место, нынешний — в резерв: возврат тоже можно вернуть. Ответ — как у applyWorld. Сам обмен делает хранитель мира: прежний мир всё это
 // время лежит в резерве, а не в одной посылке, которую после обрыва могло бы не хватить места развернуть
 export function restoreBackup({ reload = true } = {}) {

@@ -9,6 +9,7 @@ import { findPart, questSeen } from '../quest.js';
 import { VERSION, flashed, pawsDone } from '../os12.js';
 import { ownedSecrets } from '../secret.js';
 import { shiftComplete } from '../os13.js';
+import { allOpen } from '../wow/pass.js';
 import { nySeason, SEASON_ACH, hasSeasonAch } from '../season.js';
 import { hasItem, itemsOf } from '../wallet.js';
 import { deskFile, deskFiles, deskText, setDeskText } from '../deskfiles.js';
@@ -113,6 +114,14 @@ too long and she gets hungry and lonely.
 
 She also eats files you don't need. Drag one into her room or onto
 her icon on the desktop. She opens wide before it even gets there.
+
+New in version 2.1 "Working apt":
+  - the terminal is for real now: files, pipes, sudo
+    and an apt full of programs. Start with help
+  - git clone owner/name loads a public repository
+    from GitHub, and your commits leave as a file
+  - moved to another device? "I'm moving" in Drive A:
+    puts this world to sleep
 
 New in version 2.0 "Magic Smoke":
   - everything new is on display in one place: 🎁 What's New.
@@ -452,10 +461,10 @@ registerApp({
       foldUp(more);
       root.replaceChildren(
         section('🖼️ Wallpaper', '',
-          h('div', { class: 'walls' }, [...WALLS, ...(questSeen() ? [BOLT_WALL] : []), ...(shiftComplete() ? [MAT_WALL] : []),
-            ...itemsOf('wall').filter(i => hasItem(i.id) && SHOP_WALLS[i.wall]).map(i => [i.wall, ...SHOP_WALLS[i.wall]])].map(([id, label, bg]) => h('button', { type: 'button', class: settings.wallpaper === id ? 'on' : '', style: { background: bg }, onclick: () => saveSettings({ wallpaper: id }) }, label)),
-            questSeen() ? null : h('button', { type: 'button', style: { background: '#3a3350' }, onclick: () => toast({ icon: '🔒', title: 'Earn this wallpaper first', text: 'They say a hint comes in the mail.' }) }, '🔒 ???'))),
-        section('🌗 Theme', '', seg('theme', [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark'], ...(flashed() ? [['phosphor', '📟 Phosphor']] : [])])),
+          h('div', { class: 'walls' }, [...WALLS, ...(questSeen() || allOpen() ? [BOLT_WALL] : []), ...(shiftComplete() || allOpen() ? [MAT_WALL] : []),
+            ...itemsOf('wall').filter(i => (hasItem(i.id) || allOpen()) && SHOP_WALLS[i.wall]).map(i => [i.wall, ...SHOP_WALLS[i.wall]])].map(([id, label, bg]) => h('button', { type: 'button', class: settings.wallpaper === id ? 'on' : '', style: { background: bg }, onclick: () => saveSettings({ wallpaper: id }) }, label)),
+            questSeen() || allOpen() ? null : h('button', { type: 'button', style: { background: '#3a3350' }, onclick: () => toast({ icon: '🔒', title: 'Earn this wallpaper first', text: 'They say a hint comes in the mail.' }) }, '🔒 ???'))),
+        section('🌗 Theme', '', seg('theme', [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark'], ...(flashed() || allOpen() ? [['phosphor', '📟 Phosphor']] : [])])),
         section('✨ Effects', '',
           tog('petals', 'Sakura petals'),
           
@@ -473,9 +482,11 @@ registerApp({
             if (!ok) return;
             const keepNick = store.get('nick');
             
+            
+            globalThis.zosWorld.write?.('zos-git-wipe', '1');
             if (!globalThis.zosWorld.clear()) {
               
-              if (!globalThis.zosWorld.stale()) dialog({ title: 'The reset didn\'t happen', icon: '🧹', text: 'Nothing was erased: the browser is packed so full that there is no room even for a note about the reset. Remove a spare document from the desktop and try again.', buttons: [{ label: 'Got it', value: true }] });
+              if (!globalThis.zosWorld.stale()) { globalThis.zosWorld.write?.('zos-git-wipe', null); dialog({ title: 'The reset didn\'t happen', icon: '🧹', text: 'Nothing was erased: the browser is packed so full that there is no room even for a note about the reset. Remove a spare document from the desktop and try again.', buttons: [{ label: 'Got it', value: true }] }); }
               return;
             }
             store.set('nick', keepNick); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'All reset', text: 'Like you were never here.' });

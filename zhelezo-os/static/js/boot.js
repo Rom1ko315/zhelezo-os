@@ -114,7 +114,7 @@ function post(alive) {
       line('    Радиатор памяти прижат тем самым болтиком. Держится. На удачу.', 'hi');
       line('    Профиль: DDR5-9000 CL14 [BOLT-MOD]', 'logo');
       unlock('oc_fail');
-      unlock('oc_ok');
+      if (questSeen()) unlock('oc_ok');
     } else if (settings.ram === '9000') {
       line('');
       line('!!! Разгон памяти до 9000 МГц не удался.', 'bad');

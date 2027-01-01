@@ -5,6 +5,7 @@ import { live, action } from '../api.js';
 import { avatarSVG, setFace, setOutfit } from '../avatar.js';
 import { flag, countryName } from '../presence.js';
 import { boltHome, ding } from '../os12.js';
+import { allOpen, tried, tryOn } from '../wow/pass.js';
 import { nySeason, hasGarland, garlandFx, setGarlandFx, GARLAND_FX, daysToNy } from '../season.js';
 import { hasItem, wears, toggleWear } from '../wallet.js';
 import { GOALS, feedsOf, goalHit, nextGoal, myFeeds } from '../goal.js';
@@ -32,7 +33,7 @@ export const OUTFITS = [
 ];
 export function outfitsOf(s) {
   if (!s) return [];
-  const on = OUTFITS.filter(o => o.cond ? o.cond(s) : (([v, n]) => v >= n)(o.need(s))).map(o => o.id);
+  const on = OUTFITS.filter(o => tried().includes(o.id) || (o.cond ? o.cond(s) : (([v, n]) => v >= n)(o.need(s)))).map(o => o.id);
   let wear = on;
   if (on.includes('cap')) wear = wear.filter(x => x !== 'crown' && x !== 'ears' && x !== 'hat' && x !== 'toque');      
   if (wear.includes('hat')) wear = wear.filter(x => x !== 'crown' && x !== 'ears' && x !== 'toque');
@@ -223,14 +224,18 @@ registerApp({
       if (prevWear) for (const id of unlocked) if (!prevWear.includes(id)) {
         const o = OUTFITS.find(x => x.id === id);
         burst(['✨', '🎉', o.icon], 5);
-        say(o.cond ? `Now wearing: ${o.name} ${o.icon}! ${o.how[0].toUpperCase() + o.how.slice(1)}.` : `Yay! Together you unlocked this for me: ${o.name} ${o.icon}! Thanks!`);
+        say(tried().includes(id) ? `Trying on: ${o.name} ${o.icon}. How do I look?` : o.cond ? `Now wearing: ${o.name} ${o.icon}! ${o.how[0].toUpperCase() + o.how.slice(1)}.` : `Yay! Together you unlocked this for me: ${o.name} ${o.icon}! Thanks!`);
       }
       prevWear = unlocked;
-      const key = OUTFITS.map(o => o.shop ? +hasItem(o.shop) + '' + +o.cond(s) : o.cond ? +o.cond(s) : o.need(s).join('/')).join('|');
+      const key = OUTFITS.map(o => o.shop ? +hasItem(o.shop) + '' + +o.cond(s) : o.cond ? +o.cond(s) : o.need(s).join('/')).join('|') + (allOpen() ? '|' + tried().join() : '');
       if (key !== wardKey) {
         wardKey = key;
         wardrobe.replaceChildren(...OUTFITS.map(o => {
-          const got = unlocked.includes(o.id);
+          const got = unlocked.includes(o.id), fit = tried().includes(o.id);
+          if (allOpen() && (fit || !got) && !(o.shop && hasItem(o.shop))) {
+            const sub = fit ? 'trying on · click to take off' : 'closet open · click to try on';
+            return h('button', { class: 'ward' + (fit ? ' got' : ''), type: 'button', title: `${o.name}: ${sub}`, onclick: () => { tryOn(o.id); bus.emit('shop'); sfx.click(); } }, h('span', { class: 'wi' }, o.icon), h('div', {}, h('b', {}, o.name), h('small', {}, sub)));
+          }
           if (o.shop) {
             
             const have = hasItem(o.shop);
@@ -389,7 +394,7 @@ registerApp({
       bus.on('shop', () => update(live.snap)),        
       bus.on('ny:midnight', () => { burst(['🎆', '✨', '🥂', '🎄'], 8); tempFace({ eyes: 'happy', mouth: 'open', blush: 'love' }, 3000); say('Happy New Year! I didn\'t sleep, I counted seconds. All thirty-one million five hundred thirty-six thousand.'); })];
     const syncBolt = () => setTimeout(() => { rackBolt.hidden = !boltHome(); }, 0);
-    const offQuest = bus.on('quest', syncBolt), offReset = bus.on('reset', syncBolt);
+    const offQuest = bus.on('quest', syncBolt), offReset = bus.on('reset', syncBolt), offDoors = bus.on('doors', syncBolt);
     
     const offVip = bus.on('pet:vip', () => {
       burst(['🎂', '🍰', '👑', '✨', '🎂'], 7); tempFace({ eyes: 'happy', mouth: 'open', blush: 'love' }, 2600);
@@ -481,6 +486,6 @@ registerApp({
     bus.emit('ui:pet-room', { room, av, say, burst, face: tempFace, onClose: fn => closers.push(fn) });
     update(live.snap);
     if (!live.snap) applyFace();
-    return () => { offSay(); closers.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); offSnap(); offEv(); offTheme(); offQuest(); offReset(); offVip(); offCron(); offSniff(); offFile(); offNy.forEach(f => f()); ro.disconnect(); clearTimeout(overrideT); clearTimeout(chompT); Object.values(cool).forEach(clearInterval); };
+    return () => { offSay(); closers.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); offSnap(); offEv(); offTheme(); offQuest(); offReset(); offDoors(); offVip(); offCron(); offSniff(); offFile(); offNy.forEach(f => f()); ro.disconnect(); clearTimeout(overrideT); clearTimeout(chompT); Object.values(cool).forEach(clearInterval); };
   },
 });

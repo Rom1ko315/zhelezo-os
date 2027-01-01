@@ -1,18 +1,6 @@
-# apt install: регулярка с кириллицей
-<<<<<<<
-/кофе|coffee/i.test(pkg)
-=======
-/coffee/i.test(pkg)
->>>>>>>
 # код остановки записан транслитом (тот же, что в boot.js)
 <<<<<<<
       bsod('KTO_TO_SDELAL_RM_RF');
 =======
       bsod('SOMEBODY_RAN_RM_RF');
->>>>>>>
-# ё → е нужна только русским названиям
-<<<<<<<
-s.toLowerCase().replace(/ё/g, 'е').replace(
-=======
-s.toLowerCase().replace(
 >>>>>>>

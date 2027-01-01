@@ -354,8 +354,9 @@ registerApp({
         saveBytes(png, `${save ? 'Сейв' : 'Дискета'} ЖелезоOS — ${name}.png`, 'image/png');
         crunch(0.9); sfx.notify();
         line.textContent = save ? 'Дискету отдала браузеру. Глянь, лёг ли файл в загрузки.' : 'Записано! Дискету можно дарить.';
-        if (save) { store.set('diskSaved', clock.now()); note.className = 'wd-note big'; fill(note, h('b', {}, 'Это твой мир'), 'Чтобы вернуть его, брось картинку на рабочий стол или прямо на экран включения. Файла в загрузках нет? Значит, он не сохранился: скачай ещё раз.', disk.mode === 'stub' ? h('b', {}, ONLY) : null); }
-        bus.emit('disk:saved', { type });
+        if (save) { store.set('diskSaved', clock.now()); note.className = 'wd-note big'; fill(note, h('b', {}, 'Это копия твоего мира'), 'Мир остался и здесь. Чтобы вернуть его, брось картинку на рабочий стол или прямо на экран включения. Файла в загрузках нет? Значит, он не сохранился: скачай ещё раз.', disk.mode === 'stub' ? h('b', {}, ONLY) : null); }
+        bus.emit('disk:saved', { type, id: o.snapshotId });
+        if (save) note.append(btn('🧳 Я переезжаю', 'lemon', () => bus.emit('world:move'), 'sm'));
       }
       async function share() {
         if (!disk) return;

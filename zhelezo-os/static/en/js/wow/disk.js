@@ -354,8 +354,9 @@ registerApp({
         saveBytes(png, `IronOS ${save ? 'Save' : 'Floppy'} — ${name}.png`, 'image/png');
         crunch(0.9); sfx.notify();
         line.textContent = save ? 'The floppy went to the browser. Check that the file landed in your downloads.' : 'Written! This floppy makes a fine gift.';
-        if (save) { store.set('diskSaved', clock.now()); note.className = 'wd-note big'; fill(note, h('b', {}, 'This is your world'), 'To get it back, drop the picture on the desktop or right on the power-on screen. No file in your downloads? Then it wasn\'t saved: download it again.', disk.mode === 'stub' ? h('b', {}, ONLY) : null); }
-        bus.emit('disk:saved', { type });
+        if (save) { store.set('diskSaved', clock.now()); note.className = 'wd-note big'; fill(note, h('b', {}, 'This is a copy of your world'), 'The world is still here too. To bring it back, drop the picture on the desktop or right onto the power-on screen. No file in your downloads? Then it didn\'t save: download it again.', disk.mode === 'stub' ? h('b', {}, ONLY) : null); }
+        bus.emit('disk:saved', { type, id: o.snapshotId });
+        if (save) note.append(btn('🧳 I\'m moving', 'lemon', () => bus.emit('world:move'), 'sm'));
       }
       async function share() {
         if (!disk) return;

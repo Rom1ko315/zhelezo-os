@@ -11,7 +11,7 @@ const seed = n => { let x = Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0; return 
 
 export async function city(host, stop = () => false) {
   needCss('css/wow-city.css');
-  const cv = h('canvas', { class: 'city', 'aria-hidden': 'true' }), cap = h('div', { class: 'city-cap', role: 'status' }), box = h('div', { class: 'city-box' }, cv, cap); host.append(box);
+  const cv = h('canvas', { class: 'city', 'aria-hidden': 'true' }), cap = h('div', { class: 'city-cap', role: 'status' }), box = h('div', { class: 'city-box', style: { top: host.scrollTop + 'px', bottom: 'auto', height: host.clientHeight + 'px' } }, cv, cap); host.append(box);
   const calm = reducedMotion(), dpr = Math.min(2, devicePixelRatio || 1), W = cv.width = Math.max(320, box.clientWidth) * dpr, H = cv.height = Math.max(200, box.clientHeight) * dpr, c = cv.getContext('2d'), F = W * 0.62, LONG = calm ? 3200 : 9000;
   const R = seed(1995), towers = []; for (let z = 0; z < 26; z++) for (const x of [-4, -3, -2, -1, 1, 2, 3, 4]) if (R() < 0.82) towers.push({ x: x * 2.5 + (x < 0 ? -0.2 : 0.2), z: z * 2.6, w: 1.5 + R() * 0.5, y: 1.2 + R() * R() * 7 + (Math.abs(x) > 2 ? 1.5 : 0), c: HUE[Math.floor(R() * HUE.length)], s: Math.floor(R() * 99) });
   const DEEP = 26 * 2.6, t0 = performance.now(); let beat = -1, line = -1;

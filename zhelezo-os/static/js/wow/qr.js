@@ -78,6 +78,31 @@ function here() {
   const raw = snapshotRaw(), W = S.freeze(S.readRaw(raw), nowSec()), kin = family();
   return { raw, W, kin: S.mark(kin, W, deals && settle), was: kin, last: lastPlay() };
 }
+// Переезд. Копию унесли, а мир остался и здесь: будут играть в обоих, и их станет два. Поэтому здешний можно усыпить — только по слову гостя:
+// про запас сохраняют чаще, чем переезжают, а узнать, открылась ли копия на другом устройстве, сайту неоткуда. Ничего не стирается (js/world-boot.js, zos-away).
+// shotAt (ключ store): { t, sign } — последняя копия, которую гость на самом деле получил. Играли ли после неё, решаем по отпечатку мира, а не по часам:
+// часы на устройствах врут, а страница магазина, открытая сама по себе, об игре не рассказывает
+const shots = new Map(); let kept = null;                          // номер снимка → { t, sign }; kept — если записать отметку некуда
+const signOf = kin => S.canon([epoch, kin.t, kin.fp]);
+const taken = id => { const s = shots.get(id); if (s) { kept = s; store.set('shotAt', s); } };
+const lastShot = () => { const s = store.get('shotAt', null); return s && typeof s === 'object' && typeof s.sign === 'string' ? s : kept; };
+const freshShot = async () => { await needDeals(); const s = lastShot(); return s && s.sign === signOf(here().kin) ? s : null; };
+async function moveOut() {
+  const s = lastShot();
+  if (!await freshShot()) {
+    const v = await dialog({ title: s ? 'Копия отстала' : 'Сначала сними копию', icon: '🧳', text: s ? `Последняя копия — ${when(s.t)}, а после неё здесь играли. Сними свежую и унеси её: иначе уедет старый мир.` : 'Переезжает то, что ты унёс с собой. Сохрани мир на дискету, покажи код телефону или скопируй ссылку, а потом возвращайся сюда.', buttons: [{ label: '💾 Сохранить на дискету', value: 1 }, { label: 'Не надо', value: 0 }] });
+    if (v) bus.emit('disk:write', { type: 'save' }); return;
+  }
+  const busy = () => unsaved() && (toast({ icon: '📝', title: 'Сначала закончи начатое', text: 'Открыт несохранённый текст или начатый ремонт. Закончи или закрой, сними свежую копию и возвращайся.' }), true);
+  if (busy()) return;
+  const v = await dialog({ title: 'Усыпить мир здесь?', icon: '🧳', text: `Дискета, код и ссылка — это копии: мир остался и здесь. Будешь играть и там, и тут — миров станет два, и при встрече кассу придётся выбрать одну.\n\nСпящий мир цел, просто закрыт. Разбудить — одна кнопка. Последняя копия: ${when(s.t)}. Она уже открылась на другом устройстве?`, buttons: [{ label: '🧳 Открылась, усыпить', value: 1 }, { label: 'Не надо', value: 0 }] });
+  if (!v || busy()) return;
+  const now = await freshShot(); if (!now || now.sign !== s.sign) return moveOut();      // пока окно висело, здесь ещё поиграли
+  const W = globalThis.zosWorld; if (!W.sleep) return toast({ icon: '🧳', title: 'Сайт обновился', text: 'Обнови страницу и попробуй ещё раз.' });
+  if (!W.sleep(now.t)) return toast({ icon: '🧳', title: 'Не уснул', text: 'Браузер не даёт ничего записать. Мир бодрствует, всё осталось как было.' });
+  location.reload();
+}
+bus.on('disk:saved', d => { if (d?.type === 'save') taken(d.id); }); bus.on('world:move', moveOut);
 // Снимок для дискеты, QR и ссылки: прогресс отмечается в родословной. Не записалось — снимок уезжает под одноразовым номером,
 // иначе два разных мира оказались бы под одной отметкой
 function shoot() {
@@ -90,7 +115,8 @@ function shoot() {
   }
   const now = clock.stamp();
   // часы этого устройства врут, и мы знаем насколько: даты уезжают уже настоящими, иначе на другом устройстве их приняли бы за чепуху
-  return { W: now.ok ? S.sane(a.W, now.t, clock.skew()) : a.W, kin, id: snapId(), at: now.t, atOk: now.ok, last: a.last };
+  const id = snapId(); shots.set(id, { t: now.t, sign: signOf(kin) }); if (shots.size > 20) shots.delete(shots.keys().next().value);
+  return { W: now.ok ? S.sane(a.W, now.t, clock.skew()) : a.W, kin, id, at: now.t, atOk: now.ok, last: a.last };
 }
 
 // ------------------------------------------------------------------ дискета
@@ -134,9 +160,10 @@ bus.on('disk:types', list => list.push({
 // ------------------------------------------------------------------ ссылка и QR
 const LINK_BUDGET = 2900;                                          // ссылка до 4000 знаков: длиннее мессенджеры рвут на два сообщения
 async function copyLink() {
-  let ok = false, left = '', big = false;
-  try { const core = S.encodeCore(shoot(), LINK_BUDGET); left = called(core.left); ok = await copyText(shareUrl('save', S.toLink(core.bytes))); } catch (e) { big = e.code === 'big'; console.warn('qr: ссылка не собралась', e); }
-  if (ok) { sfx.notify(); toast({ icon: '🔗', title: 'Твой мир в буфере', text: `Отправь ссылку себе, а на форум не выкладывай: мир загрузит кто угодно.${left ? ` Не вошли: ${left}. Они переезжают файлом-дискетой.` : ''}`, ms: 9000 }); }
+  let ok = false, left = '', big = false, id = '';
+  await needDeals();
+  try { const s = shoot(); id = s.id; const core = S.encodeCore(s, LINK_BUDGET); left = called(core.left); ok = await copyText(shareUrl('save', S.toLink(core.bytes))); } catch (e) { big = e.code === 'big'; console.warn('qr: ссылка не собралась', e); }
+  if (ok) { taken(id); sfx.notify(); toast({ icon: '🔗', title: 'Твой мир в буфере', text: `Это копия: мир остался и здесь. Отправь ссылку себе, а на форум не выкладывай: мир загрузит кто угодно.${left ? ` Не вошли: ${left}. Они переезжают файлом-дискетой.` : ''}`, ms: 9000 }); }
   else if (big) { sfx.error(); toast({ icon: '🔗', title: 'Мир не влез в ссылку', text: 'Такую длинную мессенджер порвёт пополам. Сохрани мир на дискету: туда влезет весь.' }); }
   else { sfx.error(); toast({ icon: '🔗', title: 'Ссылка не далась', text: 'Буфер обмена закрыт. Сохрани мир на дискету: она надёжнее.' }); }
 }
@@ -148,7 +175,7 @@ function qrSet(everything) {
   // окно закрыли и открыли посреди съёмки: мир тот же — и коды те же, иначе телефон начал бы собирать заново
   if (shown && performance.now() - shown.at < 15 * 60000 && shown.key === keyOf(here().kin)) return shown.set;
   const s = shoot(), core = S.encodeCore(s, everything ? 1e6 : Math.max(one, S.coreFloor(s))), codes = S.toCodes(core.bytes, room);
-  shown = { key: keyOf(s.kin), at: performance.now(), set: { left: core.left, codes: codes.map(c => { const i = c[0] === 'q' ? 1 : c.lastIndexOf('-') + 1; return makeQR([{ text: base + c.slice(0, i) }, { digits: c.slice(i) }], { max: 40 }); }) } };
+  shown = { key: keyOf(s.kin), id: s.id, at: performance.now(), set: { left: core.left, codes: codes.map(c => { const i = c[0] === 'q' ? 1 : c.lastIndexOf('-') + 1; return makeQR([{ text: base + c.slice(0, i) }, { digits: c.slice(i) }], { max: 40 }); }) } };
   return shown.set;
 }
 function drawQR(qr, room) {
@@ -176,7 +203,7 @@ const NOUN = {
   localBook: ['запись в гостевой', 'записи в гостевой', 'записей в гостевой'], forumThreads: ['тема на форуме', 'темы на форуме', 'тем на форуме'], records: ['рекорд', 'рекорда', 'рекордов'], days: ['день в дневнике', 'дня в дневнике', 'дней в дневнике'],
   says: ['реплика в Аське', 'реплики в Аське', 'реплик в Аське'], mailNew: ['письмо обновится', 'письма обновятся', 'писем обновятся'],
 };
-const NAMED = { deskFiles: 'Файлы на столе', changed: 'Станут другими', trophies: 'Экспонаты', studioTracks: 'Кассеты', cartShelf: 'Картриджи' };
+const NAMED = { deskFiles: 'Файлы на столе', changed: 'Станут другими', trophies: 'Экспонаты', nyashFs: 'Файлы терминала', nyash: 'Настройки терминала', studioTracks: 'Кассеты', cartShelf: 'Картриджи' };
 const OTHER = { settings: 'настройки', nick: 'ник', garlandFx: 'гирлянда', wearOff: 'гардероб', pcBuild: 'сборка на своём стенде', pcCables: 'сборка на своём стенде', paintDraft: 'рисунок в ЖелезоПейнте', scopeDraw: 'рисунок лучом', studioDraft: 'черновик в Студии', cartDraft: 'черновик картриджа',
   case3d: 'корпус на 3D-стенде', crontab: 'расписание cron', dropPoster: 'постер на стене', termHistory: 'история терминала', pollLocal: 'голоса в опросах', saverKind: 'заставка', osEpoch: 'эпоха', narod: 'страница на Народ.Железо', 'icq:me': 'настройки Аськи', osEpochTube: 'эпоха',
   buildDrafts: 'черновики сборок', buildNotes: 'записи о клиентах', haggle: 'сегодняшний торг', 'icq:day': 'дневной приз викторины', sweeps: 'счётчики', narodHits: 'счётчики', deskFiles: 'имена файлов' };
@@ -248,6 +275,7 @@ registerApp({
         way('💾', 'Сохранить на дискету', 'Весь мир одной картинкой. Файлом вернётся всё, а прогресс переживёт даже отправку «как фото».', () => bus.emit('disk:write', { type: 'save' }), 'main'),
         h('div', { class: 'wq-two' }, way('📱', 'На телефон', 'QR-код: наведи камеру', () => qr(false)), way('🔗', 'Скопировать ссылку', 'Отправь себе в мессенджер', copyLink)),
         h('p', { class: 'wq-hush' }, '🤫 В коде и в ссылке — касса, достижения, рекорды и всё, что влезет. Документы, картриджи и галерея едут только дискетой. Ссылку отправляй себе, а не на форум.'),
+        h('div', { class: 'wq-back' }, h('span', {}, '🧳'), h('p', {}, h('b', {}, 'Уже открыл мир на другом устройстве?'), h('small', {}, 'Здесь осталась копия. Усыпи её, чтобы миров не стало два.')), btn('Я переезжаю', 'lemon', moveOut, 'sm')),
         h('h4', {}, 'Загрузить'),
         h('div', { class: 'wq-load' }, btn('📂 Выбрать дискету', 'mint', () => file.click()), file, link, btn('Открыть', 'sky', paste)),
         h('p', { class: 'muted' }, 'Сначала покажу, что изменится. Без твоей кнопки ничего не тронется.'),
@@ -259,7 +287,7 @@ registerApp({
     function qr(everything, at = 0) {
       let set;
       try { set = qrSet(everything); } catch (e) { console.warn('qr: код не собрался', e); sfx.error(); toast({ icon: '📱', title: 'В код не влезло', text: 'Мир слишком велик даже для девяти кодов. Сохрани его на дискету.' }); return; }
-      state = { view: 'qr' };
+      state = { view: 'qr' }; taken(shown.id);
       const many = set.codes.length > 1;
       const draw = () => {
         const code = set.codes[at], room = Math.min(560, body.clientWidth - (isNarrow() ? 24 : 48), Math.max(260, innerHeight - 320));
@@ -269,7 +297,7 @@ registerApp({
           h('h3', {}, many ? 'Сканируй коды по очереди' : 'Наведи камеру телефона'),
           h('p', {}, many ? 'Порядок любой. Каждый код открывает ЖелезоOS, включи её и возвращайся за следующим: телефон запомнит, что уже собрал.' : 'Телефон откроет ЖелезоOS, покажет, что за мир к нему едет, и спросит, загружать ли.'),
           called(set.left) ? h('p', { class: 'wq-note' }, `${many ? 'В коды' : 'В код'} не вошли: ${called(set.left)}. Они остались здесь, а целиком переезжают файлом-дискетой.`) : null,
-          h('div', { class: 'wq-acts' }, !everything && /[mtci]/.test(set.left) ? btn('Показать в нескольких кодах', 'sky', () => qr(true), 'sm') : null, btn('← Назад', 'ghost', home, 'sm')),
+          h('div', { class: 'wq-acts' }, !everything && /[mtci]/.test(set.left) ? btn('Показать в нескольких кодах', 'sky', () => qr(true), 'sm') : null, btn('🧳 Открылось, я переезжаю', 'lemon', moveOut, 'sm'), btn('← Назад', 'ghost', home, 'sm')),
           h('small', { class: 'muted' }, 'Это твой прогресс. Чужой камере не показывай.')));
       };
       draw();
@@ -402,6 +430,7 @@ bus.on('reset', () => setTimeout(refreshSettings, 0));
 // Safari стирает хранилище сайта, куда неделю не заходили, поэтому там о дискете напоминаем раньше и чаще, чем disk.js
 const safari = () => /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);
 export function init() {
+  try { if (sessionStorage.getItem('zos-load')) { sessionStorage.removeItem('zos-load'); setTimeout(() => open('world'), 600); } } catch { /* приватный режим */ }
   setTimeout(() => clock.poke(), 1500);                              // сверить часы, когда стол уже показан
   const r = lastApply();
   if (r?.ok) open('world', { done: r });

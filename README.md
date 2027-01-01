@@ -13,13 +13,16 @@
 
 > **About this project.** IronOS was conceived as a website on a real web server, not as a page on GitHub. It ran on its own domain: a small Linux server with nginx in front and a Python backend behind it. Server-tan felt that machine's actual CPU, memory, network and temperature, and every visitor shared one Server-tan, one guestbook, one hall of fame and one gallery, and saw the cursors of the other guests live.
 >
-> It was also an experiment: a way to find out what Claude Code and the current models, Claude Opus 5.5 and Claude Fable 5.2, can actually do. Later the project was frozen and reworked into the showcase you see here, so that it could live on GitHub as an exhibit of what Claude Code is capable of. GitHub Pages only serves files, so the server's part is now simulated right in your browser. The backend is still in the repository, and [The showcase and the live server](#the-showcase-and-the-live-server-what-changed) explains what changed. In January 2027 the frozen project got one big update, 2.0 "Magic Smoke": see [What's new in 2.0](#whats-new-in-20).
+> It was also an experiment: a way to find out what Claude Code and the current models, Claude Opus 5.5 and Claude Fable 5.2, can actually do. Later the project was frozen and reworked into the showcase you see here, so that it could live on GitHub as an exhibit of what Claude Code is capable of. GitHub Pages only serves files, so the server's part is now simulated right in your browser. The backend is still in the repository, and [The showcase and the live server](#the-showcase-and-the-live-server-what-changed) explains what changed. In January 2027 the frozen project got a big update, 2.0 "Magic Smoke", and right after it 2.1 "Working apt": see [What's new in 2.1](#whats-new-in-21) and [in 2.0](#whats-new-in-20).
+>
+> Which model did what, and how many tokens it took, is on a page of its own: **[Who built IronOS][stats-en]**.
 
 The original site is Russian and is called ЖелезоOS ("zhelezo" means both iron and hardware). IronOS is its full English localization. This page uses the English names.
 
 ## Contents
 
 - [At a glance](#at-a-glance)
+- [What's new in 2.1](#whats-new-in-21)
 - [What's new in 2.0](#whats-new-in-20)
   - [A floppy with your whole world](#a-floppy-with-your-whole-world)
 - [How to try it](#how-to-try-it)
@@ -53,7 +56,7 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 
 | | |
 |---|---|
-| Programs | 39, with 33 icons on the desktop |
+| Programs | 39, with 33 icons on the desktop, and 47 more in the terminal's `apt` |
 | Iron Web sites | 6, plus a secret one |
 | PixelBox-8 cartridges | 5 from the factory, plus your own: a shelf for 8 |
 | Work at the Repair Bench | 6 repairs, 5 night-shift jobs, a seasonal job, a Job of the Day (12 faults), 6 custom builds |
@@ -65,11 +68,35 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 | IronChat | 24 contacts, 102 quiz questions |
 | Auction | 76 items in the catalog |
 | Screensavers | 4 |
-| Languages | Russian and English, about 14,000 translated strings |
+| Languages | Russian and English, about 15,300 translated strings |
 | Dependencies | none: no npm, no pip, no build step |
 | Image and sound files | none in the interface: it is drawn in code and all audio is synthesized with WebAudio. The only pictures shipped are two social preview cards and one SVG favicon |
-| Code size | about 39,800 lines of JS in the core and programs (26,200 of them in `js/wow/`, added in 2.0), 6,000 lines in the Iron Web sites, 3,600 lines of CSS, 930 lines of Python |
-| Tests | 536, run by `node --test` |
+| Code size | about 41,300 lines of JS in the core and programs (27,500 of them in `js/wow/`, added in 2.0 and 2.1), 6,000 lines in the Iron Web sites, 3,800 lines of CSS, 930 lines of Python |
+| Tests | 568, run by `node --test` |
+
+## What's new in 2.1
+
+The terminal grew from a toy into a place where you can actually get things done, and a world that moved to another device no longer lives a double life.
+
+**A terminal with a working `apt`.** Files that survive a reboot, pipes, variables, scripts, `sudo` and `su` the Linux way, and a catalogue of 47 programs: install one and its command appears, remove it and the command is gone. [More](#system-programs)
+
+![The nyash terminal: a rainbow banner, a pipe into a file, a talking cat and Python](docs/screenshots/en-terminal.jpg)
+
+Among the programs are `vim`, `htop`, a small `python3` and the two-panel `mc`:
+
+![Midnight Commander in the IronOS terminal](docs/screenshots/en-mc.jpg)
+
+**Real git.** `git clone owner/name` loads a public GitHub repository right into the terminal. Edit, commit, and take the commits home as a file that ordinary git understands. [How it works](#system-programs)
+
+![A repository cloned from GitHub, one edit, one commit and a bundle](docs/screenshots/en-git.jpg)
+
+**IronOS inside IronOS.** `docker run ironos` starts a container with the same system in it. Yes, there is a terminal in there too.
+
+![An IronOS container on top of the IronOS desktop](docs/screenshots/en-container.jpg)
+
+**The world moves house.** Carried your progress over to the phone? The "I'm moving" button puts the world on the computer to sleep: nothing is erased, but the two can't drift apart. [More](#a-floppy-with-your-whole-world)
+
+![The sleeping world: a note from Server-tan and two buttons](docs/screenshots/en-world-away.jpg)
 
 ## What's new in 2.0
 
@@ -101,6 +128,8 @@ The ideas came from the Gemini Neon model and the owner picked among them. The c
 
 ![A finished build on the 3D bench and Calculator-tan refusing to add up its price](docs/screenshots/en-pc-build.jpg)
 
+![Calculator-tan: seven times eight, not telling](docs/screenshots/en-calculator-tan.jpg)
+
 **Troublemaking at the desk**
 
 - **Kick the case.** The icons fall off, and you can grab and throw them. "Tidy up" puts them back.
@@ -118,17 +147,23 @@ The ideas came from the Gemini Neon model and the owner picked among them. The c
 - **Homepages.** A free home page the way they were made in 2003: six templates, stars, fire, a hit counter, music. You send it as a link.
 - **A floppy with your whole world**, [below](#a-floppy-with-your-whole-world).
 
+![ChipAmp Studio: notes on a grid and the floppy orchestra](docs/screenshots/en-studio.jpg)
+
 **Company**
 
 - **IronChat.** A 2005 messenger with the people from the forum, a common room and a quiz that pays washers. Every contact is a script and the program says so.
 - **Two windows, side by side.** Two copies of IronOS become two monitors of one computer: files and program windows travel across the edge, and two Server-tans argue over which one is real.
 - **Auction.** Lots every hour, bids in washers, bots that get greedy like people, and a mystery box from a teardown. What you win can stand on a shelf in Server-tan's room.
 
+![Auction.iron: an adapter under the hammer](docs/screenshots/en-auction.jpg)
+
 **Things to watch and sort**
 
 - **Motherboard Maze.** A first-person screensaver with walls made of circuit boards. It walks by itself, or you steer.
 - **demoscene.exe.** A 90-second demo in eight scenes, drawn by shaders, with music synthesized on the spot. No pictures at all. There is a soft mode without flashes.
 - **Defragmenter.** A map of your own saved data as colored blocks: watch them crawl home, solve them by hand as a puzzle, or read what surfaces from the "deleted sectors".
+
+![The Defragmenter working on your own saved data](docs/screenshots/en-defrag.jpg)
 
 Also new: real files from your computer can be dropped onto the desktop (music plays in ChipAmp through an "8-bit" filter, a photo turns into pixel art, a text file becomes a desktop document, and Server-tan will eat anything); Server-tan notices an unplugged charger, a lost connection and your long absence; there are optional hardware sounds (drive heads, fans, a dot-matrix printer); and the world can jump to a phone as a QR code.
 
@@ -143,6 +178,7 @@ The browser can forget everything. A floppy can't: **Drive A: → Save my progre
 - **Private texts** (your documents and notes) never go into the pattern, the QR code or the link. They go into the file only, and a checkbox turns that off. Whoever has the file can read them.
 - **Nothing is overwritten blindly.** Before loading you see a card comparing the two worlds, with "Merge" and "Replace" where they differ. The previous world goes to a backup, and "Restore previous world" brings it back.
 - **Several devices, no cloud.** Play on the computer, carry the world to the phone as a floppy, a link or a QR code, then bring it back. If only one side was played, IronOS simply continues it. If both were, the card shows where the last game was and recommends the newer one, but which till to keep is up to you. The time comes from our own site's reply, so a wrong clock on a device doesn't confuse it; offline, the card says the time is approximate.
+- **Moving out.** The copy opened on your phone, but the world is still on the computer too? The "I'm moving" button puts it to sleep: nothing is erased, but it can't be played, so you never end up with two worlds. When you come back, or if the floppy gets lost, one button wakes it up.
 
 ## How to try it
 
@@ -228,7 +264,7 @@ A blue-haired girl in headphones, drawn entirely in code (SVG). Her window has a
 | Program | What it does |
 |---|---|
 | **My Computer** | Live three-minute charts of CPU, memory and network; temperature, load average, disk, uptime; a table of the server's specs; shared visitor counters |
-| **Terminal (nyash)** | Its own shell with history, Tab completion and a pretend file system |
+| **Terminal (nyash)** | Its own shell: files, pipes, `sudo` and a working `apt` with 47 programs |
 | **Task Manager** | Processes and performance. IronOS windows and `server-tan.exe` are real, the rest is honestly made up |
 | **Control Panel** | Wallpaper, theme, effects, guest cursors, progress reset. Sections fold, and each shows its state in a few words: the desk monitor, the troublemaker's tools, Server-tan's senses, weather, sounds, screensaver, moving your world, era |
 | **Notepad** | `readme.txt`, notes and your own desktop documents. Edits are saved in the browser |
@@ -239,16 +275,23 @@ A blue-haired girl in headphones, drawn entirely in code (SVG). Her window has a
 | **Defragmenter, Time Machine** | See [What's new](#whats-new-in-20) |
 | **About IronOS, Welcome** | Version, connection mode, credits |
 
-**The terminal** knows the 46 commands listed by `help`: `help`, `ls`, `cd`, `pwd`, `cat`, `clear`, `neofetch`, `top`, `uptime`, `free`, `df`, `uname`, `ping`, `feed`, `pet`, `whoami`, `date`, `echo`, `fortune`, `nyasay`, `apt`, `open`, `theme`, `matrix`, `hack`, `achievements`, `history`, `mail`, `ps`, `kill`, `taskmgr`, `dmesg`, `strings`, `hexdump`, `workshop`, `sudo`, `rm`, `reboot`, `shutdown`, `exit`, `kick`, `sense`, `weather`, `defrag`, `epoch`, `virus`. The help text admits that this is not the whole list.
+**The terminal** knows more than a hundred commands, and almost all of them do what they promise. `help` has the full list, `help <command>` the details, and Tab does the rest. The help text admits that this is not the whole list.
 
-- `neofetch` draws a sakura in ASCII next to the system specs; `top`, `free` and `df` show server data with a few invented lines.
-- `ping` measured the real round trip on the live server.
-- `feed` and `pet` do what the buttons in Server-tan's window do.
-- `hack` breaks into a fridge, `matrix` starts a rain of glyphs, `apt install rgb` turns the lighting on, `nyasay` speaks in a cat's voice.
-- `open <program>` opens any program; `ps` and `kill` work on the real windows.
-- `sudo` asks for a password and reports the incident. `rm -rf /` without the rights is refused.
+- **The files are real.** `touch`, `mkdir`, `cp`, `mv`, `rm`, `nano`, `find`, `tree`, `diff`: whatever you make survives a reboot. The `~/Desktop` folder is the documents on your desktop.
+- **Pipes, redirection and variables:** `ls | sort | head -n 3 > list.txt`, `&&`, `||`, `*`, `$VARIABLE`, `alias`, scripts and `~/.nyashrc`. There are `grep`, `sed`, `sort`, `uniq`, `wc`, `cut`, `tr`, `xargs`, `tee`, `base64` and more.
+- **`apt` works.** The catalogue has 47 programs: `apt list`, `apt search`, `apt install`, `apt remove`. Install a package and its command appears, remove it and the command is gone. There are dependencies, conflicts, `autoremove` and a shady third-party archive. Package downloads are pretend and stay inside IronOS.
+  - For work: `vim`, `git`, `python3` (tiny, but it really runs), `basic`, `bc`, `jq`, `psql`, `mc`, `htop`, `ncdu`.
+  - The network inside IronOS: `curl`, `lynx`, `nginx` with your own site in `~/www`, `nmap`, `qrencode`, `mpv`, `cava`.
+  - To play with or stare at: `bastet`, `nsnake`, `2048`, `hangman`, `cowsay`, `figlet`, `lolcat`, `sl`, `cmatrix`, `asciiquarium`, `cbonsai`.
+  - `docker run ironos` starts IronOS inside IronOS.
+- **Your own GitHub repository.** `git clone owner/name` loads a public repository into the terminal. Edit files in `nano` or `vim` and commit: the commits are real, with real hashes. `git bundle` hands them over as a file, and ordinary git on your computer takes it with `git pull file.bundle branch`. There is no pushing straight from the site: that would need a token, and a browser is no place for one. Private and very large repositories won't open.
+- **Permissions work the Linux way.** `sudo`, `su`, `su -`, `exit`, `passwd`. Root commands change the system itself: `systemctl stop petals` removes the petals, `journalctl -f` shows a live log, `hostnamectl` renames the computer, `mount` attaches a floppy. See `help root`.
+- `neofetch` draws a sakura in ASCII next to the system specs; `top`, `free` and `df` show server data with a few invented lines. `ping` measured the real round trip on the live server.
+- `feed` and `pet` do what the buttons in Server-tan's window do. `open <program>` opens any program; `ps` and `kill` work on the real windows.
+- `hack` breaks into a fridge, `matrix` starts a rain of glyphs, `beep` plays tunes, `timer 5m tea` reminds you about the tea, `nyasay` speaks in a cat's voice.
+- `rm -rf /` without the rights is refused.
 
-The terminal is a game. No command is ever executed on the server: on the live site only pings and feedings left it.
+The terminal is a game. No command is ever executed on the server: on the live site only pings and feedings left it. Only one command goes out to the real internet, `git` when it loads from GitHub, and it asks first.
 
 **Task Manager** opens from Start, from a right click on the taskbar, or with Ctrl+Shift+Esc. You can end a task: a window closes, `chrome.exe` frees 64 GB and immediately takes 65, and `explorer.exe` takes the desktop icons with it for a few seconds. The Performance tab shows your browser's real FPS and the server's CPU.
 
@@ -522,7 +565,7 @@ The server was small: 2 ARM cores and 4 GB of memory. Every two seconds the back
 | `js/sound.js` | The sound effect synthesizer |
 | `js/apps/*.js` | The programs: each one registers itself |
 | `js/os18.js` | The loader of the 2.0 features: imports them one by one from a fixed list, and a broken one doesn't stop the rest |
-| `js/wow/*.js` | Everything new in 2.0. A feature plugs in through `kit.js`; logic without a DOM lives in `*-core.js` |
+| `js/wow/*.js` | Everything new since 2.0. A feature plugs in through `kit.js`; logic without a DOM lives in `*-core.js` |
 | `js/world-boot.js` | Runs before any module: replaces, resets and restores the guest's world, and keeps writes to storage honest |
 | `js/arcade/*.js` | The console engine and the five cartridges |
 | `web/*` | The Iron Web sites: ordinary pages opened in IronNavigator's frame |
@@ -552,7 +595,7 @@ A guest's nickname is a hash of a salt and their address, one of 400 combination
 ### The English version
 
 - The Russian files in `static/` are the only source. `static/en/` is built by `tools/i18n.py` and never edited by hand.
-- The dictionaries are in `i18n/en/`: 229 files, about 14,000 strings. In JS the unit of translation is a whole string literal.
+- The dictionaries are in `i18n/en/`: 245 files, about 15,300 strings. In JS the unit of translation is a whole string literal.
 - Where logic depends on the Russian language (keyboard input, plural forms, stored values), `.patch` files adjust the code. A stale patch stops the build.
 - The built English interface contains no Cyrillic. The one deliberate exception is IronBASIC: it also understands Russian keywords, so that Russian cartridges run.
 - `python tools/i18n.py check` verifies that everything is translated, the build is fresh and every built file parses with `node`.
@@ -583,8 +626,9 @@ JS and CSS were cached for five minutes, so at any moment a guest could hold a m
 - About a guest, the server knew a nickname hash and a country code. The diary and the atlas kept daily numbers only.
 - Mail, quests, jobs, your files, benchmark results and details about the guest's computer were never sent to the server.
 
-The 2.0 features send nothing anywhere:
+The features of 2.0 and 2.1 send nothing anywhere, with one exception:
 
+- `git` in the terminal downloads public repositories from GitHub. It asks first; GitHub then sees your IP address and which repository you opened. There are no tokens or passwords, nothing is uploaded, and the download stays in your browser.
 - Files from your computer are read by your browser only. Music and photos stay in memory while you need them; a text file becomes a desktop document stored in your browser.
 - "Server-tan's senses" read, where the browser allows it: the battery, whether there is internet, whether the tab is visible, the system theme and language, full screen, a gamepad and the clock. The Control Panel lists every one with its current value and has an off switch. Only the time of your last visit, what has already been said and which notes are the cat's are remembered.
 - Floppies, links and other windows are untrusted input: size, checksum, schema and length limits are checked before anything is used, and text is shown as text.
@@ -598,7 +642,7 @@ zhelezo-os/
 ├─ static/          the frontend: what the guest sees
 │  ├─ index.html
 │  ├─ css/          os.css plus one file per update
-│  ├─ js/           the core, apps/ (programs), arcade/ (cartridges), wow/ (2.0)
+│  ├─ js/           the core, apps/ (programs), arcade/ (cartridges), wow/ (2.0+)
 │  ├─ web/          the Iron Web sites
 │  ├─ fonts/        the country-flag font
 │  └─ en/           the English version (generated, never edited by hand)
@@ -654,6 +698,7 @@ The first version fits almost entirely into November 2026; the big update came i
 | 20 November | Your own files on the desktop |
 | 10 December | **1.7 "Showcase".** The project was frozen and published on GitHub: a standalone mode with no server, generated filler content, nine Radio Paradise channels instead of twenty stations, open source code |
 | January 2027 | **2.0 "Magic Smoke".** Eighteen new things on the "What's New" window: the desk monitor, the 3D bench, the oscilloscope, ChipAmp Studio, your own cartridges, IronChat, two sites, floppies with your progress and more. Ossie moved in on the desktop. The Repair Bench and PC building went 3D, with your own shop next to them, and Calculator-tan arrived |
+| January 2027 | **2.1 "Working apt".** The terminal got files, pipes, `sudo`, 47 programs in `apt` and real git with GitHub repositories. A world that moved to another device goes to sleep on the old one |
 
 ## Spoilers
 
@@ -753,11 +798,14 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 > **О проекте.** ЖелезоOS задумывалась как сайт на настоящем веб-сервере, а не как страница на GitHub. Она работала на собственном домене: небольшой сервер на Linux, впереди nginx, за ним бэкенд на Python. Сервер-тян чувствовала настоящие процессор, память, сеть и температуру этой машины, а все посетители делили одну Сервер-тян, одну гостевую книгу, один зал славы и одну галерею и видели курсоры других гостей вживую.
 >
-> Заодно это был эксперимент: хотелось оценить, на что на самом деле способны Claude Code и современные модели, Claude Opus 5.5 и Claude Fable 5.2. Потом проект был заморожен и переделан в витрину в нынешнем виде, чтобы лежать на GitHub как экспонат возможностей Claude Code. GitHub Pages умеет только отдавать файлы, поэтому роль сервера теперь играет имитация прямо в твоём браузере. Бэкенд остался в репозитории, а что изменилось — в разделе [Витрина и живой сервер](#витрина-и-живой-сервер-что-изменилось). В январе 2027 замороженный проект получил одно большое обновление, 2.0 «Волшебный дым»: см. [Что нового в 2.0](#что-нового-в-20).
+> Заодно это был эксперимент: хотелось оценить, на что на самом деле способны Claude Code и современные модели, Claude Opus 5.5 и Claude Fable 5.2. Потом проект был заморожен и переделан в витрину в нынешнем виде, чтобы лежать на GitHub как экспонат возможностей Claude Code. GitHub Pages умеет только отдавать файлы, поэтому роль сервера теперь играет имитация прямо в твоём браузере. Бэкенд остался в репозитории, а что изменилось — в разделе [Витрина и живой сервер](#витрина-и-живой-сервер-что-изменилось). В январе 2027 замороженный проект получил большое обновление, 2.0 «Волшебный дым», а сразу за ним 2.1 «Рабочий apt»: см. [Что нового в 2.1](#что-нового-в-21) и [в 2.0](#что-нового-в-20).
+>
+> Какая модель что делала и сколько на это ушло токенов — на отдельной странице: **[Кто собрал ЖелезоOS][stats]**.
 
 ## Содержание
 
 - [Коротко в цифрах](#коротко-в-цифрах)
+- [Что нового в 2.1](#что-нового-в-21)
 - [Что нового в 2.0](#что-нового-в-20)
   - [Дискета со всем твоим миром](#дискета-со-всем-твоим-миром)
 - [Как посмотреть](#как-посмотреть)
@@ -791,7 +839,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 | | |
 |---|---|
-| Программы | 39, на рабочем столе 33 значка |
+| Программы | 39, на рабочем столе 33 значка, и ещё 47 в `apt` терминала |
 | Сайты «Железной паутины» | 6 и один секретный |
 | Картриджи приставки ПиксельБокс-8 | 5 заводских и свои: на полке 8 мест |
 | Работа на Верстаке | 6 ремонтов, 5 ночных заказов, сезонный заказ, заказ дня (12 поломок), 6 сборок под заказ |
@@ -803,11 +851,35 @@ All characters are fictional. The chiptunes were written for IronOS.
 | Железо-Аська | 24 собеседника, 102 вопроса викторины |
 | Аукцион | 76 вещей в каталоге |
 | Заставки | 4 |
-| Языки | русский и английский, около 14 000 строк перевода |
+| Языки | русский и английский, около 15 300 строк перевода |
 | Зависимости | ноль: ни npm, ни pip, ни сборки |
 | Картинки и звуковые файлы | в интерфейсе ноль: он рисуется кодом, звук синтезируется WebAudio. Из картинок есть только две карточки превью для соцсетей и один SVG-значок сайта |
-| Объём кода | около 39 800 строк JS в ядре и программах (из них 26 200 в `js/wow/`, добавлены в 2.0), 6 000 строк в сайтах «паутины», 3 600 строк CSS, 930 строк Python |
-| Тесты | 536, запускаются `node --test` |
+| Объём кода | около 41 300 строк JS в ядре и программах (из них 27 500 в `js/wow/`, добавлены в 2.0 и 2.1), 6 000 строк в сайтах «паутины», 3 800 строк CSS, 930 строк Python |
+| Тесты | 568, запускаются `node --test` |
+
+## Что нового в 2.1
+
+Терминал из игрушки вырос в место, где можно по-настоящему что-то сделать, а мир, переехавший на другое устройство, больше не живёт двойной жизнью.
+
+**Терминал с рабочим `apt`.** Файлы, которые переживают перезагрузку, конвейеры, переменные, скрипты, `sudo` и `su` как в Линуксе и каталог из 47 программ: поставил — команда появилась, удалил — пропала. [Подробнее](#системные-программы)
+
+![Терминал nyash: радужная надпись, конвейер в файл, говорящий кот и Python](docs/screenshots/ru-terminal.jpg)
+
+Среди программ есть `vim`, `htop`, маленький `python3` и двухпанельный `mc`:
+
+![Midnight Commander в терминале ЖелезоOS](docs/screenshots/ru-mc.jpg)
+
+**Настоящий git.** `git clone владелец/имя` загружает открытый репозиторий с GitHub прямо в терминал. Правь, делай коммиты и уноси их домой файлом, который понимает обычный git. [Как это устроено](#системные-программы)
+
+![Репозиторий с GitHub в терминале: правка, коммит и bundle](docs/screenshots/ru-git.jpg)
+
+**ЖелезоOS внутри ЖелезоOS.** `docker run железо` запускает контейнер с той же самой системой. Да, терминал там тоже есть.
+
+![Контейнер с ЖелезоOS поверх рабочего стола ЖелезоOS](docs/screenshots/ru-container.jpg)
+
+**Мир переезжает.** Унёс прогресс на телефон? Кнопка «Я переезжаю» усыпляет мир на компьютере: ничего не стирается, но разойтись двум мирам уже не дадут. [Подробнее](#дискета-со-всем-твоим-миром)
+
+![Спящий мир: записка от Сервер-тян и две кнопки](docs/screenshots/ru-world-away.jpg)
 
 ## Что нового в 2.0
 
@@ -839,6 +911,8 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 ![Готовая сборка на 3D-столе и Калькулятор-тян, которая отказывается складывать её цену](docs/screenshots/ru-pc-build.jpg)
 
+![Калькулятор-тян: семь на восемь, не скажу](docs/screenshots/ru-calculator-tan.jpg)
+
 **Похулиганить за столом**
 
 - **Пнуть корпус.** Значки падают, их можно хватать и швырять. «Навести порядок» вернёт на место.
@@ -856,17 +930,23 @@ All characters are fictional. The chiptunes were written for IronOS.
 - **Народ.** Бесплатная домашняя страничка, какие делали в 2003-м: шесть шаблонов, звёзды, огонь, счётчик, музыка. Отправляется ссылкой.
 - **Дискета со всем твоим миром**, [ниже](#дискета-со-всем-твоим-миром).
 
+![ЧипАмп Студия: ноты по клеткам и оркестр дисководов](docs/screenshots/ru-studio.jpg)
+
 **Компания**
 
 - **Железо-Аська.** Мессенджер 2005 года с людьми с форума, общая комната и викторина за шайбы. Все собеседники — скрипты, и программа об этом говорит.
 - **Два окна рядом.** Две ЖелезоOS становятся двумя мониторами одного компьютера: файлы и окна программ уезжают через край, а две Сервер-тян спорят, кто из них настоящая.
 - **Аукцион.** Лоты каждый час, ставки в шайбах, боты, жадные как люди, и коробка с разбора. Выигранное можно поставить на полку в комнате Сервер-тян.
 
+![Аукцион.Железо: переходник под молотком](docs/screenshots/ru-auction.jpg)
+
 **Посмотреть и разложить**
 
 - **Лабиринт из материнских плат.** Заставка от первого лица со стенами из текстолита. Идёт сама, или рулишь ты.
 - **demoscene.exe.** Демка на 90 секунд из восьми сцен: шейдеры и музыка, которая синтезируется на месте. Ни одной картинки. Есть мягкий режим без вспышек.
 - **Дефрагментатор.** Карта твоих собственных сохранённых данных в виде цветных блоков: смотри, как они едут домой, собирай их руками как головоломку или читай то, что проступает в «удалённых секторах».
+
+![Дефрагментатор раскладывает твои сохранённые данные](docs/screenshots/ru-defrag.jpg)
 
 Ещё нового: настоящие файлы с компьютера можно бросить на рабочий стол (музыка играет в ЧипАмпе через «8 бит», фото становится пиксельным рисунком, текст — документом на столе, а Сервер-тян съест что угодно); Сервер-тян замечает выдернутую зарядку, пропавший интернет и долгую отлучку; появились звуки железа по желанию (головки диска, кулеры, матричный принтер); а мир можно перенести на телефон QR-кодом.
 
@@ -881,6 +961,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 - **Личные тексты** (твои документы и заметки) в узор, QR-код и ссылку не попадают никогда. Только в файл, и это отключается галочкой. Кому достался файл, тот их прочтёт.
 - **Вслепую ничего не затирается.** Перед загрузкой показывается карточка с двумя мирами, а если они разошлись — выбор «Объединить» или «Заменить». Прежний мир уходит в резерв, и «Вернуть как было» его возвращает.
 - **Несколько устройств без облака.** Поиграл на компьютере, унёс мир на телефон дискетой, ссылкой или QR-кодом, принёс обратно. Если играли только на одном, ЖелезоOS просто продолжит. Если на обоих, карточка покажет, где играли позже, и посоветует более свежий мир, но какую кассу оставить, решаешь ты. Время берётся из ответа нашего же сайта, поэтому сбитые часы устройства не путают; без сети карточка честно скажет, что время неточное.
+- **Переезд.** Копия на телефоне открылась, а на компьютере мир тоже остался? Кнопка «Я переезжаю» усыпляет его: ничего не стирается, но играть в нём нельзя, поэтому двух миров не вырастет. Вернулся или дискета потерялась — мир будится одной кнопкой.
 
 ## Как посмотреть
 
@@ -966,7 +1047,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 | Программа | Что делает |
 |---|---|
 | **Мой компьютер** | Живые графики ЦП, памяти и сети за три минуты, температура, load average, диск, аптайм; таблица характеристик сервера; общие счётчики посетителей |
-| **Терминал nyash** | Своя оболочка с историей, автодополнением по Tab и игровой файловой системой |
+| **Терминал nyash** | Своя оболочка: файлы, конвейеры, `sudo` и рабочий `apt` с 47 программами |
 | **Диспетчер задач** | Процессы и быстродействие. Окна ЖелезоOS и `сервер-тян.exe` настоящие, остальное честно выдумано |
 | **Панель управления** | Обои, тема, эффекты, курсоры гостей, сброс прогресса. Разделы сворачиваются, у каждого в двух словах видно состояние: монитор на столе, инструменты хулигана, чувства Сервер-тян, погода, звуки, заставка, перенос мира, эпоха |
 | **Блокнот** | `readme.txt`, заметки и свои документы с рабочего стола. Правки сохраняются в браузере |
@@ -977,16 +1058,23 @@ All characters are fictional. The chiptunes were written for IronOS.
 | **Дефрагментатор, Машина времени** | См. [Что нового](#что-нового-в-20) |
 | **О ЖелезоOS, Приветствие** | Версия, режим связи, благодарности |
 
-**Терминал** понимает 46 команд из справки: `help`, `ls`, `cd`, `pwd`, `cat`, `clear`, `neofetch`, `top`, `uptime`, `free`, `df`, `uname`, `ping`, `feed`, `pet`, `whoami`, `date`, `echo`, `fortune`, `nyasay`, `apt`, `open`, `theme`, `matrix`, `hack`, `achievements`, `history`, `mail`, `ps`, `kill`, `taskmgr`, `dmesg`, `strings`, `hexdump`, `workshop`, `sudo`, `rm`, `reboot`, `shutdown`, `exit`, `kick`, `sense`, `weather`, `defrag`, `epoch`, `virus`. Справка честно предупреждает, что это не весь список.
+**Терминал** понимает больше ста команд, и почти все делают то, что обещают. Полный список — `help`, подробности — `help <команда>`, дальше помогает Tab. Справка честно предупреждает, что это не весь список.
 
-- `neofetch` рисует сакуру из символов и характеристики системы, `top`, `free` и `df` показывают данные сервера с выдуманными строчками.
-- `ping` на живом сервере мерил настоящую задержку.
-- `feed` и `pet` делают то же, что кнопки в окне Сервер-тян.
-- `hack` взламывает холодильник, `matrix` запускает дождь из символов, `apt install rgb` включает подсветку, `nyasay` говорит голосом кота.
-- `open <программа>` открывает любую программу, `ps` и `kill` работают с настоящими окнами.
-- `sudo` спрашивает пароль и записывает инцидент. `rm -rf /` без прав получает отказ.
+- **Файлы настоящие.** `touch`, `mkdir`, `cp`, `mv`, `rm`, `nano`, `find`, `tree`, `diff`: всё, что ты создал, переживает перезагрузку. Папка `~/Рабочий стол` — это документы с рабочего стола.
+- **Конвейеры, файлы и переменные:** `ls | sort | head -n 3 > список.txt`, `&&`, `||`, `*`, `$ПЕРЕМЕННАЯ`, `alias`, скрипты и `~/.nyashrc`. Есть `grep`, `sed`, `sort`, `uniq`, `wc`, `cut`, `tr`, `xargs`, `tee`, `base64` и другие.
+- **`apt` работает.** В каталоге 47 программ: `apt list`, `apt search`, `apt install`, `apt remove`. Поставил пакет — появилась команда, удалил — пропала. Есть зависимости, конфликты, `autoremove` и чужой склад. Пакеты скачиваются понарошку, внутри ЖелезоOS.
+  - Поработать: `vim`, `git`, `python3` (маленький, но считает по-настоящему), `basic`, `bc`, `jq`, `psql`, `mc`, `htop`, `ncdu`.
+  - Сеть внутри ЖелезоOS: `curl`, `lynx`, `nginx` со своим сайтом в `~/www`, `nmap`, `qrencode`, `mpv`, `cava`.
+  - Поиграть и полюбоваться: `bastet`, `nsnake`, `2048`, `hangman`, `cowsay`, `figlet`, `lolcat`, `sl`, `cmatrix`, `asciiquarium`, `cbonsai`.
+  - `docker run железо` запускает ЖелезоOS внутри ЖелезоOS.
+- **Свой репозиторий с GitHub.** `git clone владелец/имя` загружает открытый репозиторий в терминал. Правь файлы в `nano` или `vim`, делай коммиты: они настоящие, с настоящими отпечатками. `git bundle` отдаёт их файлом, и обычный git на компьютере принимает его командой `git pull файл.bundle ветка`. Отправить прямо с сайта нельзя: для этого понадобился бы токен, а в браузере ему не место. Закрытые и очень большие репозитории не открываются.
+- **Права как в Линуксе.** `sudo`, `su`, `su -`, `exit`, `passwd`. Команды root меняют саму систему: `systemctl stop лепестки` убирает лепестки, `journalctl -f` показывает живой журнал, `hostnamectl` переименовывает компьютер, `mount` подключает дискету. Список: `help root`.
+- `neofetch` рисует сакуру из символов и характеристики системы, `top`, `free` и `df` показывают данные сервера с выдуманными строчками. `ping` на живом сервере мерил настоящую задержку.
+- `feed` и `pet` делают то же, что кнопки в окне Сервер-тян. `open <программа>` открывает любую программу, `ps` и `kill` работают с настоящими окнами.
+- `hack` взламывает холодильник, `matrix` запускает дождь из символов, `beep` играет мелодии, `timer 5m чай` напоминает про чай, `nyasay` говорит голосом кота.
+- `rm -rf /` без прав получает отказ.
 
-Терминал — игра. Ни одна команда не исполняется на сервере: на живом сайте из него уходили только пинг и кормление.
+Терминал — игра. Ни одна команда не исполняется на сервере: на живом сайте из него уходили только пинг и кормление. В настоящий интернет ходит одна команда, `git` при загрузке с GitHub, и сначала спрашивает разрешения.
 
 **Диспетчер задач** открывается из «Пуска», правым кликом по панели задач или по Ctrl+Shift+Esc. Задачу можно снять: окно закроется, `chrome.exe` освободит 64 ГБ и тут же займёт 65, а `explorer.exe` на несколько секунд унесёт с собой значки рабочего стола. На вкладке «Быстродействие» — настоящий FPS твоего браузера и ЦП сервера.
 
@@ -1260,7 +1348,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 | `js/sound.js` | Синтезатор эффектов |
 | `js/apps/*.js` | Программы: каждая регистрирует себя сама |
 | `js/os18.js` | Загрузчик новинок 2.0: подключает их по очереди из готового списка, сломанная не мешает остальным |
-| `js/wow/*.js` | Всё новое из 2.0. Фича подключается через `kit.js`; логика без DOM лежит в `*-core.js` |
+| `js/wow/*.js` | Всё новое начиная с 2.0. Фича подключается через `kit.js`; логика без DOM лежит в `*-core.js` |
 | `js/world-boot.js` | Запускается раньше модулей: заменяет, сбрасывает и возвращает мир гостя и следит, чтобы запись в хранилище была честной |
 | `js/arcade/*.js` | Движок приставки и пять картриджей |
 | `web/*` | Сайты «паутины»: обычные страницы, которые открываются во фрейме Навигатора |
@@ -1290,7 +1378,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 ### Английская версия
 
 - Русские файлы в `static/` — единственный исходник. `static/en/` собирается скриптом `tools/i18n.py` и руками не правится.
-- Словари в `i18n/en/`: 229 файлов, около 14 000 строк. Единица перевода в JS — строковый литерал целиком.
+- Словари в `i18n/en/`: 245 файлов, около 15 300 строк. Единица перевода в JS — строковый литерал целиком.
 - Там, где логика завязана на русский язык (ввод с клавиатуры, склонения, значения в хранилище), применяются правки из `.patch`-файлов. Устаревшая правка останавливает сборку.
 - В английском интерфейсе кириллицы нет. Намеренное исключение одно: ЖелезоБейсик понимает и русские слова, чтобы русские картриджи запускались.
 - `python tools/i18n.py check` проверяет, что всё переведено, сборка свежая и каждый собранный файл разбирается `node`.
@@ -1321,8 +1409,9 @@ JS и CSS кешировались на пять минут, поэтому у �
 - О госте сервер знал ник-хеш и код страны. Дневник и атлас хранили только суточные числа.
 - Почта, квесты, заказы, свои файлы, результаты тестов и сведения о компьютере гостя на сервер не отправлялись.
 
-Новинки 2.0 никуда ничего не отправляют:
+Новинки 2.0 и 2.1 никуда ничего не отправляют, кроме одного случая:
 
+- `git` в терминале скачивает открытые репозитории с GitHub. Сначала он спрашивает; после согласия GitHub видит твой IP-адрес и то, какой репозиторий ты открыл. Токенов и паролей нет, наружу ничего не выгружается, скачанное лежит в твоём браузере.
 - Файлы с компьютера читает только твой браузер. Музыка и фото живут в памяти, пока нужны; текстовый файл становится документом на столе и хранится в браузере.
 - «Чувства Сервер-тян» читают, если браузер позволяет: батарею, есть ли интернет, видна ли вкладка, тему и язык системы, полный экран, геймпад и часы. В Панели управления перечислено всё с текущими значениями и есть выключатель. Запоминаются только время прошлого визита, то, о чём уже сказано, и какие записки — кота.
 - Дискеты, ссылки и соседние окна считаются чужими данными: до использования проверяются размер, контрольная сумма, схема и пределы длины, а текст выводится как текст.
@@ -1336,7 +1425,7 @@ zhelezo-os/
 ├─ static/          фронтенд: то, что видит гость
 │  ├─ index.html
 │  ├─ css/          os.css и по файлу на каждое обновление
-│  ├─ js/           ядро, apps/ (программы), arcade/ (картриджи), wow/ (2.0)
+│  ├─ js/           ядро, apps/ (программы), arcade/ (картриджи), wow/ (2.0+)
 │  ├─ web/          сайты «Железной паутины»
 │  ├─ fonts/        шрифт с флагами стран
 │  └─ en/           английская версия (собирается, руками не правится)
@@ -1392,6 +1481,7 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 | 20 ноября | Свои файлы на рабочем столе |
 | 10 декабря | **1.7 «Витрина».** Проект заморожен и выложен на GitHub: автономный режим без сервера, генерируемое наполнение, девять каналов Radio Paradise вместо двадцати станций, открытый исходный код |
 | Январь 2027 | **2.0 «Волшебный дым».** Восемнадцать новинок на витрине «Новинки»: монитор на столе, 3D-стенд, осциллограф, ЧипАмп Студия, свои картриджи, Аська, два сайта, дискеты с прогрессом и другое. На рабочем столе поселилась Ося. Верстак и сборка ПК переехали в 3D, рядом открылась своя лавка, появилась Калькулятор-тян |
+| Январь 2027 | **2.1 «Рабочий apt».** В терминале появились файлы, конвейеры, `sudo`, 47 программ в `apt` и настоящий git с репозиториями GitHub. Мир, переехавший на другое устройство, на старом засыпает |
 
 ## Спойлеры
 
@@ -1477,3 +1567,5 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 
 [demo]: https://rom1ko315.github.io/zhelezo-os/
 [demo-en]: https://rom1ko315.github.io/zhelezo-os/en/
+[stats]: https://rom1ko315.github.io/zhelezo-os/stats.html
+[stats-en]: https://rom1ko315.github.io/zhelezo-os/en/stats.html

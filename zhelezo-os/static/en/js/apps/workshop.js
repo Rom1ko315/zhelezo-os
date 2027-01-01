@@ -7,6 +7,7 @@ import { unlock } from '../achievements.js';
 import { fill, needCss } from '../extra.js';
 import { ORDER_IDS, repairsDone, masterRank, KEYS, keysFound, keysDone, flashed, salute, ding, syncAch, applyOs12 } from '../os12.js';
 
+import { allOpen } from '../wow/pass.js';
 import { SHIFT_IDS, SHIFT_NEED, shiftOpen, shiftDone, syncAch13 } from '../os13.js';
 import { ORDERS2 } from './workshop2.js';
 
@@ -476,7 +477,7 @@ const isSeasonal = o => ORDERS3.includes(o);
 const isBuild = o => BUILD_ORDERS.includes(o);
 const isShop = o => o === SHOP || o === SHOP_NEW;
 const isStand = o => o === STAND || isShop(o);               
-const unlockedAt = o => (isStand(o) ? true : isBuild(o) ? buildOpen(o) : isSeasonal(o) ? nySeason() : isShift(o) ? shiftOpen() && shiftDone().length >= o.need : repairsDone().length >= o.need);
+const unlockedAt = o => (isStand(o) || allOpen() ? true : isBuild(o) ? buildOpen(o) : isSeasonal(o) ? nySeason() : isShift(o) ? shiftOpen() && shiftDone().length >= o.need : repairsDone().length >= o.need);
 const FORUM = 'https://forum.iron';
 
 const isDaily = o => o.id === 'daily';
@@ -524,10 +525,10 @@ registerApp({
         })(),
         h('div', { class: 'ws-h' }, '📋 Job board'),
         ORDERS.map(card),
-        nySeason() ? [h('div', { class: 'ws-h ws-h2' }, '🎄 Seasonal job'), ORDERS3.map(card), h('small', { class: 'muted' }, 'Through January 10 only. Open to everyone: it\'s the holidays.')] : null,
+        nySeason() || allOpen() ? [h('div', { class: 'ws-h ws-h2' }, '🎄 Seasonal job'), ORDERS3.map(card), h('small', { class: 'muted' }, 'Through January 10 only. Open to everyone: it\'s the holidays.')] : null,
         
         h('div', { class: 'ws-h ws-h2' }, '🌙 Night shift'),
-        shiftOpen() ? [
+        shiftOpen() || allOpen() ? [
           h('div', { class: 'ws-sheet', title: 'Night-shift timesheet: a check mark for every night job' }, h('small', {}, 'Shift timesheet'),
             h('div', {}, ORDERS2.map(o => h('span', { class: 'ws-stamp' + (got2.includes(o.id) ? ' got' : '') }, got2.includes(o.id) ? o.icon : '·')))),
           ORDERS2.map(card),
@@ -562,7 +563,7 @@ registerApp({
 
     function openOrder(id) {
       const o = findOrder(id);
-      if (!o) return;
+      if (!o || !unlockedAt(o)) return;
       stopScene();
       cur = id; root.classList.add('working'); root.classList.toggle('night', isShift(o));
       const my = token;

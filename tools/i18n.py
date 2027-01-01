@@ -75,6 +75,8 @@ def sources():
             dirs[:] = [x for x in dirs if x != 'en']
         for f in fs:
             p = os.path.join(d, f)
+            if f == 'stats.html' and d == STATIC:      # страница с цифрами сразу пишется на двух языках, английская лежит в _overlay
+                continue
             res.append(os.path.relpath(p, STATIC).replace('\\', '/'))
     return sorted(res)
 

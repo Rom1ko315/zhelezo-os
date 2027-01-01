@@ -35,7 +35,8 @@ const nick = () => enNick(String(get('nick', 'Guest')).slice(0, 40));
 const SHIFT = ['tea', 'ram', 'fans', 'standoff', 'drill'];
 const PAWS = ['amp', 'paste', 'psu', 'laser'];
 const shift = () => count('repairs2', SHIFT);
-const shiftOpen = () => repairs() >= 2;
+const allOpen = () => get('doors', null)?.on === true;
+const shiftOpen = () => repairs() >= 2 || allOpen();
 const WHO = { ...USERS, ...USERS2, ...USERS3, ...USERS_LAVKA };
 const ALL_HELP = [...HELP, HELP2, HELP_NY, HELP_PRINCE, HELP_BUILD];
 const prince = () => Math.max(0, Math.floor(+get('prince', 0) || 0));
@@ -424,7 +425,7 @@ function fillItems(keep) {
   sel.replaceChildren(...q.items.map(([id, name]) => {
     const o = el('option', '', name);
     o.value = id;
-    const locked = (q.id === 'work' && repairs() < NEED[id]) || (q.id === 'work2' && shift() < NEED2[id]) || (q.id === 'build' && builds() < NEED_BUILD[id]);
+    const locked = !allOpen() && ((q.id === 'work' && repairs() < NEED[id]) || (q.id === 'work2' && shift() < NEED2[id]) || (q.id === 'build' && builds() < NEED_BUILD[id]));
     if (DONE[q.id](id)) o.textContent = name + ' — got it ✔';
     else if (locked) { o.textContent = name + ' — job not unlocked yet 🔒'; o.disabled = true; }
     return o;

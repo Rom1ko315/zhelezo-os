@@ -2,21 +2,22 @@
 // Отдельный файл по тому же правилу, что и extra.js: старые модули (util.js, quest.js, wm.js…)
 // могут ещё лежать в кеше браузера, поэтому новые экспорты в них не добавляем.
 // Всё хранится в браузере посетителя, на сервер ничего не уходит.
+import { allOpen } from './wow/pass.js';
 import { h, store, bus, toast, settings, reducedMotion } from './util.js';
 import { sfx, tone, noise } from './sound.js';
 import { unlock } from './achievements.js';
 import { questSeen } from './quest.js';
 import { needCss } from './extra.js';
 
-export const VERSION = '2.0';
+export const VERSION = '2.1';
 needCss('css/os12.css');
 
 const listOf = (key, all) => { const v = store.get(key, []); return Array.isArray(v) ? v.filter(x => all.some(p => p.id === x)) : []; };
 
 // ------------------------------------------------------------------ награды за «Тайну лишнего болтика»
 // Болтик вкручен на место: sudo пускает, 9000 МГц держатся, у Сервер-тян появляется заколка.
-export const boltHome = () => questSeen();
-export const boltMod = () => questSeen() && settings.ram === '9000';
+export const boltHome = () => questSeen() || allOpen();
+export const boltMod = () => boltHome() && settings.ram === '9000';
 
 // ------------------------------------------------------------------ квест «Лапки на клавиатуре» (лёгкий)
 // hint у следов и ключей в письмах больше не показывается: там только намёк на первый шаг, прямые подсказки — на форуме.
