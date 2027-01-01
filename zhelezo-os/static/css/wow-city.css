@@ -1,0 +1,4 @@
+/* город данных: сценка терминала */
+.city-box{position:absolute; inset:0; z-index:3; overflow:hidden; background:#05010f} .city{position:absolute; inset:0; width:100%; height:100%}
+.city-cap{position:absolute; left:0; right:0; bottom:7%; padding:0 16px; text-align:center; font-family:var(--mono); font-weight:700; letter-spacing:.14em; font-size:clamp(.72rem,2.1vw,1rem); color:#e9fbff; text-shadow:0 0 8px #39f3ff,0 0 20px #ff4fd8}
+.city-cap.big{bottom:42%; font-size:clamp(1.4rem,6vw,2.9rem)}

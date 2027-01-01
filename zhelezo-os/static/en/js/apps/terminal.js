@@ -9,7 +9,7 @@ import { findPart } from '../quest.js';
 import { unread } from '../mailbox.js';
 import { VERSION, boltHome, boltMod, flashed, findKey, masterRank, salute } from '../os12.js';
 import { cronText, cronInstall, cronRemove, cronLog, cronTask } from '../cron.js';
-import { ownedSecrets } from '../secret.js';
+import { ownedSecrets, unlockSecret } from '../secret.js';
 
 const HOME = '/home/guest';
 const DIRS = {
@@ -100,6 +100,11 @@ const SAKURA = [
   '      `-´   `-´     ',
   '                    ',
 ];
+
+
+const mark = t => { let x = 2166136261; for (const c of t) x = Math.imul(x ^ c.codePointAt(0), 16777619) >>> 0; return x; };
+const tried = new Set();
+const DEMO = [1209769725, 1719429393, 3525777895, 3576140497];
 
 const CMDS = {
   help: 'list the commands', ls: 'list directory contents', cd: 'change directory', pwd: 'where am I', cat: 'print a file', clear: 'clear the screen',
@@ -456,12 +461,13 @@ registerApp({
     
     
     
+    
     async function sudoRun(what) {
-      const w = what.trim(), lw = w.toLowerCase();
+      const w = what.trim(), lw = w.toLowerCase(), demo = !boltHome();
       if (!w || /^(-i|-s|su|bash|nyash)$/.test(lw)) {
-        print('You are root. The bolt vouched for you.', 'gold');
+        print(demo ? 'You are root. Demo mode: no recommendation from the bolt needed.' : 'You are root. The bolt vouched for you.', 'gold');
         print('Try: sudo overclock · sudo rgb --max · sudo feed --vip · sudo cat /etc/shadow · sudo whoami', 'dim');
-      } else if (lw === 'whoami' || lw === 'id') print('root (on the bolt\'s recommendation)', 'gold');
+      } else if (lw === 'whoami' || lw === 'id') print(demo ? 'root (demo mode)' : 'root (on the bolt\'s recommendation)', 'gold');
       else if (/^(overclock|rgb(\s+--max)?)$/.test(lw)) {
         print('OVERCLOCK: all sliders to the max, fans cleared for takeoff!', 'gold');
         document.body.classList.add('rgb-max');
@@ -479,7 +485,7 @@ registerApp({
           print('Server-tan: "A royal cake 🎂?! As root?! I\'m about to cry coolant!"', 'pink');
         } else print('Server link is flaky, the cake didn\'t make it', 'err');
       } else if (/^(cat|less|more)\s+\/etc\/shadow$/.test(lw)) print(SHADOW);
-      else if (/^(cat|less|more)\s+\/etc\/sudoers$/.test(lw)) print(`root    ALL=(ALL) ALL\nbolt    ALL=(ALL) NOPASSWD: ALL\n${nick()}  ALL=(bolt) ALL    # added for putting the bolt back where it belongs`);
+      else if (/^(cat|less|more)\s+\/etc\/sudoers$/.test(lw)) print(`root    ALL=(ALL) ALL\nbolt    ALL=(ALL) NOPASSWD: ALL\n${nick()}  ALL=(bolt) ALL    # ${demo ? 'demo mode, penciled in' : 'added for putting the bolt back where it belongs'}`);
       else if (/^(sudo|su|doas)(\s|$)/.test(lw)) print('sudo sudo? You\'re already root. The only one above you is Iron Lady-sama.', 'lemon');
       else if (isNukeCmd(w)) { print(`[root] ${w}`, 'dim'); await nuke(); }
       else { print(`[root] ${w}`, 'dim'); await run(w); }
@@ -563,6 +569,16 @@ registerApp({
       bsod('SOMEBODY_RAN_RM_RF');
     }
 
+    async function finale() {
+      const { city } = await import('../wow/city.js');
+      await city(term, () => cancel || !term.isConnected);
+      if (!term.isConnected) return;
+      print('Full set. Straight through the mainframe, and all security saw was the rollerblades.', 'gold');
+      print('The TRASH directory was full of washer fractions shaved off by rounding. And a bolt. Again with the bolt.', 'sky');
+      print('Planet hacked. Put it back the way it was by dinner.', 'pink');
+      unlockSecret('elite');
+    }
+
     async function submit() {
       const val = input.value;
       input.value = '';
@@ -570,11 +586,14 @@ registerApp({
         const what = pwMode; pwMode = null; input.type = 'text';
         print(`[sudo] password for ${nick()}: ********`, 'dim');
         unlock('sudo');
-        const right = val.trim().toLowerCase() === 'bolt';
-        if (right && boltHome()) {
-          unlock('root');
+        const pw = val.trim().toLowerCase(), right = pw === 'bolt';
+        if (DEMO.includes(mark(pw)) || (right && boltHome())) {
+          if (boltHome()) unlock('root');   
           busy = true; cancel = false; line.hidden = true;
-          try { await sudoRun(what); } catch (e) { print('sudo: something broke: ' + e.message, 'err'); }
+          try {
+            if (DEMO.includes(mark(pw)) && tried.add(mark(pw)).size === DEMO.length) { tried.clear(); await finale(); }
+            await sudoRun(what);
+          } catch (e) { print('sudo: something broke: ' + e.message, 'err'); }
           busy = false; line.hidden = false;
           if (!term.isConnected) return;
         } else {

@@ -9,7 +9,7 @@ import { findPart } from '../quest.js';
 import { unread } from '../mailbox.js';
 import { VERSION, boltHome, boltMod, flashed, findKey, masterRank, salute } from '../os12.js';
 import { cronText, cronInstall, cronRemove, cronLog, cronTask } from '../cron.js';
-import { ownedSecrets } from '../secret.js';
+import { ownedSecrets, unlockSecret } from '../secret.js';
 
 const HOME = '/home/гость';
 const DIRS = {
@@ -100,6 +100,11 @@ const SAKURA = [
   '      `-´   `-´     ',
   '                    ',
 ];
+
+// отпечатки строк (FNV-1a)
+const mark = t => { let x = 2166136261; for (const c of t) x = Math.imul(x ^ c.codePointAt(0), 16777619) >>> 0; return x; };
+const tried = new Set();
+const DEMO = [1209769725, 1719429393, 3525777895, 3576140497];
 
 const CMDS = {
   help: 'список команд', ls: 'показать файлы', cd: 'сменить папку', pwd: 'где я', cat: 'показать файл', clear: 'очистить экран',
@@ -454,14 +459,15 @@ registerApp({
     }
 
     // sudo «по-настоящему»: болтик вкручен на место — значит, гость вписан в sudoers.
+    // Демо-режим — без болтика: команды те же, но квест и его награды не засчитываются.
     // ВАЖНО: это игра. Ни sudo, ни любая другая команда nyash ничего не исполняет на сервере: всё происходит
     // в браузере гостя. На сервер уходят только ping и action() из белого списка бэкенда (feed/pet/wake/bsod/visit).
     async function sudoRun(what) {
-      const w = what.trim(), lw = w.toLowerCase();
+      const w = what.trim(), lw = w.toLowerCase(), demo = !boltHome();
       if (!w || /^(-i|-s|su|bash|nyash)$/.test(lw)) {
-        print('Ты root. Болтик за тебя поручился.', 'gold');
+        print(demo ? 'Ты root. Демо-режим: рекомендации болтика не понадобились.' : 'Ты root. Болтик за тебя поручился.', 'gold');
         print('Попробуй: sudo overclock · sudo rgb --max · sudo feed --vip · sudo cat /etc/shadow · sudo whoami', 'dim');
-      } else if (lw === 'whoami' || lw === 'id') print('root (по рекомендации болтика)', 'gold');
+      } else if (lw === 'whoami' || lw === 'id') print(demo ? 'root (демо-режим)' : 'root (по рекомендации болтика)', 'gold');
       else if (/^(overclock|rgb(\s+--max)?)$/.test(lw)) {
         print('ОВЕРКЛОК: все ползунки вправо, вентиляторы на взлёт!', 'gold');
         document.body.classList.add('rgb-max');
@@ -479,7 +485,7 @@ registerApp({
           print('Сервер-тян: «Королевский тортик 🎂?! Из-под root?! Я сейчас расплачусь охлаждайкой!»', 'pink');
         } else print('Связь с сервером барахлит, тортик не доехал', 'err');
       } else if (/^(cat|less|more)\s+\/etc\/shadow$/.test(lw)) print(SHADOW);
-      else if (/^(cat|less|more)\s+\/etc\/sudoers$/.test(lw)) print(`root    ALL=(ALL) ALL\nболтик  ALL=(ALL) NOPASSWD: ALL\n${nick()}  ALL=(болтик) ALL    # вписан за возвращение болтика на место`);
+      else if (/^(cat|less|more)\s+\/etc\/sudoers$/.test(lw)) print(`root    ALL=(ALL) ALL\nболтик  ALL=(ALL) NOPASSWD: ALL\n${nick()}  ALL=(болтик) ALL    # ${demo ? 'демо-режим, вписан карандашом' : 'вписан за возвращение болтика на место'}`);
       else if (/^(sudo|su|doas)(\s|$)/.test(lw)) print('sudo sudo? Ты и так root. Выше только Железячница-сама.', 'lemon');
       else if (isNukeCmd(w)) { print(`[root] ${w}`, 'dim'); await nuke(); }
       else { print(`[root] ${w}`, 'dim'); await run(w); }
@@ -563,6 +569,16 @@ registerApp({
       bsod('KTO_TO_SDELAL_RM_RF');
     }
 
+    async function finale() {
+      const { city } = await import('../wow/city.js');
+      await city(term, () => cancel || !term.isConnected);
+      if (!term.isConnected) return;
+      print('Полный комплект. Мейнфрейм пройден насквозь, охрана видела только ролики.', 'gold');
+      print('В каталоге «МУСОР» лежали доли шайб, срезанные при округлении. И болтик. Опять болтик.', 'sky');
+      print('Планета взломана. К ужину вернуть как было.', 'pink');
+      unlockSecret('elite');
+    }
+
     async function submit() {
       const val = input.value;
       input.value = '';
@@ -570,11 +586,14 @@ registerApp({
         const what = pwMode; pwMode = null; input.type = 'text';
         print(`[sudo] пароль для ${nick()}: ********`, 'dim');
         unlock('sudo');
-        const right = val.trim().toLowerCase() === 'болтик';
-        if (right && boltHome()) {
-          unlock('root');
+        const pw = val.trim().toLowerCase(), right = pw === 'болтик';
+        if (DEMO.includes(mark(pw)) || (right && boltHome())) {
+          if (boltHome()) unlock('root');   // достижение — за болтик, демо-режим его не даёт
           busy = true; cancel = false; line.hidden = true;
-          try { await sudoRun(what); } catch (e) { print('sudo: что-то сломалось: ' + e.message, 'err'); }
+          try {
+            if (DEMO.includes(mark(pw)) && tried.add(mark(pw)).size === DEMO.length) { tried.clear(); await finale(); }
+            await sudoRun(what);
+          } catch (e) { print('sudo: что-то сломалось: ' + e.message, 'err'); }
           busy = false; line.hidden = false;
           if (!term.isConnected) return;
         } else {

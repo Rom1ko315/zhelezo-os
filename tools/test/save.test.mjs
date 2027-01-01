@@ -917,7 +917,7 @@ test('имя, дописанное в словарь без нового клю�
 });
 // Отпечаток формата каждого поколения: словари, слоты, байты эталонных ядер и поля файла. Формат вырос (имя, слот, флаг, поле, кусок) — отпечаток другой,
 // и тогда поднимай SCHEMA на единицу и ДОПИШИ строку. Править строку уже выпущенного поколения нельзя: старая страница примет новый файл за свой
-const SHAPES = { 1: '1romwu908e5rk5', 2: '0uns6w11gn9yjf' };
+const SHAPES = { 1: '1romwu908e5rk5', 2: '0uns6w11gn9yjf', 3: '0ne7bwv0jisctj' };
 const shapeOf = X => X.hash(X.canon([X.N, X.PC, gold.cores.map(g => Buffer.from(X.encodeCore({ ...g.world }, 1e6).bytes).toString('hex')), X.packFull(gold.disk.full), X.packFull({ ...gold.cores.at(-1).world })]));
 test('формат вырос — поколение обязано вырасти', async () => {
   assert.equal(shapeOf(S), SHAPES[S.SCHEMA], `формат изменился, а поколение прежнее (${S.SCHEMA}). Подними SCHEMA в save-core.js и допиши сюда ${S.SCHEMA + 1}: '${shapeOf(S)}'`);

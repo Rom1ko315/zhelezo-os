@@ -85,7 +85,7 @@ import { crc32, toBase64url, fromBase64url, CodecError } from './codec.js';
 import { cleanTrophies, TROPHY_MAX } from './kit-core.js';
 
 export const SAVE_VERSION = 1, CORE_VERSION = 1;
-export const SCHEMA = 2;                                             // поколение таблицы KEYS: + 1 с каждым выпуском, где ключи добавились или ушли
+export const SCHEMA = 3;                                             // поколение таблицы KEYS: + 1 с каждым выпуском, где ключи добавились или ушли
 const fail = (code, why) => { throw new CodecError(code, why); };
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const BAD = new Set(['prototype', ...Object.getOwnPropertyNames(Object.prototype)]);      // toString и подобные: у пустой записи они «уже есть»
@@ -108,7 +108,7 @@ export function hash(s) {
 const words = s => s.split(' ');
 export const N = {
   ach: words('boot bios oc_fail feed feed10 pet wake bsod sudo neofetch hacker sweep_win sweep_lose paste paste_bad guestbook konami saver night trash dj oracle explorer shutdown arcade runner cable boss dust hall builder blackscreen artist surfer stress hwinfo fur radar diary mail ram taskkill hydra boltpart quest oc_ok root paw paws fix1 master smoke hexkey flash forum shift2 caramel honest shiftmaster daily streak shop haggle passport heir belt contract exact all'),
-  secretAch: ['cron'], seasonAch: ['ny_garland', 'ny_eve', 'ny_snow'],
+  secretAch: ['cron', 'elite'], seasonAch: ['ny_garland', 'ny_eve', 'ny_snow'],
   quest: words('head slot rod thread washer'), paws: words('amp paste psu laser'), hexkeys: words('cafe dead b017'),
   repairs: words('power film socket caps brick gpu'), repairs2: words('tea ram fans standoff drill'), seasonal: ['garland'],
   builds: words('b-school b-office b-game b-server b-dusty b-lamp'), rules: words('gpu mark nogpu psu rgb cool ram ssd load g90 eco water hdd'),
