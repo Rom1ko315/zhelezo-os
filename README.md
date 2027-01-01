@@ -553,7 +553,7 @@ The site is bilingual: Russian at the root, English (IronOS) under `/en/`. It is
 | Principle | How it is kept |
 |---|---|
 | No dependencies | The backend is the Python 3.8+ standard library. The frontend is ES modules that the browser loads directly: no npm, no bundler, no framework |
-| No asset files | Sounds and music are synthesized with WebAudio, sprites are written as strings, icons are emoji, Server-tan is SVG built in code. The only binary files are two social preview images and a country-flag font |
+| No asset files | Sounds and music are synthesized with WebAudio, sprites are written as strings, icons are emoji, Server-tan is SVG built in code. The only binary files are two social preview images and the fonts |
 | Almost everything lives in the guest's browser | Quests, mail, achievements, the wallet, jobs and files sit in `localStorage`. Only shared things went to the server: feedings, records, the guestbook, drawings, votes, cursors |
 | The site works without a backend | With no server, standalone mode takes over: a "server" in the guest's browser with the same set of answers and the same rate limits |
 | The terminal is a game | No terminal command is executed on the server |
@@ -648,7 +648,7 @@ JS and CSS were cached for five minutes, so at any moment a guest could hold a m
 
 **The showcase on GitHub Pages has no accounts, no analytics, no ads and no cookies of its own.** Progress, your nickname, notes and files stay in your browser. What does come from elsewhere:
 
-- the page itself is served by GitHub Pages, and its fonts come from Google Fonts;
+- the page itself, fonts included, is served by GitHub Pages, and opening it contacts nobody else;
 - Radio Paradise and Claude FM (YouTube) connect only when you switch them on;
 - `git` in the terminal goes to GitHub only after you agree.
 
@@ -681,7 +681,7 @@ zhelezo-os/
 │  ├─ css/          os.css plus one file per update
 │  ├─ js/           the core, apps/ (programs), arcade/ (cartridges), wow/ (2.0+)
 │  ├─ web/          the Iron Web sites
-│  ├─ fonts/        the country-flag font
+│  ├─ fonts/        fonts and their licenses
 │  └─ en/           the English version (generated, never edited by hand)
 ├─ i18n/            dictionaries, patches, the glossary
 ├─ server/app.py    the backend
@@ -805,15 +805,16 @@ In short: you may run, study, modify and redistribute the code. A modified versi
 Third-party material in the repository keeps its own licenses, both compatible with the AGPL:
 
 - the country-flag font `TwemojiCountryFlags.woff2`: code under MIT, flag artwork under CC BY 4.0; the license text sits next to the font;
+- the fonts Rubik, PT Mono, Unbounded and JetBrains Mono: SIL Open Font License 1.1, the texts are in `zhelezo-os/static/fonts/OFL-*.txt`;
 - the land outline for the radar is derived from Natural Earth data, which is in the public domain.
 
-Google Fonts, the radio stations and the Claude FM stream are not part of the repository: the guest's browser loads them from their owners' sites, and their own terms apply.
+The radio stations and the Claude FM stream are not part of the repository: the guest's browser loads them from their owners' sites, and their own terms apply.
 
 ## Third-party material
 
 - Country flags: the Twemoji Country Flags font (license in `zhelezo-os/static/fonts/`).
 - Land outlines for the radar: Natural Earth 1:110m, public domain.
-- Fonts: PT Mono and Rubik (Google Fonts); Unbounded and JetBrains Mono on the TechnoCats site.
+- Fonts: PT Mono and Rubik; Unbounded and JetBrains Mono on the TechnoCats site. All four under the OFL 1.1, served from this site.
 - Radio: Radio Paradise, a listener-supported station.
 - Claude FM: Anthropic's lo-fi stream on YouTube.
 - Weather: Open-Meteo.
@@ -1376,7 +1377,7 @@ In English: [power on IronOS][demo-en]
 | Принцип | Как выполняется |
 |---|---|
 | Без зависимостей | Бэкенд — стандартная библиотека Python 3.8+. Фронтенд — ES-модули, которые браузер загружает напрямую: ни npm, ни сборщика, ни фреймворка |
-| Без файлов-ресурсов | Звуки и музыка синтезируются WebAudio, спрайты записаны строками, иконки — эмодзи, Сервер-тян — SVG из кода. Из бинарных файлов только две картинки превью для соцсетей и шрифт с флагами стран |
+| Без файлов-ресурсов | Звуки и музыка синтезируются WebAudio, спрайты записаны строками, иконки — эмодзи, Сервер-тян — SVG из кода. Из бинарных файлов только две картинки превью для соцсетей и шрифты |
 | Почти всё живёт в браузере гостя | Квесты, почта, достижения, кошелёк, заказы, свои файлы лежат в `localStorage`. На сервер уходило только общее: кормления, рекорды, гостевая, рисунки, голоса, курсоры |
 | Сайт работает и без бэкенда | Сервера нет — включается автономный режим: «сервер» в браузере гостя с тем же набором ответов и теми же ограничениями частоты |
 | Терминал — игра | Ни одна команда терминала не исполняется на сервере |
@@ -1471,7 +1472,7 @@ JS и CSS кешировались на пять минут, поэтому у �
 
 **У витрины на GitHub Pages нет аккаунтов, аналитики, рекламы и своих кук.** Прогресс, ник, заметки и файлы остаются в твоём браузере. Что всё-таки приходит со стороны:
 
-- саму страницу раздаёт GitHub Pages, а шрифты к ней — Google Fonts;
+- саму страницу вместе со шрифтами раздаёт GitHub Pages, больше ни к кому она при открытии не обращается;
 - Radio Paradise и Claude FM (YouTube) подключаются, только если включить их самому;
 - `git` в терминале обращается к GitHub только после твоего согласия.
 
@@ -1504,7 +1505,7 @@ zhelezo-os/
 │  ├─ css/          os.css и по файлу на каждое обновление
 │  ├─ js/           ядро, apps/ (программы), arcade/ (картриджи), wow/ (2.0+)
 │  ├─ web/          сайты «Железной паутины»
-│  ├─ fonts/        шрифт с флагами стран
+│  ├─ fonts/        шрифты и их лицензии
 │  └─ en/           английская версия (собирается, руками не правится)
 ├─ i18n/            словари, правки, глоссарий
 ├─ server/app.py    бэкенд
@@ -1628,15 +1629,16 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 Сторонние материалы в репозитории сохраняют свои лицензии, обе совместимы с AGPL:
 
 - шрифт с флагами стран `TwemojiCountryFlags.woff2`: код под MIT, рисунки флагов под CC BY 4.0, текст лицензий лежит рядом со шрифтом;
+- шрифты Rubik, PT Mono, Unbounded и JetBrains Mono: SIL Open Font License 1.1, тексты — в `zhelezo-os/static/fonts/OFL-*.txt`;
 - контур суши для радара получен из данных Natural Earth, это общественное достояние.
 
-Шрифты Google Fonts, радиостанции и эфир Claude FM в репозиторий не входят: их загружает браузер гостя с сайтов владельцев, и на них действуют их собственные условия.
+Радиостанции и эфир Claude FM в репозиторий не входят: их загружает браузер гостя с сайтов владельцев, и на них действуют их собственные условия.
 
 ## Сторонние материалы
 
 - Флаги стран: шрифт Twemoji Country Flags (лицензия в `zhelezo-os/static/fonts/`).
 - Очертания суши для радара: Natural Earth 1:110m, общественное достояние.
-- Шрифты: PT Mono и Rubik (Google Fonts); на сайте ТехноКотов — Unbounded и JetBrains Mono.
+- Шрифты: PT Mono и Rubik; на сайте ТехноКотов — Unbounded и JetBrains Mono. Все четыре под OFL 1.1, лежат на самом сайте.
 - Радио: Radio Paradise, станция существует на пожертвования слушателей.
 - Claude FM: лоу-фай эфир Anthropic на YouTube.
 - Погода: Open-Meteo.
