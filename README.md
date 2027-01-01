@@ -149,7 +149,8 @@ The browser can forget everything. A floppy can't: **Drive A: → Save my progre
 1. Open [IronOS][demo-en] and press the power button. It is better with sound.
 2. A computer is the most comfortable way in. A phone works too: windows open full screen and a long press stands in for a right click.
 3. The language is picked with the JP1 jumper under the power button: "Русский | English".
-4. You don't need to read further. If you want hints: `help` and `neofetch` in the terminal, a right click on the desktop, `readme.txt`, the letters in IronMail and the forum in IronNavigator.
+4. On the way, try the BIOS: hit DEL on the POST screen. It is a working one, [more here](#powering-on-post-and-bios).
+5. You don't need to read further. If you want hints: `help` and `neofetch` in the terminal, a right click on the desktop, `readme.txt`, the letters in IronMail and the forum in IronNavigator.
 
 All progress is kept in your browser's `localStorage`. "Reset all" in the Control Panel wipes it, and a browser may wipe it on its own, so keep a [floppy](#a-floppy-with-your-whole-world).
 
@@ -180,12 +181,18 @@ Everything added in 2.0 runs in the browser and needs no backend. The backend is
 
 ### Powering on: POST and BIOS
 
+**The BIOS works, and you can go in.** Press the power button, and while the POST screen is up hit **DEL** (F2 works too, and on a phone you tap "[DEL] BIOS Setup"). What you change there is saved and takes effect after F10.
+
+![The POST screen waiting for DEL](docs/screenshots/en-post.jpg)
+
+![BIOS Setup, the Overclock tab](docs/screenshots/en-bios.jpg)
+
 - **Power screen.** A big power button and the language jumper.
 - **POST.** An "IronBIOS v6.26, Sakura Megatrends, Inc." screen: the "Iron Lady-sama" board, CPU model, core count, a running memory counter, drives, temperature. On the live server these were the real machine's numbers. The drive list has a line "SATA-1: Leftover bolt ... NOT DETECTED", and the USB devices include "3 cables of unknown purpose".
-- **BIOS Setup** opens with DEL. It is driven like the real thing: arrows, Enter, F10, Esc. The mouse works too. Four tabs:
+- **BIOS Setup** is driven like the real thing: arrows, Enter, F10, Esc. The mouse works too. RGB, the CRT effect, sound and Fast Boot really switch; some of the rest is there for the pleasure of turning it. Four tabs:
   - Main: clock, CPU, memory, owner, and a "Leftover bolts: 1" line.
-  - Overclock: memory frequency 2133 / 3200 / 9000 MHz, Turbo Mode ("Very On" is exactly the same as "On"), RGB lighting, CRT monitor. Choosing 9000 MHz is honestly checked on the next POST.
-  - Boot: Fast Boot, sound, and a boot order that ends with a network whose cable is on the floor.
+  - Overclock: memory frequency 2133 / 3200 / 9000 MHz, Turbo Mode ("Very On" is exactly the same as "On"), RGB lighting, CRT monitor. Choosing 9000 MHz is honestly checked on the next POST. Firmware Rev 2.0 from one of the quests adds CPU voltage and a quantum overclock.
+  - Boot: Fast Boot (it skips POST, and with it the way into the BIOS; you can turn it off in the Control Panel), sound, and a boot order that ends with a network whose cable is on the floor.
   - Exit: save, exit without saving, setup defaults, and "optimized" defaults that change nothing.
 - **Loader** with tips such as "Loading the kettle driver…" and "Counting leftover bolts…".
 - **Blue screen.** If you crash the system you get ":(", a creeping percentage, a QR code made of random cells and one of six stop codes, for example `CABLE_ON_THE_FLOOR` or `THERMAL_PASTE_NOT_FOUND`.
@@ -880,7 +887,8 @@ All characters are fictional. The chiptunes were written for IronOS.
 1. Открой [ЖелезоOS][demo] и нажми кнопку питания. Со звуком интереснее.
 2. Лучше с компьютера. На телефоне тоже работает: окна открываются на весь экран, долгое нажатие заменяет правый клик.
 3. Язык выбирается перемычкой JP1 под кнопкой питания: «Русский | English».
-4. Дальше можно ничего не читать. Если хочется подсказок: `help` и `neofetch` в терминале, правый клик по рабочему столу, `readme.txt`, письма в ЖелезоПочте и форум в ЖелезоНавигаторе.
+4. По дороге загляни в BIOS: нажми DEL на экране POST. Он рабочий, [подробнее](#включение-кнопка-питания-post-bios).
+5. Дальше можно ничего не читать. Если хочется подсказок: `help` и `neofetch` в терминале, правый клик по рабочему столу, `readme.txt`, письма в ЖелезоПочте и форум в ЖелезоНавигаторе.
 
 Весь прогресс лежит в `localStorage` твоего браузера. Стереть его можно в «Панели управления» кнопкой «Сбросить всё», а браузер может сделать это и сам, так что держи [дискету](#дискета-со-всем-твоим-миром).
 
@@ -911,12 +919,18 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 ### Включение: кнопка питания, POST, BIOS
 
+**BIOS рабочий, в него можно зайти.** Нажми кнопку питания и, пока на экране идёт POST, нажми **DEL** (подойдёт и F2, а на телефоне — кнопка «[DEL] BIOS Setup»). Изменённые настройки сохраняются и вступают в силу после F10.
+
+![Экран POST ждёт нажатия DEL](docs/screenshots/ru-post.jpg)
+
+![BIOS Setup, вкладка «Разгон»](docs/screenshots/ru-bios.jpg)
+
 - **Экран включения.** Большая кнопка питания и перемычка выбора языка.
 - **POST.** Экран «ЖелезоBIOS v6.26, Sakura Megatrends, Inc.»: плата «Железячница-сама», модель процессора, число ядер, бегущий счётчик памяти, диски, температура. На живом сервере это были данные настоящей машины. В списке накопителей есть строка «SATA-1: Лишний болтик … НЕ ОПРЕДЕЛЁН», а среди USB-устройств — «3 кабеля непонятного назначения».
-- **BIOS Setup** открывается по DEL. Управление как в настоящем: стрелки, Enter, F10, Esc; мышь тоже работает. Четыре вкладки:
+- **BIOS Setup.** Управление как в настоящем: стрелки, Enter, F10, Esc; мышь тоже работает. RGB, ЭЛТ-эффект, звук и быстрая загрузка переключаются по-настоящему, остальное приятно покрутить. Четыре вкладки:
   - «Главная»: часы, процессор, память, владелец и строка «Лишних болтиков: 1».
-  - «Разгон»: частота памяти 2133 / 3200 / 9000 МГц, турбо-режим («Очень вкл» ничем не отличается от «Вкл»), RGB-подсветка, ЭЛТ-монитор. Выбор 9000 МГц честно проверяется на следующем POST.
-  - «Загрузка»: быстрая загрузка, звук, порядок загрузки («3. Сеть (кабель на полу)»).
+  - «Разгон»: частота памяти 2133 / 3200 / 9000 МГц, турбо-режим («Очень вкл» ничем не отличается от «Вкл»), RGB-подсветка, ЭЛТ-монитор. Выбор 9000 МГц честно проверяется на следующем POST. Прошивка Rev 2.0 из одного квеста добавляет напряжение ЦП и квантовый разгон.
+  - «Загрузка»: быстрая загрузка (пропускает POST, а с ним и вход в BIOS; выключается в Панели управления), звук, порядок загрузки («3. Сеть (кабель на полу)»).
   - «Выход»: сохранить, выйти без сохранения, настройки по умолчанию и «оптимальные» настройки, которые ничего не меняют.
 - **Загрузчик** с подсказками вроде «Уговариваю вентиляторы…» и «Считаю лишние болтики…».
 - **Синий экран.** Если уронить систему, появится «:(», бегущий процент, QR-код из случайных клеток и один из шести кодов остановки, например `KABEL_NA_POLU` или `TERMOPASTA_NOT_FOUND`.
