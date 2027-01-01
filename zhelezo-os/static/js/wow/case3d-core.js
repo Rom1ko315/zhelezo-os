@@ -231,7 +231,7 @@ export function invert(m) {
 // Вершина, 28 байт: место 3×f32 · нормаль 3×i8 + сдвиг радуги i8 · цвет 3×u8 + блеск u8 · узел, деталь, номер линии, материал · uv 2×u16.
 // Номер линии: где соседние пиксели разных номеров, шейдер ведёт жирный контур. Узел — чья матрица двигает вершину.
 export const STRIDE = 28;
-export const MAT = { PLAIN: 0, METAL: 1, RGB: 2, LED: 3, DECAL: 4, CLOTH: 5, FLOW: 6, MAT: 7, FIN: 8, TWO: 64, NOSHADE: 128 };
+export const MAT = { PLAIN: 0, METAL: 1, RGB: 2, LED: 3, DECAL: 4, CLOTH: 5, FLOW: 6, MAT: 7, FIN: 8, LIVE: 9, TWO: 64, NOSHADE: 128 };
 export const PART = { none: 0, cpu: 1, mb: 2, ram: 3, gpu: 4, disk: 5, psu: 6, cool: 7, case: 8, glass: 9, cable: 10, prop: 11, fan: 12, screw: 18, mat: 22, film: 23 };
 export const PART_KEY = { 1: 'cpu', 2: 'mb', 3: 'ram', 4: 'gpu', 5: 'disk', 6: 'psu', 7: 'cool' };
 export const NODE = { world: 0, pane: 1, screw: 2, mb: 6, cpu: 7, ram: 8, gpu: 9, disk: 10, psu: 11, cool: 12, gpuFan: 13, coolFan: 16, psuFan: 19, fan: 20, rotor: 26,

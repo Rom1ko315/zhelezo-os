@@ -44,14 +44,14 @@ const iconOk = ic => listApps().some(a => a.id === ic.app)
   && (!ic.api || (!!live.snap && (live.mode === 'demo' || (live.snap.api || 1) >= ic.api)));
 
 
-const NEW = ['novinki', 'icq', 'case3d', 'scope', 'studio', 'demo', 'cartridge', 'defrag', 'disk', 'world', 'epochs'];
+const NEW = ['laptop', 'novinki', 'icq', 'case3d', 'scope', 'studio', 'demo', 'cartridge', 'defrag', 'disk', 'world', 'epochs'];
 const isNew = app => NEW.includes(app) && ![store.get('opened', [])].flat().includes(app);
 const newTag = () => h('span', { class: 'new-tag' }, 'new');
 
 
 const GROUPS = [
   ['Server-tan & Mail', ['pet', 'diary', 'mail', 'icq', 'guestbook', 'radar']],
-  ['Games', ['arcade', 'cartridge', 'sweeper', 'paste', 'oracle']],
+  ['Games', ['arcade', 'laptop', 'cartridge', 'sweeper', 'paste', 'oracle']],
   ['Workshop & Instruments', ['workshop', 'case3d', 'scope', 'hwinfo', 'stress', 'fur']],
   ['Create', ['paint', 'player', 'studio', 'demo']],
   ['System', ['browser', 'terminal', 'monitor', 'taskmgr', 'defrag', 'disk', 'world', 'epochs', 'settings', 'achievements', 'calc', 'notepad', 'about', 'welcome']],
@@ -75,7 +75,7 @@ export function initDesktop() {
 
 
 
-const OWN_ESC = new Set(['case3d', 'defrag', 'demo', 'studio', 'cartridge']);
+const OWN_ESC = new Set(['case3d', 'defrag', 'demo', 'studio', 'cartridge', 'laptop']);
 const cameFrom = new Map();
 function enterWindow(w, back) {
   if (!w) return;
@@ -124,7 +124,7 @@ function buildIcons() {
   let selected = null;
   const make = ic => {
     
-    const b = h('button', { class: 'dicon', type: 'button', 'data-app': ic.app, style: { '--c': `var(--${ic.c})` } },
+    const b = h('button', { class: 'dicon', type: 'button', 'data-app': ic.app, ...(ic.hint ? { title: ic.hint } : {}), style: { '--c': `var(--${ic.c})` } },
       h('span', { class: 'ico' }, ic.icon), h('span', { class: 'lbl' }, ic.label), isNew(ic.app) ? newTag() : null);
     const launch = () => { sfx.click(); return open(ic.app, ic.args || {}); };
     b.addEventListener('click', () => {

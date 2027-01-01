@@ -39,9 +39,9 @@ function seat(list, fn) {
 
 
 
-export function addIcon({ app, label, icon, c = 'sky', args, after, desk = true }) {
+export function addIcon({ app, label, icon, c = 'sky', args, after, desk = true, hint = '' }) {
   const near = after ? ICONS.findLastIndex(i => i.app === after) : -1;
-  const ic = { app, label, icon, c, args, desk, after: near >= 0 ? after : null, at: turn.at };
+  const ic = { app, label, icon, c, args, desk, hint, after: near >= 0 ? after : null, at: turn.at };
   
   
   const tail = ICONS.findIndex(i => i.app === 'notepad');

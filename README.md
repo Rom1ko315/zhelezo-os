@@ -3,17 +3,21 @@
 
 # IronOS (ЖелезоOS) 🌸
 
-**A retro operating system that lives in your browser.** A power button, POST, BIOS Setup, a desktop with windows, 39 programs, six websites inside a built-in browser, an 8-bit console, a PC repair simulator, a beige monitor on a desk, four quests and 69 achievements. And Server-tan: a tamagotchi that used to feel a real server.
+**A retro operating system that lives in your browser.** A power button, POST, BIOS Setup, a desktop with windows, 40 programs, six websites inside a built-in browser, an 8-bit console, a PC repair simulator, a beige monitor on a desk, four quests and 69 achievements. And Server-tan: a tamagotchi that used to feel a real server.
 
 **🇬🇧 English** · [🇷🇺 Русский](#ru)
 
 ![The IronOS desktop: Server-tan's window, the nyash terminal and Ossie sitting on top of it](docs/screenshots/en-desktop.jpg)
 
-### [▶ Power on IronOS][demo-en] · [ЖелезоOS по-русски][demo]
+**Nothing to download, nothing to install.** IronOS lives right here on GitHub Pages and runs in your browser, all of it. Go on, press the power button:
+
+[<img src="docs/power-on-en.svg" width="430" alt="▶ Power on IronOS">][demo-en]
+
+По-русски: [включить ЖелезоOS][demo]
 
 > **About this project.** IronOS was conceived as a website on a real web server, not as a page on GitHub. It ran on its own domain: a small Linux server with nginx in front and a Python backend behind it. Server-tan felt that machine's actual CPU, memory, network and temperature, and every visitor shared one Server-tan, one guestbook, one hall of fame and one gallery, and saw the cursors of the other guests live.
 >
-> It was also an experiment: a way to find out what Claude Code and the current models, Claude Opus 5.5 and Claude Fable 5.2, can actually do. Later the project was frozen and reworked into the showcase you see here, so that it could live on GitHub as an exhibit of what Claude Code is capable of. GitHub Pages only serves files, so the server's part is now simulated right in your browser. The backend is still in the repository, and [The showcase and the live server](#the-showcase-and-the-live-server-what-changed) explains what changed. In January 2027 the frozen project got a big update, 2.0 "Magic Smoke", and right after it 2.1 "Working apt": see [What's new in 2.1](#whats-new-in-21) and [in 2.0](#whats-new-in-20).
+> It was also an experiment: a way to find out what Claude Code and the current models, Claude Opus 5.5 and Claude Fable 5.2, can actually do. Later the project was frozen and reworked into the showcase you see here, so that it could live on GitHub as an exhibit of what Claude Code is capable of. GitHub Pages only serves files, so the server's part is now simulated right in your browser. The backend is still in the repository, and [The showcase and the live server](#the-showcase-and-the-live-server-what-changed) explains what changed. In January 2027 the frozen project got a big update, 2.0 "Magic Smoke", and right after it 2.1 "Working apt" and 2.2 "Server-tan's Laptop": see what's new [in 2.2](#whats-new-in-22), [in 2.1](#whats-new-in-21) and [in 2.0](#whats-new-in-20).
 >
 > Which model did what, and how many tokens it took, is on a page of its own: **[Who built IronOS][stats-en]**.
 
@@ -22,6 +26,7 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 ## Contents
 
 - [At a glance](#at-a-glance)
+- [What's new in 2.2](#whats-new-in-22)
 - [What's new in 2.1](#whats-new-in-21)
 - [What's new in 2.0](#whats-new-in-20)
   - [A floppy with your whole world](#a-floppy-with-your-whole-world)
@@ -56,7 +61,7 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 
 | | |
 |---|---|
-| Programs | 39, with 33 icons on the desktop, and 47 more in the terminal's `apt` |
+| Programs | 40, with 34 icons on the desktop, and 48 more in the terminal's `apt` |
 | Iron Web sites | 6, plus a secret one |
 | PixelBox-8 cartridges | 5 from the factory, plus your own: a shelf for 8 |
 | Work at the Repair Bench | 6 repairs, 5 night-shift jobs, a seasonal job, a Job of the Day (12 faults), 6 custom builds |
@@ -68,11 +73,31 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 | IronChat | 24 contacts, 102 quiz questions |
 | Auction | 76 items in the catalog |
 | Screensavers | 4 |
-| Languages | Russian and English, about 15,300 translated strings |
+| Languages | Russian and English, about 15,400 translated strings |
 | Dependencies | none: no npm, no pip, no build step |
 | Image and sound files | none in the interface: it is drawn in code and all audio is synthesized with WebAudio. The only pictures shipped are two social preview cards and one SVG favicon |
-| Code size | about 41,300 lines of JS in the core and programs (27,500 of them in `js/wow/`, added in 2.0 and 2.1), 6,000 lines in the Iron Web sites, 3,800 lines of CSS, 930 lines of Python |
-| Tests | 568, run by `node --test` |
+| Code size | about 42,300 lines of JS in the core and programs (28,500 of them in `js/wow/`, added in 2.0 and 2.1), 6,000 lines in the Iron Web sites, 3,800 lines of CSS, 930 lines of Python |
+| Tests | 582, run by `node --test` |
+
+## What's new in 2.2
+
+**Server-tan's personal laptop, for experiments.** It is pink, covered in stickers, and two games run right on its screen: **PROGAR**, a first-person shooter inside a burnt motherboard, and **WIRE**, a snake made of wire.
+
+![PROGAR on the screen of Server-tan's laptop](docs/screenshots/en-laptop.jpg)
+
+**The games are real.** They were written for the chip that reads the keyboard of an ordinary laptop, and they ran on that chip. IronOS carries the very same 17,638 bytes of machine code and emulates the chip's processor in JavaScript, instruction by instruction. The chip also sends out descriptions of frames, 296 bytes each, and the browser draws them, exactly as the laptop's main processor did. Try the benchmark from its menu (`D`): it compares the real chip with your browser pretending to be it.
+
+**Where the games come from:** [**PROGAR**](https://github.com/Rom1ko315/ite-ec-emulator/blob/main/progar/README.md) and [**WIRE**, part of Micro Claude OS](https://github.com/Rom1ko315/ite-ec-emulator/blob/main/demo/README.md), live in the [ite-ec-emulator](https://github.com/Rom1ko315/ite-ec-emulator) repository by the same author. There is also [a video of PROGAR on the real laptop](https://www.youtube.com/watch?v=xEATdScgVQU).
+
+**Take it to pieces.** You can turn the laptop any way you like, press its keys with the mouse, look at it through a thermal camera, or press "Explode" and watch the frames run from the little chip to the screen while the game goes on.
+
+![The laptop in pieces: frames fly from the keyboard controller to the screen](docs/screenshots/en-laptop-exploded.jpg)
+
+**It breaks, and you repair it.** Dust settles, thermal paste dries out, and Barsik the cat sheds into the fan. A clogged laptop really does heat up until the games pause. Sometimes the display ribbon, the memory or the power connector comes loose, or there is a cookie under a key. Take the bottom cover off, find the culprit, blow the dust out, change the paste and put it all back together.
+
+![The bottom cover is off: dust, cat fur, and a can of compressed air](docs/screenshots/en-laptop-repair.jpg)
+
+Without WebGL 2 the laptop shows a flat screen with the same games and the same repairs. From the terminal: `apt install micro-claude-os`, then `progar` or `wire`.
 
 ## What's new in 2.1
 
@@ -264,7 +289,7 @@ A blue-haired girl in headphones, drawn entirely in code (SVG). Her window has a
 | Program | What it does |
 |---|---|
 | **My Computer** | Live three-minute charts of CPU, memory and network; temperature, load average, disk, uptime; a table of the server's specs; shared visitor counters |
-| **Terminal (nyash)** | Its own shell: files, pipes, `sudo` and a working `apt` with 47 programs |
+| **Terminal (nyash)** | Its own shell: files, pipes, `sudo` and a working `apt` with 48 programs |
 | **Task Manager** | Processes and performance. IronOS windows and `server-tan.exe` are real, the rest is honestly made up |
 | **Control Panel** | Wallpaper, theme, effects, guest cursors, progress reset. Sections fold, and each shows its state in a few words: the desk monitor, the troublemaker's tools, Server-tan's senses, weather, sounds, screensaver, moving your world, era |
 | **Notepad** | `readme.txt`, notes and your own desktop documents. Edits are saved in the browser |
@@ -279,7 +304,7 @@ A blue-haired girl in headphones, drawn entirely in code (SVG). Her window has a
 
 - **The files are real.** `touch`, `mkdir`, `cp`, `mv`, `rm`, `nano`, `find`, `tree`, `diff`: whatever you make survives a reboot. The `~/Desktop` folder is the documents on your desktop.
 - **Pipes, redirection and variables:** `ls | sort | head -n 3 > list.txt`, `&&`, `||`, `*`, `$VARIABLE`, `alias`, scripts and `~/.nyashrc`. There are `grep`, `sed`, `sort`, `uniq`, `wc`, `cut`, `tr`, `xargs`, `tee`, `base64` and more.
-- **`apt` works.** The catalogue has 47 programs: `apt list`, `apt search`, `apt install`, `apt remove`. Install a package and its command appears, remove it and the command is gone. There are dependencies, conflicts, `autoremove` and a shady third-party archive. Package downloads are pretend and stay inside IronOS.
+- **`apt` works.** The catalogue has 48 programs: `apt list`, `apt search`, `apt install`, `apt remove`. Install a package and its command appears, remove it and the command is gone. There are dependencies, conflicts, `autoremove` and a shady third-party archive. Package downloads are pretend and stay inside IronOS.
   - For work: `vim`, `git`, `python3` (tiny, but it really runs), `basic`, `bc`, `jq`, `psql`, `mc`, `htop`, `ncdu`.
   - The network inside IronOS: `curl`, `lynx`, `nginx` with your own site in `~/www`, `nmap`, `qrencode`, `mpv`, `cava`.
   - To play with or stare at: `bastet`, `nsnake`, `2048`, `hangman`, `cowsay`, `figlet`, `lolcat`, `sl`, `cmatrix`, `asciiquarium`, `cbonsai`.
@@ -595,7 +620,7 @@ A guest's nickname is a hash of a salt and their address, one of 400 combination
 ### The English version
 
 - The Russian files in `static/` are the only source. `static/en/` is built by `tools/i18n.py` and never edited by hand.
-- The dictionaries are in `i18n/en/`: 245 files, about 15,300 strings. In JS the unit of translation is a whole string literal.
+- The dictionaries are in `i18n/en/`: 249 files, about 15,400 strings. In JS the unit of translation is a whole string literal.
 - Where logic depends on the Russian language (keyboard input, plural forms, stored values), `.patch` files adjust the code. A stale patch stops the build.
 - The built English interface contains no Cyrillic. The one deliberate exception is IronBASIC: it also understands Russian keywords, so that Russian cartridges run.
 - `python tools/i18n.py check` verifies that everything is translated, the build is fresh and every built file parses with `node`.
@@ -699,6 +724,7 @@ The first version fits almost entirely into November 2026; the big update came i
 | 10 December | **1.7 "Showcase".** The project was frozen and published on GitHub: a standalone mode with no server, generated filler content, nine Radio Paradise channels instead of twenty stations, open source code |
 | January 2027 | **2.0 "Magic Smoke".** Eighteen new things on the "What's New" window: the desk monitor, the 3D bench, the oscilloscope, ChipAmp Studio, your own cartridges, IronChat, two sites, floppies with your progress and more. Ossie moved in on the desktop. The Repair Bench and PC building went 3D, with your own shop next to them, and Calculator-tan arrived |
 | January 2027 | **2.1 "Working apt".** The terminal got files, pipes, `sudo`, 47 programs in `apt` and real git with GitHub repositories. A world that moved to another device goes to sleep on the old one |
+| January 2027 | **2.2 "Server-tan's Laptop".** PROGAR and WIRE on real machine code, a 3D laptop you can take apart, clean and repair |
 
 ## Spoilers
 
@@ -780,6 +806,8 @@ Google Fonts, the radio stations and the Claude FM stream are not part of the re
 - Claude FM: Anthropic's lo-fi stream on YouTube.
 - Weather: Open-Meteo.
 
+PROGAR, WIRE and the rest of Micro Claude OS are not third-party: they are the author's own work from [ite-ec-emulator](https://github.com/Rom1ko315/ite-ec-emulator) (MIT). The machine code in `js/wow/ec-blob.js` is copied unchanged, and the screen and the processor core are ported from there. No factory laptop firmware is included.
+
 All characters are fictional. The chiptunes were written for IronOS.
 
 ---
@@ -788,23 +816,28 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 # ЖелезоOS 🌸
 
-**Ретро-операционная система, которая живёт в браузере.** Кнопка питания, POST, BIOS Setup, рабочий стол с окнами, 39 программ, шесть сайтов во встроенном браузере, восьмибитная приставка, симулятор ремонта компьютеров, бежевый монитор на столе, четыре квеста, 69 достижений. И Сервер-тян: тамагочи, которая чувствовала настоящий сервер.
+**Ретро-операционная система, которая живёт в браузере.** Кнопка питания, POST, BIOS Setup, рабочий стол с окнами, 40 программ, шесть сайтов во встроенном браузере, восьмибитная приставка, симулятор ремонта компьютеров, бежевый монитор на столе, четыре квеста, 69 достижений. И Сервер-тян: тамагочи, которая чувствовала настоящий сервер.
 
 [🇬🇧 English](#en) · **🇷🇺 Русский**
 
 ![Рабочий стол ЖелезоOS: окно Сервер-тян, терминал nyash и Ося, которая на нём сидит](docs/screenshots/ru-desktop.jpg)
 
-### [▶ Включить ЖелезоOS][demo] · [IronOS in English][demo-en]
+**Скачивать и ставить ничего не нужно.** ЖелезоOS живёт прямо здесь, на GitHub Pages, и целиком работает в твоём браузере. Кнопка питания вот, жми:
+
+[<img src="docs/power-on-ru.svg" width="430" alt="▶ Включить ЖелезоOS">][demo]
+
+In English: [power on IronOS][demo-en]
 
 > **О проекте.** ЖелезоOS задумывалась как сайт на настоящем веб-сервере, а не как страница на GitHub. Она работала на собственном домене: небольшой сервер на Linux, впереди nginx, за ним бэкенд на Python. Сервер-тян чувствовала настоящие процессор, память, сеть и температуру этой машины, а все посетители делили одну Сервер-тян, одну гостевую книгу, один зал славы и одну галерею и видели курсоры других гостей вживую.
 >
-> Заодно это был эксперимент: хотелось оценить, на что на самом деле способны Claude Code и современные модели, Claude Opus 5.5 и Claude Fable 5.2. Потом проект был заморожен и переделан в витрину в нынешнем виде, чтобы лежать на GitHub как экспонат возможностей Claude Code. GitHub Pages умеет только отдавать файлы, поэтому роль сервера теперь играет имитация прямо в твоём браузере. Бэкенд остался в репозитории, а что изменилось — в разделе [Витрина и живой сервер](#витрина-и-живой-сервер-что-изменилось). В январе 2027 замороженный проект получил большое обновление, 2.0 «Волшебный дым», а сразу за ним 2.1 «Рабочий apt»: см. [Что нового в 2.1](#что-нового-в-21) и [в 2.0](#что-нового-в-20).
+> Заодно это был эксперимент: хотелось оценить, на что на самом деле способны Claude Code и современные модели, Claude Opus 5.5 и Claude Fable 5.2. Потом проект был заморожен и переделан в витрину в нынешнем виде, чтобы лежать на GitHub как экспонат возможностей Claude Code. GitHub Pages умеет только отдавать файлы, поэтому роль сервера теперь играет имитация прямо в твоём браузере. Бэкенд остался в репозитории, а что изменилось — в разделе [Витрина и живой сервер](#витрина-и-живой-сервер-что-изменилось). В январе 2027 замороженный проект получил большое обновление, 2.0 «Волшебный дым», а сразу за ним 2.1 «Рабочий apt» и 2.2 «Ноутбук Сервер-тян»: см. что нового [в 2.2](#что-нового-в-22), [в 2.1](#что-нового-в-21) и [в 2.0](#что-нового-в-20).
 >
 > Какая модель что делала и сколько на это ушло токенов — на отдельной странице: **[Кто собрал ЖелезоOS][stats]**.
 
 ## Содержание
 
 - [Коротко в цифрах](#коротко-в-цифрах)
+- [Что нового в 2.2](#что-нового-в-22)
 - [Что нового в 2.1](#что-нового-в-21)
 - [Что нового в 2.0](#что-нового-в-20)
   - [Дискета со всем твоим миром](#дискета-со-всем-твоим-миром)
@@ -839,7 +872,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 | | |
 |---|---|
-| Программы | 39, на рабочем столе 33 значка, и ещё 47 в `apt` терминала |
+| Программы | 40, на рабочем столе 34 значка, и ещё 48 в `apt` терминала |
 | Сайты «Железной паутины» | 6 и один секретный |
 | Картриджи приставки ПиксельБокс-8 | 5 заводских и свои: на полке 8 мест |
 | Работа на Верстаке | 6 ремонтов, 5 ночных заказов, сезонный заказ, заказ дня (12 поломок), 6 сборок под заказ |
@@ -851,11 +884,31 @@ All characters are fictional. The chiptunes were written for IronOS.
 | Железо-Аська | 24 собеседника, 102 вопроса викторины |
 | Аукцион | 76 вещей в каталоге |
 | Заставки | 4 |
-| Языки | русский и английский, около 15 300 строк перевода |
+| Языки | русский и английский, около 15 400 строк перевода |
 | Зависимости | ноль: ни npm, ни pip, ни сборки |
 | Картинки и звуковые файлы | в интерфейсе ноль: он рисуется кодом, звук синтезируется WebAudio. Из картинок есть только две карточки превью для соцсетей и один SVG-значок сайта |
-| Объём кода | около 41 300 строк JS в ядре и программах (из них 27 500 в `js/wow/`, добавлены в 2.0 и 2.1), 6 000 строк в сайтах «паутины», 3 800 строк CSS, 930 строк Python |
-| Тесты | 568, запускаются `node --test` |
+| Объём кода | около 42 300 строк JS в ядре и программах (из них 28 500 в `js/wow/`, добавлены в 2.0 и 2.1), 6 000 строк в сайтах «паутины», 3 800 строк CSS, 930 строк Python |
+| Тесты | 582, запускаются `node --test` |
+
+## Что нового в 2.2
+
+**Личный ноутбук Сервер-тян для экспериментов.** Розовый, весь в наклейках, а на его экране идут две игры: **PROGAR**, стрелялка от первого лица внутри сгоревшей платы, и **WIRE**, змейка из провода.
+
+![PROGAR на экране ноутбука Сервер-тян](docs/screenshots/ru-laptop.jpg)
+
+**Игры настоящие.** Они написаны для микросхемы, которая в обычном ноутбуке читает клавиатуру, и работали прямо в ней. В ЖелезоOS лежат те же самые 17 638 байт машинного кода, а процессор микросхемы эмулируется на JavaScript, команда за командой. Картинку она не рисует, а описывает, по 296 байт на кадр. Рисует браузер, как на ноутбуке это делал главный процессор. В меню есть тест скорости (`D`): он сравнит настоящую микросхему с твоим браузером, который ею притворяется.
+
+**Откуда эти игры:** [**PROGAR**](https://github.com/Rom1ko315/ite-ec-emulator/blob/main/progar/README.md#ru) и [**WIRE** в составе Micro Claude OS](https://github.com/Rom1ko315/ite-ec-emulator/blob/main/demo/README.md#ru) живут в репозитории [ite-ec-emulator](https://github.com/Rom1ko315/ite-ec-emulator) того же автора. Есть и [видео: PROGAR на настоящем ноутбуке](https://www.youtube.com/watch?v=xEATdScgVQU).
+
+**Разобрать на части.** Ноутбук крутится как угодно, клавиши нажимаются мышью, на него можно посмотреть в тепловизор. А кнопка «Разлёт» раздвинет его прямо во время игры, и станет видно, как кадры бегут от маленькой микросхемы к экрану.
+
+![Ноутбук в разлёте: кадры летят от контроллера клавиатуры к экрану](docs/screenshots/ru-laptop-exploded.jpg)
+
+**Он ломается, а ты чинишь.** Пыль оседает, термопаста сохнет, кот Барсик линяет прямо в вентилятор. Забитый ноутбук по-настоящему греется, и игры встают на паузу. Иногда отходит шлейф экрана, память или разъём питания, а иногда под клавишей оказывается печенье. Сними нижнюю крышку, найди виновника, выдуй пыль, смени пасту и собери всё обратно.
+
+![Крышка снята: пыль, кошачья шерсть и баллончик со сжатым воздухом](docs/screenshots/ru-laptop-repair.jpg)
+
+Без WebGL 2 ноутбук показывает плоский экран с теми же играми и тем же ремонтом. Из терминала: `apt install micro-claude-os`, потом `progar` или `wire`.
 
 ## Что нового в 2.1
 
@@ -1047,7 +1100,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 | Программа | Что делает |
 |---|---|
 | **Мой компьютер** | Живые графики ЦП, памяти и сети за три минуты, температура, load average, диск, аптайм; таблица характеристик сервера; общие счётчики посетителей |
-| **Терминал nyash** | Своя оболочка: файлы, конвейеры, `sudo` и рабочий `apt` с 47 программами |
+| **Терминал nyash** | Своя оболочка: файлы, конвейеры, `sudo` и рабочий `apt` с 48 программами |
 | **Диспетчер задач** | Процессы и быстродействие. Окна ЖелезоOS и `сервер-тян.exe` настоящие, остальное честно выдумано |
 | **Панель управления** | Обои, тема, эффекты, курсоры гостей, сброс прогресса. Разделы сворачиваются, у каждого в двух словах видно состояние: монитор на столе, инструменты хулигана, чувства Сервер-тян, погода, звуки, заставка, перенос мира, эпоха |
 | **Блокнот** | `readme.txt`, заметки и свои документы с рабочего стола. Правки сохраняются в браузере |
@@ -1062,7 +1115,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 
 - **Файлы настоящие.** `touch`, `mkdir`, `cp`, `mv`, `rm`, `nano`, `find`, `tree`, `diff`: всё, что ты создал, переживает перезагрузку. Папка `~/Рабочий стол` — это документы с рабочего стола.
 - **Конвейеры, файлы и переменные:** `ls | sort | head -n 3 > список.txt`, `&&`, `||`, `*`, `$ПЕРЕМЕННАЯ`, `alias`, скрипты и `~/.nyashrc`. Есть `grep`, `sed`, `sort`, `uniq`, `wc`, `cut`, `tr`, `xargs`, `tee`, `base64` и другие.
-- **`apt` работает.** В каталоге 47 программ: `apt list`, `apt search`, `apt install`, `apt remove`. Поставил пакет — появилась команда, удалил — пропала. Есть зависимости, конфликты, `autoremove` и чужой склад. Пакеты скачиваются понарошку, внутри ЖелезоOS.
+- **`apt` работает.** В каталоге 48 программ: `apt list`, `apt search`, `apt install`, `apt remove`. Поставил пакет — появилась команда, удалил — пропала. Есть зависимости, конфликты, `autoremove` и чужой склад. Пакеты скачиваются понарошку, внутри ЖелезоOS.
   - Поработать: `vim`, `git`, `python3` (маленький, но считает по-настоящему), `basic`, `bc`, `jq`, `psql`, `mc`, `htop`, `ncdu`.
   - Сеть внутри ЖелезоOS: `curl`, `lynx`, `nginx` со своим сайтом в `~/www`, `nmap`, `qrencode`, `mpv`, `cava`.
   - Поиграть и полюбоваться: `bastet`, `nsnake`, `2048`, `hangman`, `cowsay`, `figlet`, `lolcat`, `sl`, `cmatrix`, `asciiquarium`, `cbonsai`.
@@ -1378,7 +1431,7 @@ All characters are fictional. The chiptunes were written for IronOS.
 ### Английская версия
 
 - Русские файлы в `static/` — единственный исходник. `static/en/` собирается скриптом `tools/i18n.py` и руками не правится.
-- Словари в `i18n/en/`: 245 файлов, около 15 300 строк. Единица перевода в JS — строковый литерал целиком.
+- Словари в `i18n/en/`: 249 файлов, около 15 400 строк. Единица перевода в JS — строковый литерал целиком.
 - Там, где логика завязана на русский язык (ввод с клавиатуры, склонения, значения в хранилище), применяются правки из `.patch`-файлов. Устаревшая правка останавливает сборку.
 - В английском интерфейсе кириллицы нет. Намеренное исключение одно: ЖелезоБейсик понимает и русские слова, чтобы русские картриджи запускались.
 - `python tools/i18n.py check` проверяет, что всё переведено, сборка свежая и каждый собранный файл разбирается `node`.
@@ -1482,6 +1535,7 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 | 10 декабря | **1.7 «Витрина».** Проект заморожен и выложен на GitHub: автономный режим без сервера, генерируемое наполнение, девять каналов Radio Paradise вместо двадцати станций, открытый исходный код |
 | Январь 2027 | **2.0 «Волшебный дым».** Восемнадцать новинок на витрине «Новинки»: монитор на столе, 3D-стенд, осциллограф, ЧипАмп Студия, свои картриджи, Аська, два сайта, дискеты с прогрессом и другое. На рабочем столе поселилась Ося. Верстак и сборка ПК переехали в 3D, рядом открылась своя лавка, появилась Калькулятор-тян |
 | Январь 2027 | **2.1 «Рабочий apt».** В терминале появились файлы, конвейеры, `sudo`, 47 программ в `apt` и настоящий git с репозиториями GitHub. Мир, переехавший на другое устройство, на старом засыпает |
+| Январь 2027 | **2.2 «Ноутбук Сервер-тян».** PROGAR и WIRE на настоящем машинном коде, ноутбук в объёме, который можно разобрать, почистить и починить |
 
 ## Спойлеры
 
@@ -1562,6 +1616,8 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 - Радио: Radio Paradise, станция существует на пожертвования слушателей.
 - Claude FM: лоу-фай эфир Anthropic на YouTube.
 - Погода: Open-Meteo.
+
+PROGAR, WIRE и вся Micro Claude OS — не чужие: это работа того же автора из [ite-ec-emulator](https://github.com/Rom1ko315/ite-ec-emulator) (MIT). Машинный код в `js/wow/ec-blob.js` взят без изменений, экран и ядро процессора перенесены оттуда же. Заводской прошивки ноутбука здесь нет.
 
 Все персонажи выдуманы. Чиптюн сочинён специально для ЖелезоOS.
 

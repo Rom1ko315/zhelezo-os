@@ -1,0 +1,28 @@
+
+.lap{--ink:#2b2140; --glass:rgba(24,16,52,.78); height:100%; min-height:0; display:flex; flex-direction:column; gap:8px; padding:8px 10px; box-sizing:border-box; color:#f4ecff; background:linear-gradient(160deg,#2a1e55,#151032)}
+.lap-wait{display:grid; place-items:center; font-weight:800}
+.lap [hidden]{display:none!important}
+.lap-top{flex:none; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px} .lap-tabs,.lap-run{display:flex; flex-wrap:wrap; gap:6px} .lap .btn{color:var(--ink)}
+.lap-tab{padding:5px 11px; border:2px solid #6a55b8; border-radius:9px; background:#35286c; color:#f4ecff; font:700 .86rem/1.3 var(--font); cursor:pointer; white-space:nowrap} .lap-tab:hover{background:#4a3a8c} .lap-tab:is(.on,[aria-pressed="true"]){background:#ffb7d5; border-color:#ffb7d5; color:var(--ink)}
+.lap :is(button,a,.lap-stage):focus-visible{outline:3px solid #ffe27a; outline-offset:2px}
+.lap-stage{position:relative; flex:1; min-height:220px; border:2px solid #6a55b8; border-radius:12px; overflow:hidden; background:#0f0c24; outline-offset:-3px!important}
+.lap-view,.lap-cv{position:absolute; inset:0; width:100%; height:100%} .lap-cv{display:block; touch-action:none}
+.lap-flat{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; image-rendering:pixelated}
+.lap-labels{position:absolute; inset:0; overflow:hidden; pointer-events:none} .lap-chip{position:absolute; left:0; top:0; padding:3px 9px; border-radius:20px; background:rgba(15,10,40,.82); border:1.5px solid #8a74d8; color:#f4ecff; font:700 .78rem/1.3 var(--font); white-space:nowrap} .lap-chip.hot{border-color:#ffe27a; color:#ffe9a0} .lap-chip.go{padding:0; border:0; background:none; font-size:1.7rem}
+.lap-gauge{position:absolute; left:10px; top:10px; width:190px; padding:8px 11px; border-radius:10px; background:var(--glass); font-size:.78rem; pointer-events:none} .lap-gauge>div{display:flex; justify-content:space-between; gap:8px} .lap-gauge span{color:#cbbcf0} .lap-gauge b{font-family:var(--mono)}
+.lap-gauge .lap-deg{flex-wrap:wrap; margin-bottom:5px} .lap-deg>div{flex:1 0 100%; height:7px; border-radius:4px; background:#3a2d70; overflow:hidden} .lap-deg i{display:block; height:100%; transform-origin:0 0; background:linear-gradient(90deg,#7bd7ff,#ffe27a 55%,#ff5a5a)} .lap-gauge.hot b{color:#ff9a8a}
+.lap-gauge .lap-state{display:block; margin-bottom:5px; font-weight:800; font-size:.86rem; color:#ffe9a0} .lap-state.good{color:#a8f5cf} .lap-state.bad{color:#ff9fb0}
+.lap-steps{position:absolute; right:10px; top:10px; width:236px; max-height:calc(100% - 20px); overflow:auto; box-sizing:border-box; padding:10px 12px; border-radius:12px; background:var(--glass); font-size:.82rem} .lap-steps p{margin:4px 0} .lap-steps small{display:block; color:#cbbcf0; line-height:1.35}
+.lap-steps ol{margin:7px 0; padding:0; list-style:none; display:grid; gap:4px} .lap-steps button{width:100%; padding:5px 9px; border:1.5px solid transparent; border-radius:8px; background:rgba(255,255,255,.06); color:#a99bd0; font:600 .82rem/1.3 var(--font); text-align:left} .lap-steps .now button{border-color:#ffe27a; background:#4a3a8c; color:#fff; cursor:pointer} .lap-steps .done button{color:#8fe0b8} .lap-steps .done button::before{content:"✓ "}
+.lap-say{position:absolute; left:50%; bottom:12px; max-width:min(76%,560px); transform:translate(-50%,14px); padding:8px 14px; border-radius:14px; background:#ffe3ef; color:var(--ink); font-weight:600; line-height:1.35; opacity:0; transition:opacity .25s,transform .25s; pointer-events:none} .lap-say.on{opacity:1; transform:translate(-50%,0)}
+.lap-zoom{position:absolute; right:10px; bottom:10px; display:grid; gap:6px} .lap-oops{position:absolute; inset:auto 0 0; margin:0; padding:10px 14px; background:#6a1028; font-weight:700}
+.lap-note{flex:none; margin:0; font-size:.78rem; color:#cbbcf0} .lap-note a{color:#ffe27a; font-weight:700}
+.lap-keys{display:none; flex:none; flex-direction:column; gap:5px; padding:6px; border-radius:10px; background:#120d2c; user-select:none; -webkit-user-select:none} .lap-keys div{display:flex; gap:4px} .lap.flat .lap-keys{display:flex}
+.lap-key{flex:1 1 0; min-width:0; height:34px; padding:0 2px; border:0; border-radius:6px; background:#4a3a80; color:#fff; box-shadow:0 3px 0 #251a4c; font:700 .78rem/1 var(--font); cursor:pointer; touch-action:none; -webkit-touch-callout:none} .lap-key:is(.k-left,.k-right,.k-up,.k-down,.k-space,.k-enter,.k-tab,.k-esc){background:#8a5a9a} .lap-key.on{transform:translateY(2px); background:#ffe27a; color:var(--ink); box-shadow:0 1px 0 #251a4c}
+.no3d .lap-only3d,.no3d .lap-tabs>:nth-child(2),.no3d .lap-tabs>:nth-child(4),.flat .lap-tabs>:nth-child(2),.flat .lap-tabs>:nth-child(4){display:none}
+.lap.flat .lap-stage{min-height:260px}
+@media (max-width:700px){
+  .lap{gap:6px; padding:6px} .lap-keys{display:flex} .lap[data-mode="care"] .lap-keys,.lap[data-mode="boom"] .lap-keys{display:none} .lap-key{height:44px} .lap-key:is(.k-left,.k-right,.k-up,.k-down){flex-grow:1.4}
+  .lap-tab{padding:5px 8px; font-size:.78rem} .lap .btn.sm{padding:4px 9px} .lap-gauge{left:6px; top:6px; width:auto; max-width:60%; padding:5px 9px; font-size:.7rem} .lap-gauge>div:not(.lap-deg){display:none} .lap-gauge .lap-state{margin:0 0 2px; font-size:.78rem} .lap-gauge .lap-deg{margin:0}
+  .lap-steps li:not(.now),.lap-steps small{display:none} .lap-say{max-width:86%; padding:6px 11px; font-size:.82rem} .lap-steps{left:6px; right:6px; top:auto; bottom:6px; width:auto; max-height:44%} .lap[data-mode="care"] .lap-say{bottom:auto; top:8px; left:auto; right:6px; max-width:50%; transform:none} .lap[data-mode="care"] .lap-zoom{display:none} .lap-note{font-size:.7rem}
+}

@@ -8,7 +8,7 @@ import { bus } from './util.js';
 import { openSharedLink, setTurn } from './wow/kit.js';
 
 
-const READY = ['drop', 'disk', 'magnet', 'monitor', 'studio', 'scope', 'multi', 'sense', 'weather', 'case3d', 'hwsound', 'defrag', 'savers', 'demo', 'cartridge', 'icq', 'qr', 'sites', 'epochs', 'prank', 'novinki', 'osya', 'bench3d', 'calc'];
+const READY = ['drop', 'disk', 'magnet', 'monitor', 'studio', 'scope', 'multi', 'sense', 'weather', 'case3d', 'hwsound', 'defrag', 'savers', 'demo', 'cartridge', 'icq', 'qr', 'sites', 'epochs', 'prank', 'novinki', 'osya', 'bench3d', 'calc', 'laptop'];
 
 
 

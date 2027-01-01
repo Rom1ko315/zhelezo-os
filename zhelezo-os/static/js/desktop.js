@@ -44,14 +44,14 @@ const iconOk = ic => listApps().some(a => a.id === ic.app)
   && (!ic.api || (!!live.snap && (live.mode === 'demo' || (live.snap.api || 1) >= ic.api)));
 
 // Новое в этой версии: метка «новое» на значке и в «Пуске», пока программу ни разу не открыли (ключ opened пишет wm.js)
-const NEW = ['novinki', 'icq', 'case3d', 'scope', 'studio', 'demo', 'cartridge', 'defrag', 'disk', 'world', 'epochs'];
+const NEW = ['laptop', 'novinki', 'icq', 'case3d', 'scope', 'studio', 'demo', 'cartridge', 'defrag', 'disk', 'world', 'epochs'];
 const isNew = app => NEW.includes(app) && ![store.get('opened', [])].flat().includes(app);
 const newTag = () => h('span', { class: 'new-tag' }, 'новое');
 
 // «Пуск» по полкам. Порядок внутри — здесь; программа, которой тут нет, встаёт в конец «Системы»
 const GROUPS = [
   ['Сервер-тян и почта', ['pet', 'diary', 'mail', 'icq', 'guestbook', 'radar']],
-  ['Игры', ['arcade', 'cartridge', 'sweeper', 'paste', 'oracle']],
+  ['Игры', ['arcade', 'laptop', 'cartridge', 'sweeper', 'paste', 'oracle']],
   ['Мастерская и приборы', ['workshop', 'case3d', 'scope', 'hwinfo', 'stress', 'fur']],
   ['Творчество', ['paint', 'player', 'studio', 'demo']],
   ['Система', ['browser', 'terminal', 'monitor', 'taskmgr', 'defrag', 'disk', 'world', 'epochs', 'settings', 'achievements', 'calc', 'notepad', 'about', 'welcome']],
@@ -75,7 +75,7 @@ export function initDesktop() {
 // ------------------------------------------------------------------ клавиатура: окна и меню
 // Открыл программу клавишей — фокус уходит в её окно, Esc возвращает туда, откуда пришли. Окно при этом не закрывается.
 // Здесь Esc занят самой программой, поэтому возвращает второй подряд
-const OWN_ESC = new Set(['case3d', 'defrag', 'demo', 'studio', 'cartridge']);
+const OWN_ESC = new Set(['case3d', 'defrag', 'demo', 'studio', 'cartridge', 'laptop']);
 const cameFrom = new Map();
 function enterWindow(w, back) {
   if (!w) return;
@@ -124,7 +124,7 @@ function buildIcons() {
   let selected = null;
   const make = ic => {
     // data-app: по нему файлы с рабочего стола находят значки Сервер-тян и корзины (js/deskfiles.js)
-    const b = h('button', { class: 'dicon', type: 'button', 'data-app': ic.app, style: { '--c': `var(--${ic.c})` } },
+    const b = h('button', { class: 'dicon', type: 'button', 'data-app': ic.app, ...(ic.hint ? { title: ic.hint } : {}), style: { '--c': `var(--${ic.c})` } },
       h('span', { class: 'ico' }, ic.icon), h('span', { class: 'lbl' }, ic.label), isNew(ic.app) ? newTag() : null);
     const launch = () => { sfx.click(); return open(ic.app, ic.args || {}); };
     b.addEventListener('click', () => {

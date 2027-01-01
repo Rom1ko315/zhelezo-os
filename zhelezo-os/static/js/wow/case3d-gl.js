@@ -61,7 +61,7 @@ const FS_NONE = HEAD + 'void main() {}';
 const FS = HEAD + `
 in vec3 vPos; in vec3 vN; in vec4 vCol; in vec2 vUv; in float vPhase; flat in uvec4 vId;
 layout(location=0) out vec4 oCol; layout(location=1) out vec4 oNor;
-uniform sampler2D uAtlas; uniform highp sampler2DShadow uShadow;
+uniform sampler2D uAtlas, uLive; uniform highp sampler2DShadow uShadow;
 uniform mat4 uSun; uniform vec3 uSunDir, uEye, uRight, uUp, uBack; uniform float uHue, uBeat, uNight, uThermal, uOn, uOpen; uniform int uHot, uNodeHot;
 uniform float uTemp[24]; uniform vec4 uSpot[${SPOTS.length}]; uniform float uSpotT[${SPOTS.length}]; uniform vec3 uFlow[6];
 vec3 rainbow(float h) { return 0.66 + 0.34 * cos(6.28318 * (h + vec3(0.0, 0.67, 0.33))); }
@@ -98,6 +98,12 @@ void main() {
     vec2 e = vec2(4.2, 2.65) - abs(g); float rim = min(e.x, e.y);
     l *= step(0.28, rim); l = max(l, 1.0 - smoothstep(0.012, 0.012 + max(w.x, w.y) * 1.3, abs(rim - 0.28)));
     base = mix(base, vec3(0.93, 1.0, 0.97), l * 0.55);
+  }
+  if (mat == ${MAT.LIVE}) {
+    vec2 sz = vec2(480.0, 270.0), q = vUv * sz, e = floor(q + 0.5); q = e + clamp((q - e) / max(fwidth(q), vec2(1e-4)), -0.5, 0.5);
+    vec3 t = textureGrad(uLive, q / sz, dFdx(vUv), dFdy(vUv)).rgb; float l = max(t.r, max(t.g, t.b)), s = (vPos.x - vPos.y) * 0.42 + V.x * 1.3, w = fwidth(s);
+    t += vec3(0.055, 0.06, 0.08) * (smoothstep(0.1, 0.1 + w, s) - smoothstep(0.55, 0.55 + w, s)) * (1.0 - 0.8 * l) + vec3(0.02, 0.02, 0.035);
+    oCol = vec4(clamp(t, 0.0, 1.0), 0.3 * smoothstep(0.35, 1.0, l)); return;
   }
   if (mat == ${MAT.CLOTH}) base *= 1.0;
   float ndl = dot(N, uSunDir), sh = sunlight(vPos, N);
@@ -359,6 +365,20 @@ const ART = {
     x.fillStyle = '#fff3a8'; rr(x, w * 0.1, h * 0.3, w * 0.8, h * 0.4, 20); x.fill(); x.strokeStyle = INK; x.lineWidth = 6; x.stroke();
     put(x, 'С ЭТОЙ СТОРОНЫ', w / 2, h * 0.42, w * 0.7, h * 0.09); put(x, 'НИЧЕГО ИНТЕРЕСНОГО', w / 2, h * 0.55, w * 0.7, h * 0.09); put(x, 'тут только провода', w / 2, h * 0.64, w * 0.5, h * 0.05, { weight: 600 });
   },
+  // крышка ноутбука Сервер-тян: наклейки
+  laplid(x, w, h) {
+    const flower = (cx, cy, r, c) => { x.save(); x.translate(cx, cy); x.fillStyle = c; x.strokeStyle = INK; x.lineWidth = r * 0.09; for (let i = 0; i < 5; i++) { x.rotate(Math.PI * 0.4); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-r * 0.75, -r * 0.5, -r * 0.45, -r * 1.15, 0, -r * 0.92); x.bezierCurveTo(r * 0.45, -r * 1.15, r * 0.75, -r * 0.5, 0, 0); x.fill(); x.stroke(); } x.fillStyle = '#ffd76a'; x.beginPath(); x.arc(0, 0, r * 0.2, 0, 7); x.fill(); x.stroke(); x.restore(); };
+    const tag = (t, cx, cy, tw, th, a, bg) => { x.save(); x.translate(cx, cy); x.rotate(a); x.fillStyle = bg; rr(x, -tw / 2, -th / 2, tw, th, th * 0.22); x.fill(); x.strokeStyle = INK; x.lineWidth = 5; x.stroke(); put(x, t, 0, 0, tw * 0.9, th * 0.6); x.restore(); };
+    flower(w * 0.15, h * 0.24, h * 0.17, '#fff'); flower(w * 0.27, h * 0.44, h * 0.09, '#ff8fbd'); flower(w * 0.88, h * 0.78, h * 0.2, '#fff3e6'); flower(w * 0.77, h * 0.9, h * 0.08, '#ff8fbd');
+    catFace(x, w * 0.5, h * 0.47, h * 0.24); tag('НЕ ТРОГАТЬ', w * 0.2, h * 0.8, w * 0.3, h * 0.15, -0.12, '#fff3a8'); tag('ну ладно, трогать', w * 0.23, h * 0.93, w * 0.25, h * 0.09, -0.05, '#b8f0d8'); tag('С-т ♥', w * 0.82, h * 0.2, w * 0.17, h * 0.15, 0.14, '#cdb8ff');
+    x.strokeStyle = INK; x.lineWidth = 5; x.fillStyle = '#9fd8ff'; x.beginPath(); for (let i = 0; i < 6; i++) x.lineTo(w * 0.63 + Math.cos(i * Math.PI / 3) * h * 0.08, h * 0.13 + Math.sin(i * Math.PI / 3) * h * 0.08); x.closePath(); x.fill(); x.stroke(); x.fillStyle = INK; x.beginPath(); x.arc(w * 0.63, h * 0.13, h * 0.035, 0, 7); x.fill();
+  },
+  // плата ноутбука: дорожки сходятся к процессору и к маленькому контроллеру
+  lapboard(x, w, h) {
+    const r = rnd(41), P = [[w * 0.535, h * 0.41], [w * 0.72, h * 0.75]]; x.lineWidth = 3; x.lineJoin = 'round';
+    for (const [k, [cx, cy]] of P.entries()) for (let i = 0; i < (k ? 22 : 30); i++) { const a = i / (k ? 22 : 30) * Math.PI * 2, l = h * (0.25 + r() * 0.7), bx = cx + Math.cos(a) * h * 0.24, by = cy + Math.sin(a) * h * 0.24, ex = Math.max(8, Math.min(w - 8, bx + Math.cos(a) * l * 1.6)), ey = Math.max(8, Math.min(h - 8, by + Math.sin(a) * l)); x.strokeStyle = k ? 'rgba(255,227,122,.85)' : 'rgba(184,255,222,.55)'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(bx, by); const d = Math.min(Math.abs(ex - bx), Math.abs(ey - by)); x.lineTo(bx + Math.sign(ex - bx) * d, by + Math.sign(ey - by) * d); x.lineTo(ex, ey); x.stroke(); x.fillStyle = x.strokeStyle; x.beginPath(); x.arc(ex, ey, 5, 0, 7); x.fill(); }
+    x.strokeStyle = 'rgba(255,255,255,.7)'; x.fillStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2; for (let i = 0; i < 46; i++) { const a = r() * (w - 50) + 10, b = r() * (h - 30) + 8; x.strokeRect(a, b, 22, 10); x.fillRect(a + 2, b + 2, 4, 6); x.fillRect(a + 16, b + 2, 4, 6); }
+  },
   logo(x, w, h) { catFace(x, h * 0.55, h * 0.56, h * 0.36); put(x, 'ЖЕЛЕЗО', h * 1.08, h * 0.54, w - h * 1.1, h * 0.52, { align: 'left', fill: '#ff6fa8' }); },
 };
 function paintAtlas(scene) {
@@ -454,7 +474,7 @@ export function createStand(cv, { onLost = () => {}, onBack = () => {} } = {}) {
     const m = R.main, u = m.u;
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.g.f[0]); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(m.p);
-    bind(0, R.atlas); bind(1, R.shT); gl.uniform1i(u.uAtlas, 0); gl.uniform1i(u.uShadow, 1);
+    bind(0, R.atlas); bind(1, R.shT); bind(2, R.live || R.atlas); gl.uniform1i(u.uAtlas, 0); gl.uniform1i(u.uShadow, 1); gl.uniform1i(u.uLive, 2);
     gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uSun, false, sun); gl.uniform4fv(u.uNode, nodes);
     gl.uniform3fv(u.uSunDir, SUN); gl.uniform3fv(u.uEye, cam.eye); gl.uniform3fv(u.uRight, cam.right); gl.uniform3fv(u.uUp, cam.up); gl.uniform3fv(u.uBack, cam.back);
     gl.uniform1f(u.uHue, f.hue); gl.uniform1f(u.uBeat, f.beat); gl.uniform1f(u.uNight, f.night); gl.uniform1f(u.uThermal, th ? 1 : 0); gl.uniform1f(u.uOn, f.on);
@@ -511,6 +531,8 @@ export function createStand(cv, { onLost = () => {}, onBack = () => {} } = {}) {
   return {
     gl, draw,
     setScene(s) { scene = s; if (R && !lost) upload(); },
+    // живая картинка 480×270 для материала LIVE: экран ноутбука (lap-view.js)
+    live(src) { if (!R || lost) return; R.live ||= tex(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, R.live); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); },
     size(w, h) { if (w === W && h === H) return false; W = w; H = h; cv.width = w; cv.height = h; return true; },
     get lost() { return lost; }, get calls() { return calls; },
     dispose() {

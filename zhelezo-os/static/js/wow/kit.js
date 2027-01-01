@@ -39,9 +39,9 @@ function seat(list, fn) {
 // ------------------------------------------------------------------ значки, трей, меню
 // after — id программы, за чьим значком встать; desk: false — только пункт «Пуска», без значка на столе.
 // Программу регистрируй раньше значка (registerApp), иначе он останется спрятанным.
-export function addIcon({ app, label, icon, c = 'sky', args, after, desk = true }) {
+export function addIcon({ app, label, icon, c = 'sky', args, after, desk = true, hint = '' }) {
   const near = after ? ICONS.findLastIndex(i => i.app === after) : -1;
-  const ic = { app, label, icon, c, args, desk, after: near >= 0 ? after : null, at: turn.at };
+  const ic = { app, label, icon, c, args, desk, hint, after: near >= 0 ? after : null, at: turn.at };
   // без after — перед хозяйственным хвостом: readme, достижения, Панель управления, корзина.
   // Просятся за один и тот же значок или в один хвост — стоят между собой по очереди READY
   const tail = ICONS.findIndex(i => i.app === 'notepad');

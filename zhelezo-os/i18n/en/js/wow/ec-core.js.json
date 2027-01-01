@@ -1,0 +1,6 @@
+[
+{"ru": "неизвестная команда ${h.toString(16)} по адресу ${pc.toString(16)}", "en": "unknown instruction ${h.toString(16)} at ${pc.toString(16)}"},
+{"ru": "обращение мимо памяти: ${(a >>> 0).toString(16)} из ${pc.toString(16)}", "en": "access outside memory: ${(a >>> 0).toString(16)} from ${pc.toString(16)}"},
+{"ru": "контроллер завис", "en": "the controller hung"},
+{"ru": "деление на ноль", "en": "division by zero"}
+]

@@ -73,5 +73,8 @@
 {"ru": " поколение ${n}, живых ${g.flat().reduce((a, b) => a + b, 0)}\\n", "en": " generation ${n}, alive ${g.flat().reduce((a, b) => a + b, 0)}\\n"},
 {"ru": "Обновление клиента… ${i}%", "en": "Updating client… ${i}%"},
 {"ru": "Обновление клиента… 100%. Вышло новое обновление, но мы ему не скажем.", "en": "Updating client… 100%. A new update just came out, but we won't tell it."},
-{"ru": "Твоя библиотека:\\n${g.map(a => `  ${a.icon || '🎮'} ${a.id.padEnd(13)} ${a.title}`).join('\\n')}\\nЗапустить: steam <имя>. Скидка 100 % на всё, и так каждый день.", "en": "Your library:\\n${g.map(a => `  ${a.icon || '🎮'} ${a.id.padEnd(13)} ${a.title}`).join('\\n')}\\nTo launch: steam <name>. 100% off everything, every single day."}
+{"ru": "Твоя библиотека:\\n${g.map(a => `  ${a.icon || '🎮'} ${a.id.padEnd(13)} ${a.title}`).join('\\n')}\\nЗапустить: steam <имя>. Скидка 100 % на всё, и так каждый день.", "en": "Your library:\\n${g.map(a => `  ${a.icon || '🎮'} ${a.id.padEnd(13)} ${a.title}`).join('\\n')}\\nTo launch: steam <name>. 100% off everything, every single day."},
+{"ru": "WIRE запущена на ноутбуке Сервер-тян. Стрелки — вести провод.", "en": "WIRE is running on Server-tan's laptop. Arrows steer the wire."},
+{"ru": "PROGAR запущен на ноутбуке Сервер-тян. Стрелки — идти, пробел — греть.", "en": "PROGAR is running on Server-tan's laptop. Arrows to walk, Space for hot air."},
+{"ru": "Ноутбук ещё не загрузился. Попробуй через секунду.", "en": "The laptop hasn't loaded yet. Try again in a second."}
 ]

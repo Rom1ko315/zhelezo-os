@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="92" viewBox="0 0 430 92" role="img" aria-label="Включить ЖелезоOS">
+  <rect x="9" y="11" width="416" height="76" rx="18" fill="#2b2140"/>
+  <rect x="4" y="4" width="416" height="76" rx="18" fill="#ffb7d5" stroke="#2b2140" stroke-width="4"/>
+  <circle cx="48" cy="42" r="24" fill="#b8f0d8" stroke="#2b2140" stroke-width="4"/>
+  <path d="M48 27v14M38.5 33.5a13 13 0 1 0 19 0" fill="none" stroke="#2b2140" stroke-width="4.5" stroke-linecap="round"/>
+  <text x="88" y="39" font-family="Rubik,Segoe UI,Trebuchet MS,Arial,sans-serif" font-size="24" font-weight="800" fill="#2b2140">Включить ЖелезоOS</text>
+  <text x="88" y="62" font-family="Rubik,Segoe UI,Trebuchet MS,Arial,sans-serif" font-size="15" font-weight="600" fill="#5a3f70">откроется прямо в браузере</text>
+</svg>

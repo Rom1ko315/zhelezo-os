@@ -85,7 +85,7 @@ import { crc32, toBase64url, fromBase64url, CodecError } from './codec.js';
 import { cleanTrophies, TROPHY_MAX } from './kit-core.js';
 
 export const SAVE_VERSION = 1, CORE_VERSION = 1;
-export const SCHEMA = 4;                                             
+export const SCHEMA = 5;                                             
 const fail = (code, why) => { throw new CodecError(code, why); };
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const BAD = new Set(['prototype', ...Object.getOwnPropertyNames(Object.prototype)]);      
@@ -119,7 +119,7 @@ export const N = {
   games: words('runner cable firewall dust belt sweeper1 sweeper2 sweeper3 paste'), levels: ['\u041d\u043e\u0432\u0438\u0447\u043e\u043a', '\u042d\u043d\u0442\u0443\u0437\u0438\u0430\u0441\u0442', '\u041e\u0432\u0435\u0440\u043a\u043b\u043e\u043a\u0435\u0440'],
   finds: words('irc list admin rig log rent icqst disc tower bat lan school price dream dad readme cat letter'),
   counters: words('visits feeds pets wakes bsods messages paints records'), tally: ['feed', 'oracle'], polls: words('bolts tape firstpc rgb'),
-  apps: words('about achievements arcade browser case3d coffin deck defrag demo diary disk fur guestbook hwinfo mail monitor msg notepad oracle paint passport paste pcbuild pet petcard photo player radar scope settings stress studio studio-tape sweeper taskmgr terminal trash welcome workshop world cart-in cartridge epochs icq prank novinki calc'),
+  apps: words('about achievements arcade browser case3d coffin deck defrag demo diary disk fur guestbook hwinfo mail monitor msg notepad oracle paint passport paste pcbuild pet petcard photo player radar scope settings stress studio studio-tape sweeper taskmgr terminal trash welcome workshop world cart-in cartridge epochs icq prank novinki calc laptop'),
   goods: words('drillgpu shaman sound modem tvtuner netcard mobo cpukey cpupins passive gpubox riser bioschip ram512 ramfloppy hdd40 hddclock floppybox floppynote spindle zipdrive cassette flash32 cdrom codecs ballmouse mouseball calcpad teakbd mechkbd joystick crt17 crtglass speakers webcam foammic scanner matrix stylus mystcable hdmihose ide zipties tapecore powerstrip tulip charger smokejar calc pager tama brickgame cart999 brickphone turbo beigecase casekey y2k magazine bergmug toothbrush screwjar film drypaste sweater beard cactus fan7 drillbit napkin rulerprop box bagcat brick smallbox thanks'),
   settings: words('theme wallpaper crt petals saver rgb fastboot ram turbo cursorsShow cursorsShare cursorsSim deskcat quantum vcore snow osya osyaMute'),
   
@@ -382,7 +382,7 @@ export const KEYS = {
   'icq:room': own(BULK, 'n', room, SAYS), 'icq:pm': own(BULK, 'n', chats, dict(SAYS, 60)),
   'icq:new': own(BULK, 'g', bestMax, dict(count, 60)), 'icq:seen': own(BULK, 'g', unionEach, dict(items(int(0, 1e6), 500), 200)), 'icq:knock': own(BULK, 'g', lastDay, shape({ d: text(20), ids: names(60) })),
   narodHits: own(BULK, 'n', max, count), narod: own(BULK, 'n', hereFull, box(6000)),
-  nyash: own(BULK, 'g', shell, box(80000), 4), aptState: own(BULK, 'g', packs, box(6000), 4), nyashFs: own(BULK, 'n', homes, box(150000), 4),
+  nyash: own(BULK, 'g', shell, box(80000), 4), laptop: own(BULK, 'g', some((a, b, mode) => (mode === 'newer' || mode === 'empty' ? b : mode === 'older' ? a : (b.fixed || 0) > (a.fixed || 0) ? b : a)), shape({ dust: int(0, 100), hair: int(0, 4), paste: int(0, 100), fault: text(12), played: int(0, 1e6), fixed: int(0, 1e5), at: stamp }), 5), aptState: own(BULK, 'g', packs, box(6000), 4), nyashFs: own(BULK, 'n', homes, box(150000), 4),
   crontab: own(BULK, 'n', hereFull, text(20000)), cronLog: own(BULK, 'n', hereFull, items(text(400), 200)), termHistory: own(BULK, 'n', hereFull, items(text(2000), 100)),
 
   

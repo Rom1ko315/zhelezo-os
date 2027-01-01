@@ -115,6 +115,14 @@ too long and she gets hungry and lonely.
 She also eats files you don't need. Drag one into her room or onto
 her icon on the desktop. She opens wide before it even gets there.
 
+New in version 2.2 "Server-tan's Laptop":
+  - her own laptop for experiments. Micro Claude OS lives
+    inside: PROGAR the shooter and WIRE the snake
+  - you can spin it, take it to pieces and repair it
+    with your own hands. No vacuum cleaner, just an air can
+  - the games are real: this very code ran in the chip
+    that reads the keyboard of a living laptop
+
 New in version 2.1 "Working apt":
   - the terminal is for real now: files, pipes, sudo
     and an apt full of programs. Start with help

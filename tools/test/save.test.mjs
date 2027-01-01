@@ -918,7 +918,7 @@ test('имя, дописанное в словарь без нового клю�
 });
 // Отпечаток формата каждого поколения: словари, слоты, байты эталонных ядер и поля файла. Формат вырос (имя, слот, флаг, поле, кусок) — отпечаток другой,
 // и тогда поднимай SCHEMA на единицу и ДОПИШИ строку. Править строку уже выпущенного поколения нельзя: старая страница примет новый файл за свой
-const SHAPES = { 1: '1romwu908e5rk5', 2: '0uns6w11gn9yjf', 3: '0ne7bwv0jisctj', 4: '1etuz4c0oos9t4' };
+const SHAPES = { 1: '1romwu908e5rk5', 2: '0uns6w11gn9yjf', 3: '0ne7bwv0jisctj', 4: '1etuz4c0oos9t4', 5: '13aqc43002kmr7' };
 const shapeOf = X => X.hash(X.canon([X.N, X.PC, gold.cores.map(g => Buffer.from(X.encodeCore({ ...g.world }, 1e6).bytes).toString('hex')), X.packFull(gold.disk.full), X.packFull({ ...gold.cores.at(-1).world })]));
 test('формат вырос — поколение обязано вырасти', async () => {
   assert.equal(shapeOf(S), SHAPES[S.SCHEMA], `формат изменился, а поколение прежнее (${S.SCHEMA}). Подними SCHEMA в save-core.js и допиши сюда ${S.SCHEMA + 1}: '${shapeOf(S)}'`);
@@ -949,4 +949,10 @@ test('терминал двух миров: что не поместилось �
   const P2 = plan(Object.fromEntries(Array.from({ length: 200 }, (_, i) => ['~/' + i, 'х'])), { '~/новый': 'н' }); assert.deepEqual(P2.diff.over.nyashFs, ['~/новый']); assert.equal(Object.keys(P2.W.nyashFs).length, 200);
   const one = plan({ '~/a.txt': '1' }, { '~/a.txt': '2' }).W.nyashFs, two = plan(one, { '~/a.txt': '2' }).W.nyashFs; assert.deepEqual(two, one); assert.equal(Object.keys(plan(one, { '~/a.txt': '3' }).W.nyashFs).length, 3);
   const env = k => Object.fromEntries(Array.from({ length: 40 }, (_, i) => [k + i, 'x'.repeat(400)])), W = S.clean({ nyash: { env: env('a'), alias: env('a'), sys: {} } }), Q = S.plan({ W, kin: S.mark(S.kinHere(null, 'q1', newId), W) }, S.readFull(S.packFull({ ...mk({}), W: S.clean({ nyash: { env: env('b'), alias: env('b'), sys: {} } }) })), { mode: 'merge' }); assert.ok(Q.diff.over.nyash.length > 0); assert.ok(S.clean(Q.W).nyash.env.a39);
+});
+
+test('ноутбук Сервер-тян: ездит файлом, при встрече двух миров остаётся тот, который чинили чаще', () => {
+  const mk = (W, d, n) => { const w = S.clean(W); return { W: w, kin: S.mark(S.kinHere(null, 'e' + n, newId), w), id: d, at: NOW }; };
+  const lap = (dust, fixed, more = {}) => ({ dust, hair: 1, paste: 80, fault: '', played: 5, fixed, at: T0, ...more }), A = mk({ nick: 'а', laptop: lap(10, 1) }, 'aaaaaaaaaa', 1), B = mk({ nick: 'б', laptop: lap(70, 3, { fault: 'ram' }) }, 'bbbbbbbbbb', 2), f = S.readFull(JSON.parse(JSON.stringify(S.packFull(B))), NOW);
+  assert.deepEqual(f.W.laptop, B.W.laptop); assert.deepEqual(S.plan(A, f, { mode: 'merge' }).W.laptop, B.W.laptop); assert.equal(S.clean({ laptop: lap(500, 1) }).laptop?.dust, undefined);
 });
