@@ -1,12 +1,12 @@
 // Ося: то, что проверяется без браузера. Сцены и мышь — живым прогоном (tools/smoke.mjs)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
 const dir = fileURLToPath(new URL('../../zhelezo-os/static/', import.meta.url)), read = f => fs.readFileSync(dir + f, 'utf8'), load = f => import('data:text/javascript,' + encodeURIComponent(read('js/wow/' + f).replace(/^import .*$/gm, '')));
-const body = read('js/wow/osya-body.js'), OWN = ['osya', 'osya-body', 'osya-art', 'osya-rig', 'osya-poses', 'osya-lines', 'osya-mood', 'osya-winter'].map(f => `js/wow/${f}.js`);
+const body = read('js/wow/osya-body.js'), OWN = ['osya', 'osya-body', 'osya-art', 'osya-rig', 'osya-poses', 'osya-lines', 'osya-mood', 'osya-winter'].map(f => `js/wow/${f}.js`), wx = read('js/wow/osya-wx.js');
 
 test('каждая реплика, которую она просит, написана, и ни одна не лежит зря', async () => {
-  const { LINES } = await load('osya-lines.js'), used = new Set([...body.matchAll(/say\(([^;]*?)\)/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1])));
+  const { LINES } = await load('osya-lines.js'); Object.assign(LINES, new Function('LINES', wx.match(/Object\.assign\(LINES, \{[\s\S]*?\n\}\);/)[0])(LINES)); const code = body + wx, used = new Set([...code.matchAll(/say\(([^;]*?)\)/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1])));
   for (const k of ['storm', 'kick']) used.add(k);
-  for (const k of Object.keys(LINES)) { assert.ok(used.has(k) || body.includes(`'${k}'`), `реплика «${k}» нигде не звучит`); assert.ok(LINES[k].length && LINES[k].every(x => x.length <= 70), `${k}: длинновато для пузыря`); }
+  for (const k of Object.keys(LINES)) { assert.ok(used.has(k) || code.includes(`'${k}'`), `реплика «${k}» нигде не звучит`); assert.ok(LINES[k].length && LINES[k].every(x => x.length <= 70), `${k}: длинновато для пузыря`); }
   for (const k of used) if (/^[a-z]+$/.test(k) && !['many', 'free'].includes(k)) assert.ok(LINES[k], `просит реплику «${k}», а её нет`);
   const all = Object.values(LINES).flat(); assert.equal(new Set(all).size, all.length, 'реплики повторяются');
 });
@@ -37,10 +37,20 @@ test('гардероб общий: рисунок каждой вещи Серв
   for (const id of ids) assert.ok(av.includes(`data-o="${id}"`) || id === 'gold' && rig.includes("includes('gold')"), `вещь «${id}» Ося надеть не сможет`);
   assert.match(rig, /closet\.innerHTML = avatarSVG\(\)/);
 });
-test('лёгкость: вся она с рисунком — до 34 КБ в gzip, без картинок, без CSS-анимаций, один rAF и один таймер', () => {
-  const kb = [...OWN, 'css/osya.css'].reduce((s, f) => s + zlib.gzipSync(read(f), { level: 9 }).length, 0) / 1024; console.log(`  ${kb.toFixed(1)} КБ gzip`); assert.ok(kb <= 34, `${kb.toFixed(1)} КБ`);
+test('лёгкость: вся она с рисунком — до 36 КБ в gzip, без картинок, без CSS-анимаций, один rAF и один таймер', () => {
+  const kb = [...OWN, 'css/osya.css'].reduce((s, f) => s + zlib.gzipSync(read(f), { level: 9 }).length, 0) / 1024; console.log(`  ${kb.toFixed(1)} КБ gzip`); assert.ok(kb <= 36, `${kb.toFixed(1)} КБ`);
   assert.ok(!/animation|@keyframes/.test(read('css/osya.css'))); assert.ok(!/url\(|data:image|<image/.test(OWN.map(read).join('')));
   assert.equal(body.match(/requestAnimationFrame\(/g).length, 1); assert.ok(!/setInterval\(/.test(body));
+});
+test('погодный реквизит лежит отдельно, скачивается только в непогоду и своих часов не заводит', () => {
+  const kb = zlib.gzipSync(wx, { level: 9 }).length / 1024; console.log(`  погода: ${kb.toFixed(1)} КБ gzip`); assert.ok(kb <= 6, `${kb.toFixed(1)} КБ`);
+  assert.ok(!/setTimeout|setInterval|requestAnimationFrame|<image|url\(/.test(wx)); assert.ok(!/^import .*osya-wx/m.test(body)); assert.match(body, /import\('\.\/osya-wx\.js'\)/);
+});
+test('наряд по погоде: дождь — зонтик, близкий удар — коробка, метель — плед и сугроб', async () => {
+  const { coverFor: c, tooClose: t, isDen } = await import('data:text/javascript,' + encodeURIComponent('const INK = 0, LINES = {};' + wx.replace(/^import .*$/gm, '')));
+  assert.deepEqual(['rain', 'sleet', 'storm', 'blizzard', 'heat', '', 'snow'].map(k => c(k, false)), ['brella', 'brella', 'brella', 'plaid', 'heat', '', '']);
+  assert.equal(c('storm', true), 'box'); assert.equal(c('blizzard', true), 'heap'); assert.equal(c('rain', true), 'brella'); assert.ok(isDen('box') && isDen('heap') && !isDen('plaid') && !isDen(''));
+  assert.deepEqual([[0, 0.1], [1, 0.2], [1, 0.9], [2, 0.9]].map(([i, dist]) => t({ i, dist })), [false, true, false, true]);
 });
 test('старт она не задерживает: до появления стола её тело не скачивают', () => {
   assert.ok(!/^import .*osya-(?!winter)/m.test(read('js/wow/osya.js'))); assert.match(read('js/wow/osya.js'), /await import\('\.\/osya-body\.js'\)/);

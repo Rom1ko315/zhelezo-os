@@ -28,7 +28,7 @@
 .ws.b3-work .ws-say{min-height:0; margin-right:auto; max-width:100%}
 .ws.b3-work .ws-log{max-height:110px}
 
-.ws.b3 .ws-blank{margin:auto auto 6px; max-width:440px; padding:10px 16px; gap:4px; pointer-events:none} .ws.b3 .ws-blank .ws-kit,.ws.b3 .ws-blank .ws-kitrow{display:none} .ws.b3 .ws-blank p{font-size:.86rem}
+.ws.b3 .ws-blank{margin:auto auto 56px; max-width:440px; padding:10px 16px; gap:4px; pointer-events:none} .ws.b3 .ws-blank .ws-kit,.ws.b3 .ws-blank .ws-kitrow{display:none} .ws.b3 .ws-blank p{font-size:.86rem}
 .ws.b3-flat>.ws-bench{overflow:auto; pointer-events:auto} .ws.b3-flat .ws-client{margin-right:130px}
 @media (max-width:700px){.b3-view,.b3-zoom,.b3-swap{display:none !important} .b3-off .ws-client{margin-right:0}}
 

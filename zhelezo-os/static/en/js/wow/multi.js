@@ -30,17 +30,18 @@ const visible = () => !document.hidden && onDesktop();
 
 
 let frame = null;
+const K = () => globalThis.zosFit?.k || 1;       
 addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || !e.isTrusted) return;
-  const x = e.screenX - e.clientX - screenX, y = e.screenY - e.clientY - screenY;
+  const x = e.screenX - e.clientX * K() - screenX, y = e.screenY - e.clientY * K() - screenY;
   if (x >= 0 && x < 400 && y >= 0 && y < 400) frame = { x, y };
 }, { passive: true });
 function place() {
   const r = geometry.read?.();
   if (r) return r;
-  const bx = clamp((outerWidth - innerWidth) / 2, 0, 20);
-  const f = frame || { x: bx, y: clamp(outerHeight - innerHeight - bx, 0, 400) };
-  return { x: screenX + f.x, y: screenY + f.y, w: innerWidth, h: innerHeight };
+  const { w, h } = globalThis.zosFit?.real || { w: innerWidth, h: innerHeight }, bx = clamp((outerWidth - w) / 2, 0, 20);
+  const f = frame || { x: bx, y: clamp(outerHeight - h - bx, 0, 400) };
+  return { x: screenX + f.x, y: screenY + f.y, w, h };
 }
 const petOpen = () => openWindows().some(w => w.app.id === 'pet' && !w.minimized);
 function info() {
@@ -120,7 +121,7 @@ let passedAt = 0;
 function passCat(to, side, at) {
   if (!to || (!side && performance.now() - passedAt < 3000)) return false;
   passedAt = performance.now();
-  const ok = core.give('cat', to.id, side ? { side: OPPOSITE[side], x: Math.round(core.info.x + at.x), y: Math.round(core.info.y + at.y) } : {});
+  const ok = core.give('cat', to.id, side ? { side: OPPOSITE[side], x: Math.round(core.info.x + at.x * K()), y: Math.round(core.info.y + at.y * K()) } : {});
   if (ok) bus.emit('cat:away');
   return ok;
 }
@@ -139,7 +140,7 @@ function catCame({ why, data }) {
   const me = core.info, d = data || {};
   if (!d.side || !visible()) return bus.emit('cat:home', {});
   const side = why === 'back' ? OPPOSITE[d.side] : d.side;
-  bus.emit('cat:home', { side, x: d.x - me.x, y: d.y - me.y, say: why === 'back' ? 'it\'s closed over there' : pick(['meow', 'warmer in here', 'just passing through', 'second monitor is mine']) });
+  bus.emit('cat:home', { side, x: (d.x - me.x) / K(), y: (d.y - me.y) / K(), say: why === 'back' ? 'it\'s closed over there' : pick(['meow', 'warmer in here', 'just passing through', 'second monitor is mine']) });
 }
 
 
@@ -168,7 +169,7 @@ function rollAway() {
   const speed = 330 + Math.random() * 160;
   rollIn(OPPOSITE[n.side], $('#desktop').clientHeight * (0.25 + Math.random() * 0.3), speed, y => {
     const to = near(n.side);
-    if (to && core.has('bolt')) core.give('bolt', to.id, { side: OPPOSITE[n.side], y: Math.round(core.info.y + y), v: Math.round(speed) });
+    if (to && core.has('bolt')) core.give('bolt', to.id, { side: OPPOSITE[n.side], y: Math.round(core.info.y + y * K()), v: Math.round(speed) });
     refresh();
   });
 }
@@ -290,7 +291,8 @@ async function moveWindow(w, side) {
   if (!openWindows().includes(w)) return;
   if (!ok) { sfx.error(); toast({ icon: '🖥️', title: 'Didn\'t move', text: ok === false ? 'The other screen is busy, or that window\'s already open there.' : 'The other screen went dark mid-sentence. The window stayed here.' }); return; }
   
-  const changed = () => contentOf(w) !== sent;
+  
+  const changed = () => contentOf(w) !== sent || !!stays(w);
   let out = null;
   if (!reducedMotion() && !changed()) {
     const go = { left: '-70%,0', right: '70%,0', up: '0,-70%', down: '0,70%' }[n.side];
@@ -344,7 +346,7 @@ async function throwFile(id, side, x, y) {
   if (!f || !n) return;
   const out = fly(f, [x, y], past(n.side, x, y), 190), me = core.info;
   tone(520, 0.16, { type: 'triangle', vol: 0.1, slide: 1040 });
-  const ok = await core.call(n.id, 'file', { id, side: OPPOSITE[n.side], x: clamp(Math.round(me.x + x), -100000, 100000), y: clamp(Math.round(me.y + y), -100000, 100000) });
+  const ok = await core.call(n.id, 'file', { id, side: OPPOSITE[n.side], x: clamp(Math.round(me.x + x * K()), -100000, 100000), y: clamp(Math.round(me.y + y * K()), -100000, 100000) });
   await out;
   if (!ok) { await fly(f, past(n.side, x, y), [x, y], 260); sfx.error(); toast({ icon: '🖥️', title: 'The file came back', text: 'Nobody on the other screen caught it.' }); }
 }
@@ -352,7 +354,7 @@ function catchFile({ id, side, x, y }) {
   const f = deskFile(id);
   if (!f || !visible()) return false;
   const me = core.info, d = $('#desktop').getBoundingClientRect(), icon = $(`#icons .dfile[data-file="${CSS.escape(id)}"]`), r = icon?.querySelector('.ico')?.getBoundingClientRect();
-  const from = side ? past(side, clamp(x - me.x, 30, d.width - 30), clamp(y - me.y, 30, d.height - 90)) : [d.width / 2, 0];
+  const from = side ? past(side, clamp((x - me.x) / K(), 30, d.width - 30), clamp((y - me.y) / K(), 30, d.height - 90)) : [d.width / 2, 0];
   const to = r?.width ? [r.left - d.left + r.width / 2, r.top - d.top + r.height / 2] : [d.width / 2, d.height / 2];
   fly(f, from, to, 620, 70).then(() => {
     if (!deskFile(id)) return;
@@ -457,7 +459,7 @@ export function init() {
       if (name === 'born') return census(d.id);
       if (name === 'gain' && d.item === 'cat') catCame(d);
       if (name === 'lose' && d.item === 'cat') bus.emit('cat:away');
-      if (name === 'gain' && d.item === 'bolt' && d.why === 'give' && d.data.side && !reducedMotion()) rollIn(d.data.side, d.data.y - core.info.y, clamp(d.data.v, 200, 700), refresh);
+      if (name === 'gain' && d.item === 'bolt' && d.why === 'give' && d.data.side && !reducedMotion()) rollIn(d.data.side, (d.data.y - core.info.y) / K(), clamp(d.data.v, 200, 700), refresh);
       if (name === 'lose' && d.item === 'bolt') bolt?.stop();
       refresh();
     },

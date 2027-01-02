@@ -3,6 +3,7 @@
 
 
 
+
 export const INK = '#2b2140';
 const C = { hair: '#94e2c0', skin: '#ffe9dc', neck: '#ffe0cf', coat: '#f7ecd6', trim: '#ff7aa8', boot: '#b79cf5', cord: '#d9d2ee', iris: '#5a3ea8', cup: '#ff7aa8', blush: '#ff9ab8', mouth: '#c2185b' };
 const ln = (w = 2.8) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

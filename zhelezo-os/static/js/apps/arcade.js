@@ -30,7 +30,7 @@ function wrap(str, max) {
 const clunk = () => { noise(0.05, { vol: 0.3, hp: 300, lp: 3200 }); tone(150, 0.07, { type: 'square', vol: 0.06, slide: 70 }); };
 
 registerApp({
-  id: 'arcade', title: 'ПиксельБокс-8', icon: '🕹️', w: 560, h: 680, color: 'peach',
+  id: 'arcade', title: 'ПиксельБокс-8', icon: '🕹️', w: 560, h: 712, color: 'peach',
   render(body, win, args) {
     const cv = h('canvas', { width: W, height: H, class: 'arc-cv', 'aria-label': 'Экран приставки' });
     const btn = (k, label, cls) => {

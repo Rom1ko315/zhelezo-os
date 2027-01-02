@@ -165,7 +165,7 @@ registerApp({
       const w = stage.clientWidth, hh = stage.clientHeight;
       if (!w || !hh) return;
       const r = R(); let W, H;
-      if (!r.mp) { const dpr = Math.min(devicePixelRatio || 1, 2); W = Math.round(w * dpr); H = Math.round(hh * dpr); }
+      if (!r.mp) { const dpr = Math.min(globalThis.zosFit?.real.dpr || devicePixelRatio || 1, 2); W = Math.round(w * dpr); H = Math.round(hh * dpr); }
       else { const asp = w / hh; W = Math.round(Math.sqrt(r.mp * asp)); H = Math.round(W / asp); }
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     }

@@ -1,6 +1,6 @@
 // demoscene.exe, ядро: расписание сцен, партитура, слова. Без DOM и звука. Картинка и музыка берут время отсюда, в тактах.
 export const BPM = 128, BAR = 240 / BPM, BEAT = 60 / BPM, BARS = 48, SONG = BARS * BAR, TOTAL = SONG + 2;
-export const LIMIT = 64 * 1024, FILES = ['demo.js', 'demo-core.js', 'gl.js'], SIZE = 64753;      // SIZE — если браузер не сказал сам
+export const LIMIT = 64 * 1024, FILES = ['demo.js', 'demo-core.js', 'gl.js'], SIZE = 65400;      // SIZE — если браузер не сказал сам
 
 // cut — как уходим в эту сцену: 0 проявка, 1 соты, 2 рывок вперёд, 3 срыв строк, 4 гайка-диафрагма
 export const SCENES = [

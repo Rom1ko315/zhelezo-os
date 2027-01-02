@@ -6,6 +6,9 @@
 
 import { registerApp, open, openWindows, minimize, restore, focus, dialog } from '../wm.js';
 import { $, h, bus, store, toast, clamp, isTouch, isNarrow, reducedMotion } from '../util.js';
+import { live as net } from '../api.js';
+import { seasonNow } from '../season.js';
+import { isCold } from './sky-core.js';
 import { initAudio } from '../sound.js';
 import { needCss, seeded } from '../extra.js';
 import { addIcon, loop } from './kit.js';
@@ -161,6 +164,19 @@ function pStorm(c, t) {
     c.beginPath(); c.ellipse(x, y, d.s, d.s * 1.25, 0, 0, TAU); c.fillStyle = 'rgba(190,222,255,.72)'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(43,33,64,.55)'; c.stroke(); disc(c, x - d.s * 0.35, y - d.s * 0.4, d.s * 0.3, '#fff');
   }
   if (flash) rect(c, 0, 0, W, H, `rgba(255,255,255,${(flash * 0.28).toFixed(3)})`);
+}
+
+
+function pBlizzard(c, t) {
+  const g = max(0, sin(t * 1.15)) ** 3;
+  wall(c, 0, 0, W, H, '#7f8fb8', 'rgba(255,255,255,.2)');
+  for (const [x, y, s, f] of [[150, 20, 1.15, '#8b93b4'], [44, 16, 1, '#a9b2cf'], [214, 12, 0.9, '#a9b2cf']]) at(c, x + sin(t * 0.4 + x) * 5, y, 0, () => { c.beginPath(); c.arc(-26, 6, 13, PI * 0.5, PI * 1.5); c.arc(-10, -6, 15, PI, PI * 1.9); c.arc(14, -4, 14, PI * 1.3, PI * 2); c.arc(28, 7, 12, -PI * 0.5, PI * 0.5); c.closePath(); c.fillStyle = f; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); }, s);
+  pane(c, 56, 52, 112, 62, C.sky, 4);
+  path(c, [[56, 52], [86, 52], [72, 60], [64, 74], [56, 84]], 'rgba(255,255,255,.85)', 0); path(c, [[168, 114], [138, 114], [150, 106], [160, 92], [168, 84]], 'rgba(255,255,255,.85)', 0);
+  c.strokeStyle = '#fff'; c.lineCap = 'round';
+  for (let k = 0; k < 3; k++) { c.lineWidth = 1.6 + k * 1.1; c.beginPath(); for (let i = k; i < 66; i += 3) { const v = 150 + i * 53 % 90, x = W + 20 - (i * 71 + t * v * 1.5 + sin(t * 1.15) * 26) % (W + 40), y = (i * 47 + t * v * 0.55) % (H + 20) - 10; c.moveTo(x, y); c.lineTo(x + 5 + g * 9, y - 2 - g * 2); } c.stroke(); }
+  c.beginPath(); c.moveTo(-4, H + 4); c.lineTo(-4, 112); c.quadraticCurveTo(26, 104, 52, 120); c.quadraticCurveTo(104, 130, 146, 120); c.quadraticCurveTo(190, 88, W + 4, 98); c.lineTo(W + 4, H + 4); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+  if (g > 0.02) rect(c, 0, 0, W, H, `rgba(240,247,255,${(g * 0.3).toFixed(3)})`);
 }
 
 
@@ -439,6 +455,7 @@ async function press(w, find, ms = 9000) {
 const stained = () => { const b = $('.crt-degauss'); return !!b && !b.hidden; };
 const far = () => isNarrow() || isTouch();
 let second = null;
+const frosty = () => isCold(seasonNow(), net.snap?.weather?.temp);      
 
 
 const LOAN = 'storm', owed = () => store.get('weather:on', true) === LOAN;
@@ -463,7 +480,9 @@ const TILES = [
     on: () => !!$('#icons.phys'), run: async () => { (await get('magnet')).kick(); }, stop: async () => { (await get('magnet')).tidy(); } },
   { id: 'epoch', c: 'sky', title: 'Jump to 1995', line: 'Everything\'s gray and beveled. 1986, 2007 and 2099 are right next door.', pic: () => pEpoch, still: 0.9, off: '⏳ Back to the present',
     on: () => !!last.epochs && last.epochs.epoch() !== 'now', run: async () => (await get('epochs')).setEpoch('1995'), stop: async () => (await get('epochs')).setEpoch('now') },
-  { id: 'storm', c: 'grape', title: 'Storm on the glass', line: 'Drops crawl right down the monitor, thunder rolls in the speakers. Three minutes.', pic: () => pStorm, still: 0.1, scene: '⛈️ Storm in progress', off: '🌤️ Clear the skies',
+  { id: 'storm', c: 'grape', get title() { return frosty() ? 'Blizzard on the glass' : 'Storm on the glass'; },
+    line: () => (frosty() ? 'Sideways snow, frost in the corners, howling in the speakers. Three minutes.' : 'Drops crawl right down the monitor, thunder rolls in the speakers. Three minutes.'),
+    pic: () => (frosty() ? pBlizzard : pStorm), still: 0.1, get scene() { return frosty() ? '🌨️ Blizzard is on' : '⛈️ Storm in progress'; }, off: '🌤️ Clear the skies',
     on: () => { const n = last.weather?.probe.now; return !!n?.sure && n.kind === 'storm'; },
     run: async () => lend(await get('weather')), stop: async () => { (await get('weather')).probe.call(null); await repay(); } },
   { id: 'maze', c: 'mint', title: 'Motherboard Maze', line: () => (isTouch() ? 'The screensaver from your childhood, but the walls are FR-4. Walks itself.' : 'The screensaver from your childhood, but the walls are FR-4. You steer with the arrows.'), pic: mazePic, still: 2, run: async () => { (await get('savers')).showSaver('maze'); } },

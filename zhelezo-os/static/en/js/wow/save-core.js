@@ -85,7 +85,7 @@ import { crc32, toBase64url, fromBase64url, CodecError } from './codec.js';
 import { cleanTrophies, TROPHY_MAX } from './kit-core.js';
 
 export const SAVE_VERSION = 1, CORE_VERSION = 1;
-export const SCHEMA = 5;                                             
+export const SCHEMA = 6;                                             
 const fail = (code, why) => { throw new CodecError(code, why); };
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const BAD = new Set(['prototype', ...Object.getOwnPropertyNames(Object.prototype)]);      
@@ -124,7 +124,7 @@ export const N = {
   settings: words('theme wallpaper crt petals saver rgb fastboot ram turbo cursorsShow cursorsShare cursorsSim deskcat quantum vcore snow osya osyaMute'),
   
   values: ['\u0412\u043a\u043b', '\u041e\u0447\u0435\u043d\u044c \u0432\u043a\u043b', '\u0412\u044b\u043a\u043b', '\u0410\u0432\u0442\u043e', '1,35 \u0412', '1,50 \u0412', '\u041d\u0430 \u0432\u0441\u0435 \u0434\u0435\u043d\u044c\u0433\u0438'],
-  mails: words('welcome away reboot hungry bsod thanks quest quest_ready quest_done news12 cats_lost barsik flash_hint flash_done bolt12 dimm_ok rank_s news13 shift_open forum_talk shift_done news14 news15 news16 builds_done backpay ny_start ny_garland ny_midnight all bios incident dimm spam_ram spam_fps spam_prince prince2 prince3 prince_done spam_prize news20 lavka lavka_prince'),
+  mails: words('welcome away reboot hungry bsod thanks quest quest_ready quest_done news12 cats_lost barsik flash_hint flash_done bolt12 dimm_ok rank_s news13 shift_open forum_talk shift_done news14 news15 news16 builds_done backpay ny_start ny_garland ny_midnight all bios incident dimm spam_ram spam_fps spam_prince prince2 prince3 prince_done spam_prize news20 lavka lavka_prince news23'),
   mailIds: words('away hungry rank ny-start ny-garland ny-midnight reboot'), mailData: words('sec feeds pets visits messages wakes bsods sat n sum y rebooted key'),
 };
 export const PC = ['cpu', 'mb', 'ram', 'gpu', 'disk', 'psu', 'cool'];
@@ -343,6 +343,7 @@ export const KEYS = {
   
   coins: own(PROGRESS, 'w', 'work', count), spent: own(PROGRESS, 'w', 'work', count), shop: own(PROGRESS, 'w', 'work', names(100, N.shop)),
   repairs: own(PROGRESS, 'w', 'work', names(60, N.repairs)), repairs2: own(PROGRESS, 'w', 'work', names(60, N.repairs2)), seasonal: own(PROGRESS, 'w', 'work', names(60, N.seasonal)), builds: own(PROGRESS, 'w', 'work', names(60, N.builds)),
+  fixes: own(PROGRESS, 'w', 'work', names(500), 6),                  
   buildExact: own(PROGRESS, 'w', 'work', flag), buildNotes: own(PROGRESS, 'w', 'work', dict(names(40), 60)), buildDrafts: own(PROGRESS, 'w', 'work', dict(shape({ 'ids?': parts, 'cables?': names(12) }), 60)),
   daily: own(PROGRESS, 'w', 'work', shape({ 'day?': day, 'done?': flag, 'pay?': count, 'last?': day, 'streak?': count, 'total?': count })), scopeBench: own(PROGRESS, 'w', 'work', SCOPE),
   auction: own(PROGRESS, 'w', 'work', AUCTION), auctionWon: own(PROGRESS, 'w', 'work', GARAGE), 'icq:day': own(PROGRESS, 'w', 'work', shape({ d: text(20), won: count, 'last?': plain(60) })),
@@ -390,7 +391,7 @@ export const KEYS = {
   welcomed: own(FUSE, 'z', or, flag), booted: own(FUSE, 'z', or, flag), nyBoom: own(FUSE, 'z', max, count), diskNudge: own(FUSE, 'z', or, flag), diskSaved: own(FUSE, 'z', max, stamp),
 
   
-  ...Object.fromEntries(words('muted ampSel ampVol arcSel swLevel hwSec hwBench furCfg stressCfg diskColor dropDither dropFx dropGrit crtMonitor crtKnobs scope hwsound studioFloppy weather:on sense:on sense:last sense:said icq:quiz icq:lead '
+  ...Object.fromEntries(words('muted deskSize benchTabs ampSel ampVol arcSel swLevel hwSec hwBench furCfg stressCfg diskColor dropDither dropFx dropGrit crtMonitor crtKnobs scope hwsound studioFloppy weather:on sense:on sense:last sense:said icq:quiz icq:lead '
     + 'multi:argue cronLast cronMinute lastSeen lastSeenLocal mailBoot fakeDate saveParts saveTexts replicas newsSeen played diskAsked shotAt gitMe').map(k => [k, machine])),
 };
 
@@ -506,7 +507,8 @@ export const workEmpty = W => !moneyOf(W).length;
 
 const earned = W => (W.coins || 0) + (W.spent || 0) + Object.values(W.auction?.lots || {}).reduce((s, x) => s + x.h, 0) + (W.pcshop?.shelf || []).reduce((s, x) => s + (x.f & 8 ? 0 : x.c), 0) + ((W.prince || 0) >= 3 ? 30 : 0);
 
-const poorer = (A, B) => ['repairs', 'repairs2', 'seasonal', 'builds', 'shop'].some(k => (A[k] || []).some(x => !(B[k] || []).includes(x))) || (A.scopeBench?.paid || []).some(x => !(B.scopeBench?.paid || []).includes(x))
+
+const poorer = (A, B, gen) => ['repairs', 'repairs2', 'seasonal', 'builds', 'fixes', 'shop'].some(k => bornOf(k) <= gen && (A[k] || []).some(x => !(B[k] || []).includes(x))) || (A.scopeBench?.paid || []).some(x => !(B.scopeBench?.paid || []).includes(x))
   || earned(B) < earned(A) || (B.prince || 0) < (A.prince || 0) || (B.daily?.total || 0) < (A.daily?.total || 0);
 const printed = k => !SELF.has(k) && specOf(k)?.[0] !== MACHINE;
 
@@ -567,7 +569,7 @@ export const isFresh = W => workEmpty(W) && (W.ach || []).length <= 8 && !['icq:
 
 export function summary(W) {
   const n = k => (W[k] || []).length;
-  return { nick: W.nick || '', repairs: n('repairs') + n('repairs2') + n('seasonal') + n('builds') + (W.scopeBench?.paid || []).length, coins: W.coins || 0, spent: W.spent || 0, items: W.shop || [], ach: n('ach'),
+  return { nick: W.nick || '', repairs: n('repairs') + n('repairs2') + n('seasonal') + n('builds') + n('fixes') + (W.scopeBench?.paid || []).length, coins: W.coins || 0, spent: W.spent || 0, items: W.shop || [], ach: n('ach'),
     daily: W.daily?.total || 0, feeds: W['tally:feed'] || 0, docs: n('deskFiles'), mails: n('mailbox'), garage: n('auctionWon'), held: Object.values(W.auction?.lots || {}).reduce((s, x) => s + x.h, 0), parcel: (W.prince || 0) >= 3 };
 }
 
@@ -651,7 +653,7 @@ export function plan(here, disk, want = {}) {
   function build(mode, ask) {
     const torn = disk.extra ? disk.has : disk.torn || '', full = s => disk.has.includes(s) && !torn.includes(s), holed = s => disk.kin.miss.includes(s), own = s => here.kin.miss.includes(s);
     
-    const mine = moneyOf(A, k => k === 'pcshop' || has(k)), his = moneyOf(B, has), r = relate(here.kin, disk.kin, 1), poor = r === 'newer' && poorer(A, B), agreed = poor && settledCash(here.kin, disk.kin);
+    const mine = moneyOf(A, k => k === 'pcshop' || has(k)), his = moneyOf(B, has), r = relate(here.kin, disk.kin, 1), poor = r === 'newer' && poorer(A, B, gen), agreed = poor && settledCash(here.kin, disk.kin);
     let work = 'here', clash = false, doubt = false, settled = false;
     if (!full('w')) work = 'here';
     else if (mode === 'replace') work = 'there';
@@ -834,7 +836,7 @@ const size = (W, k) => (W[k] || []).length, won = id => W => (W.ach || []).inclu
 const STORY = {
   quest_ready: W => size(W, 'quest') >= N.quest.length, quest_done: W => !!W.questSeen || won('quest')(W), bolt12: W => !!W.questSeen, barsik: W => size(W, 'paws') >= N.paws.length || won('paws')(W),
   flash_hint: W => !!W.flashed || size(W, 'hexkeys') > 0, flash_done: W => !!W.flashed || won('flash')(W), shift_open: W => size(W, 'repairs') >= 2, shift_done: W => size(W, 'repairs2') >= N.repairs2.length,
-  forum_talk: W => size(W, 'repairs') + size(W, 'repairs2') + size(W, 'builds') > 0, builds_done: W => size(W, 'builds') >= N.builds.length, prince2: step(1), prince3: step(2), prince_done: step(3),
+  forum_talk: W => size(W, 'repairs') + size(W, 'repairs2') + size(W, 'builds') + size(W, 'fixes') > 0, builds_done: W => size(W, 'builds') >= N.builds.length, prince2: step(1), prince3: step(2), prince_done: step(3),
   bsod: won('bsod'), incident: won('sudo'), dimm: won('oc_fail'), dimm_ok: won('oc_ok'), all: won('all'), lavka: W => (W.pcshop?.made || 0) > 0, lavka_prince: W => (W.pcshop?.n || 0) > 0,
 };
 const storyOf = id => (Object.hasOwn(STORY, id) ? STORY[id] : /^rank-\d+$/.test(id) ? W => size(W, 'repairs') >= +id.slice(5) : null);
@@ -906,7 +908,7 @@ const LISTS = ['ach', 'secretAch', 'seasonAch', 'quest', 'paws', 'hexkeys'], MAR
 const THINGS = { mailbox: m => m.tpl, trophies: t => t.title, studioTracks: t => t.t || 'Untitled', cartShelf: x => String(x.c?.n || 'Cartridge'), localPaint: p => p.title, localBook: x => x.text, forumThreads: x => x.text, deskFiles: f => f.name };
 const BESTS = ['localScores', 'arcBest', 'swBest', 'furBest', 'cartBest'];
 const finds = X => [...(X.defrag?.sect?.got || []), ...(X.defrag?.lv || [])];
-const TILL = { repairs: W => W.repairs, repairs2: W => W.repairs2, seasonal: W => W.seasonal, builds: W => W.builds, scopeBench: W => W.scopeBench?.paid, shop: W => W.shop, auctionWon: W => W.auctionWon?.map(x => x.i) };
+const TILL = { repairs: W => W.repairs, repairs2: W => W.repairs2, seasonal: W => W.seasonal, builds: W => W.builds, fixes: W => W.fixes, scopeBench: W => W.scopeBench?.paid, shop: W => W.shop, auctionWon: W => W.auctionWon?.map(x => x.i) };
 
 const minus = (a = [], b = []) => { const rest = [...b]; return a.filter(x => { const i = rest.indexOf(x); if (i >= 0) rest.splice(i, 1); return i < 0; }); };
 function differ(A, W, { over, stay }) {

@@ -1,6 +1,6 @@
 
 export const BPM = 128, BAR = 240 / BPM, BEAT = 60 / BPM, BARS = 48, SONG = BARS * BAR, TOTAL = SONG + 2;
-export const LIMIT = 64 * 1024, FILES = ['demo.js', 'demo-core.js', 'gl.js'], SIZE = 64753;      
+export const LIMIT = 64 * 1024, FILES = ['demo.js', 'demo-core.js', 'gl.js'], SIZE = 65400;      
 
 
 export const SCENES = [

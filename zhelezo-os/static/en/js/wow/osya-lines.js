@@ -42,5 +42,8 @@ export const LINES = {
   tidy: ['Dust. In digital form.', 'Now that’s a title bar.'],
   tea: ['Maintenance break.'],
   away: ['If anything, I’m in the tray.'],
+  duck: ['Full screen. I\'m behind the taskbar, out of the way.', 'I\'m not stuck. I\'m hiding.', 'Gave up my spot. Observing from here.'],      
+  unduck: ['Cleared. Returning to my post.', 'Out from behind the taskbar. Saw nothing. Almost.'],
+  behind: ['Hiding in progress. Move along.', 'You can\'t see me. At all.', 'Need me? Pull me out. With the mouse, gently.'],      
   idle: ['A perfect day to update nothing.', 'Not working? Did you turn it off and on?', 'Everything is under control. Whose, I’m checking.'],
 };

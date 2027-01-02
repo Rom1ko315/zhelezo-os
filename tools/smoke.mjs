@@ -26,6 +26,7 @@ const HELP = `node tools/smoke.mjs [настройки] [действия]
   --hash=<#тип=…>       открыть сайт с этим хешем
   --store=<json>        заранее положить в хранилище: '{"coins":500}' станет zos:coins (fastboot и welcomed уже стоят)
   --size=1440x900       размер окна
+  --dpr=2.5             плотность экрана, то есть масштаб системы (по умолчанию 1, у --mobile 2)
   --mobile              телефон 390x844 с пальцем вместо мыши
   --dark  --reduced     тёмная тема системы; «меньше движения»
   --en                  английская версия (static/en/)
@@ -62,7 +63,7 @@ for (const a of argv) {
   else if (k === 'feature') o.features.push(v);
   else if (k === 'store') Object.assign(o.store, json(k, v));
   else if (k === 'size') o.size = v.split('x').map(Number);
-  else if (k === 'tabs' || k === 'timeout') o[k] = +v;
+  else if (k === 'tabs' || k === 'timeout' || k === 'dpr') o[k] = +v;
   else if (k === 'hash') o.hash = v.startsWith('#') || !v ? v : '#' + v;
   else if (k === 'static') o.static = v;
   else if (['mobile', 'dark', 'reduced', 'en'].includes(k)) o[k] = true;
@@ -249,7 +250,9 @@ class Page {
     if (!p) throw new Error(`не вижу на странице: ${a[0]}`);
     return [...p, ...a.slice(1)];
   }
-  mouse(type, x, y, more) { return this.call('Input.dispatchMouseEvent', { type, x, y, ...more }); }
+  // стол бывает мельче обычного (js/fit.js): сценарий, как и код сайта, считает в пикселях стола, а браузеру нужны видимые
+  async seen(...v) { const k = await this.eval('globalThis.zosFit?.k || 1'); return v.map(n => n * k); }
+  async mouse(type, x, y, more) { [x, y] = await this.seen(x, y); return this.call('Input.dispatchMouseEvent', { type, x, y, ...more }); }
   async move(...a) { const [x, y] = await this.at(a); await this.mouse('mouseMoved', x, y); }
   async click(...a) {
     const [x, y, { button = 'left', count = 1 } = {}] = await this.at(a);
@@ -264,7 +267,7 @@ class Page {
     await this.mouse('mouseReleased', u, v, { button: 'left', clickCount: 1 });
   }
   async tap(...a) {
-    const [x, y] = await this.at(a);
+    const [x, y] = await this.seen(...await this.at(a));
     await this.call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
     await this.call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
@@ -276,7 +279,7 @@ class Page {
   }
   type(text) { return this.call('Input.insertText', { text }); }
   async drop(...a) {
-    const [x, y, list] = await this.at(a);
+    const [x0, y0, list] = await this.at(a), [x, y] = await this.seen(x0, y0);
     const files = [list].flat().map((f, i) => {
       if (typeof f === 'string') return path.resolve(f);
       const dir = path.join(tmp, `drop-${this.n}-${++seq}-${i}`);
@@ -305,7 +308,7 @@ async function newTab(n) {
   await Promise.all(['Runtime.enable', 'Log.enable', 'Page.enable'].map(m => call(m)));
   await call('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
   await call('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await call('Emulation.setDeviceMetricsOverride', { width: o.size[0], height: o.size[1], deviceScaleFactor: o.mobile ? 2 : 1, mobile: !!o.mobile });
+  await call('Emulation.setDeviceMetricsOverride', { width: o.size[0], height: o.size[1], deviceScaleFactor: o.dpr || (o.mobile ? 2 : 1), mobile: !!o.mobile });
   if (o.mobile) await call('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: o.dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: o.reduced ? 'reduce' : 'no-preference' }] });
   if (!n) {

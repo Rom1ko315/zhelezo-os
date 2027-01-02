@@ -215,8 +215,10 @@ const ORDERS = { power: 'Вообще не включается', film: 'Рев�
 const BOARDS = { garland: 'Плата гирлянды', console: 'Плата приставки', gpu: 'Плата видеокарты' };
 let lots = null;                                                   // каталог аукциона нужен только карточке: приходит вместе с ней
 const needLots = () => (lots ? null : import('../../web/auction/catalog.js').then(m => { lots = m.ITEMS; }, e => console.warn('qr: нет каталога аукциона', e)));
+let laptops = null;                                                // и заказы ноутбуков: нет одного из списков — останутся имена из сейва
+const needLaptops = () => (laptops ? null : Promise.all([import('./fix-list.js').then(m => [...m.CASES, ...m.LESSONS]), import('./fix-xray-list.js').then(m => m.PATIENTS), import('./uchpc-core.js').then(m => [m.UCHPC])].map(p => p.catch(() => []))).then(all => { laptops = all.flat(); }));
 const titled = (list, f = 'title') => id => list.find(x => x.id === id)?.[f] || id;
-const TILL = [['Ремонты', { repairs: id => ORDERS[id] || id, repairs2: titled(ORDERS2), seasonal: titled(ORDERS3), builds: titled(BUILDS), scopeBench: id => BOARDS[id] || id }], ['Покупки', { shop: titled(ITEMS, 'name') }], ['Гараж', { auctionWon: id => titled(lots || [], 'name')(id) }]];
+const TILL = [['Ремонты', { repairs: id => ORDERS[id] || id, repairs2: titled(ORDERS2), seasonal: titled(ORDERS3), builds: titled(BUILDS), fixes: id => titled(laptops || [])(id), scopeBench: id => BOARDS[id] || id }], ['Покупки', { shop: titled(ITEMS, 'name') }], ['Гараж', { auctionWon: id => titled(lots || [], 'name')(id) }]];
 const till = part => TILL.map(([label, keys]) => [label, Object.entries(keys).flatMap(([k, name]) => (part[k] || []).map(name))]).filter(([, v]) => v.length).map(([label, v]) => `${label}: ${few(v)}`);
 const FINDS = ['quest', 'paws', 'hexkeys', 'flags', 'finds', 'secretAch', 'seasonAch'];
 function changes(part) {
@@ -257,7 +259,7 @@ async function forgetBackup() {
 // Список, а не просто image/*: без него телефон вправе пережать картинку из «Фото», и от дискеты останется один узор
 const PICTURES = 'image/png,.png,image/jpeg,image/webp,image/*';
 registerApp({
-  id: 'world', title: 'Перенести мир', icon: '🌍', w: 640, h: 680, color: 'mint', noExplore: true,
+  id: 'world', title: 'Перенести мир', icon: '🌍', w: 640, h: 712, color: 'mint', noExplore: true,
   render(body, win, args) {
     const page = h('div', { class: 'wq' });
     body.append(page);
@@ -313,7 +315,7 @@ registerApp({
 
     // ---- карточка: чей мир приехал и что изменится
     function card(c) {
-      Promise.all([needLots(), needDeals()]).then(() => { if (state.view === 'card' && state.of === c) { const y = body.scrollTop; draw(); body.scrollTop = y; } });
+      Promise.all([needLots(), needDeals(), needLaptops()]).then(() => { if (state.view === 'card' && state.of === c) { const y = body.scrollTop; draw(); body.scrollTop = y; } });
       const want = { mode: undefined, work: undefined };
       state = { view: 'card', of: c };
       let note = '';

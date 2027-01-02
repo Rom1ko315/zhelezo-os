@@ -1,11 +1,24 @@
 /* ЖелезоOS 1.8: погода на стекле (js/wow/weather.js) и датчики гостя (js/wow/sense.js) */
 
 /* ------------------------------------------------------------ небо за окнами */
+/* своя погода идёт — новогодние снежинки (season.css) пережидают; в мороз и лепестки не летают */
+#desktop.wx-own #snow,#desktop.wx-cold #petals{visibility:hidden}
+#desktop.wx-own #snow i,#desktop.wx-cold #petals *{animation-play-state:paused}
 .wx-sky{opacity:0; transition:opacity 1.5s}
 .wx-sky.in{opacity:1}
 .wx-sky canvas{position:absolute; inset:0; width:100%; height:100%}
 .wx-sky[data-kind="rain"]{background:linear-gradient(rgba(58,66,120,.34),rgba(58,66,120,.1))}
 .wx-sky[data-kind="storm"]{background:linear-gradient(rgba(30,26,72,.66),rgba(44,40,92,.28) 70%)}
+.wx-sky[data-kind="sleet"]{background:linear-gradient(rgba(66,76,118,.46),rgba(90,104,146,.16))}
+.wx-sky[data-kind="snow"]{background:linear-gradient(rgba(84,104,156,.3),rgba(120,146,196,.08))}
+.wx-sky[data-kind="blizzard"]{background:linear-gradient(rgba(48,56,98,.7),rgba(104,122,168,.48) 70%,rgba(206,222,244,.5))}
+.wx-sky[data-kind="blizzard"] .dk{fill:#8b93b4} .wx-sky[data-kind="blizzard"] .lt{fill:#a9b2cf} .wx-sky[data-kind="blizzard"] .hi{stroke:#e4ebfa}
+.wx-heap{position:absolute; bottom:var(--taskbar-h); transform:translateY(105%); transition:transform 26s cubic-bezier(.2,.7,.4,1)}
+.wx-sky.in .wx-heap{transform:none}
+.wx-heap.wxh1{right:0} .wx-heap.wxh2{left:0}
+.wx-heap svg{display:block; overflow:visible}
+.wx-heap path{fill:#fff; stroke:#2b2140; stroke-width:3; vector-effect:non-scaling-stroke; stroke-linejoin:round}
+.wx-heap .sh{fill:none; stroke:#c3d6ef; stroke-width:4; stroke-linecap:round}
 .wx-cloud{position:absolute; z-index:1; animation:wxDrift 26s ease-in-out infinite alternate}
 .wx-cloud svg{display:block; filter:drop-shadow(5px 6px 0 rgba(20,14,44,.35)); transform:translateY(-130%); transition:transform 1.4s cubic-bezier(.2,1.2,.4,1)}
 .wx-sky.in .wx-cloud svg{transform:none}
@@ -22,7 +35,7 @@
 .wx-sun .rays{transform-origin:100px 100px; animation:wxSpin 60s linear infinite}
 .wx-sun .rays path{fill:#ffab5c} .wx-sun .hi{fill:none; stroke:#fff6c8; stroke-width:7} .wx-sun .face path{fill:none}
 @keyframes wxSpin{to{transform:rotate(360deg)}}
-@media (max-width:700px){ .wx-cloud{zoom:.6} .wx-sun{width:110px; height:110px; right:10px; top:auto; bottom:90px} }
+@media (max-width:700px){ .wx-heap{zoom:.55} .wx-cloud{zoom:.6} .wx-sun{width:110px; height:110px; right:10px; top:auto; bottom:90px} }
 
 /* ------------------------------------------------------------ молния: одна вспышка, гаснет плавно */
 .wx-bolt i{position:absolute; inset:0; background:radial-gradient(ellipse 75% 90% at var(--x) 0,#fff,rgba(214,208,255,.85) 45%,rgba(150,140,240,.55)); opacity:0; animation:wxFlash .75s ease-out}
@@ -33,6 +46,14 @@
 .wx-bolt .out{stroke:#2b2140} .wx-bolt .glow{stroke:#b79dff} .wx-bolt .core{stroke:#fffbe0}
 .wx-bolt.calm i{background:#1b1740; animation:wxCalm 2.1s ease-in-out}
 @keyframes wxCalm{50%{opacity:.34}}
+
+/* ------------------------------------------------------------ порыв метели: белая мгла проносится один раз */
+.wx-gust{overflow:hidden}
+.wx-gust i{position:absolute; top:0; bottom:0; left:0; width:130%; background:linear-gradient(100deg,transparent,rgba(240,247,255,.9) 38%,rgba(222,236,255,.75) 60%,transparent); opacity:var(--p); transform:translateX(105%); animation:wxGust 1.9s ease-in-out}
+@keyframes wxGust{to{transform:translateX(-130%)}}
+.wx-gust b{position:absolute; left:100%; width:calc(var(--s)*2.1); height:var(--s); border-radius:99px; background:#fff; box-shadow:0 0 0 1px rgba(43,33,64,.18); animation:wxFlake 1s linear both}
+@keyframes wxFlake{from{transform:none} to{transform:translate(calc(-115*var(--vw,1vw)),calc(26*var(--vh,1vh)))}}
+.wx-gust.calm i{width:100%; background:#eaf3ff; transform:none; opacity:0; animation:wxCalm 2.5s ease-in-out}
 
 /* ------------------------------------------------------------ стекло, иней, марево */
 .wx-glass canvas,.wx-frost canvas{position:absolute; inset:0; width:100%; height:100%}
@@ -123,5 +144,5 @@
 
 @media (prefers-reduced-motion:reduce){
   .wx-cloud,.wx-sun .rays,.wx-dark,.sn-dim.fresh,.sn-red,.sn-ups .beam,.sn-ups.in,.sn-off .plug,.sn-dust.in canvas{animation:none !important}
-  .wx-cloud svg{transition:none} .sn-red{opacity:.5}
+  .wx-cloud svg,.wx-heap{transition:none} .sn-red{opacity:.5}
 }

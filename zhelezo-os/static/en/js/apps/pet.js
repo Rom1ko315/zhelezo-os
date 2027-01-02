@@ -6,7 +6,8 @@ import { avatarSVG, setFace, setOutfit } from '../avatar.js';
 import { flag, countryName } from '../presence.js';
 import { boltHome, ding } from '../os12.js';
 import { allOpen, tried, tryOn } from '../wow/pass.js';
-import { nySeason, hasGarland, garlandFx, setGarlandFx, GARLAND_FX, daysToNy } from '../season.js';
+import { isCold } from '../wow/sky-core.js';
+import { seasonNow, nySeason, hasGarland, garlandFx, setGarlandFx, GARLAND_FX, daysToNy } from '../season.js';
 import { hasItem, wears, toggleWear } from '../wallet.js';
 import { GOALS, feedsOf, goalHit, nextGoal, myFeeds } from '../goal.js';
 
@@ -47,6 +48,8 @@ export function weatherInfo(code) {
     : c <= 57 ? ['🌦️', 'drizzle', 'rain'] : c <= 67 ? ['🌧️', 'rain', 'rain'] : c <= 77 ? ['❄️', 'snow', 'snow'] : c <= 82 ? ['🌧️', 'showers', 'rain']
       : c <= 86 ? ['🌨️', 'snowfall', 'snow'] : ['⛈️', 'storm', 'rain'];
 }
+
+const skyInfo = w => (w.code >= 95 && isCold(seasonNow(), w.temp) ? ['🌨️', 'blizzard', 'snow'] : weatherInfo(w.code));
 import { sfx } from '../sound.js';
 import { unlock, tally } from '../achievements.js';
 
@@ -95,7 +98,7 @@ function phrases(mood, s) {
   };
   const out = P[mood] || P.ok;
   if (s.weather && (mood === 'ok' || mood === 'bored' || mood === 'happy')) {
-    const [ic, desc] = weatherInfo(s.weather.code), t = Math.round(s.weather.temp);
+    const [ic, desc] = skyInfo(s.weather), t = Math.round(s.weather.temp);
     out.push(`${s.weather.city === 'Helsinki' ? 'Helsinki' : s.weather.city} right now: ${t > 0 ? '+' : ''}${t}°, ${desc} ${ic}. Nice and warm in my rack, though!`,
       t < 0 ? 'Brr, it\'s freezing outside. Good thing servers run warm.' : 'Nice weather outside the data center.');
   }
@@ -214,7 +217,7 @@ registerApp({
       const tod = hr >= 7 && hr < 17 ? 'day' : hr >= 17 && hr < 21 ? 'evening' : 'night';
       room.classList.toggle('evening', tod === 'evening');
       room.classList.toggle('night', tod === 'night');
-      const wi = s.weather ? weatherInfo(s.weather.code) : null;
+      const wi = s.weather ? skyInfo(s.weather) : null;
       sky.textContent = wi && (wi[2] || s.weather.code >= 3) ? wi[0] : tod === 'day' ? '☀️' : tod === 'evening' ? '🌇' : '🌙';
       precip.className = 'precip ' + (wi ? wi[2] : '');
 

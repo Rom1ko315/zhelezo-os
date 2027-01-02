@@ -28,6 +28,7 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 ## Contents
 
 - [At a glance](#at-a-glance)
+- [What's new in 2.3](#whats-new-in-23)
 - [What's new in 2.2](#whats-new-in-22)
 - [What's new in 2.1](#whats-new-in-21)
 - [What's new in 2.0](#whats-new-in-20)
@@ -66,20 +67,42 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 | Programs | 40, with 34 icons on the desktop, and 48 more in the terminal's `apt` |
 | Iron Web sites | 6, plus a secret one |
 | PixelBox-8 cartridges | 5 from the factory, plus your own: a shelf for 8 |
-| Work at the Repair Bench | 6 repairs, 5 night-shift jobs, a seasonal job, a Job of the Day (12 faults), 6 custom builds |
+| Work at the Repair Bench | 6 PC repairs, 7 laptop repairs from a real workshop, 4 laptops to X-ray, 3 lessons for beginners, 5 night-shift jobs, a seasonal job, a Job of the Day (12 faults), 6 custom builds |
 | Quests | 4 |
 | Achievements | 69, plus 3 seasonal ones and an ultra-secret one |
 | Music | 9 chiptune tracks and a hidden one, your own tapes from the Studio, 9 internet radio channels, Claude FM |
-| Letters in IronMail | 43 templates |
-| Forum | 55 threads, 310 posts, 23 characters |
+| Letters in IronMail | 44 templates |
+| Forum | 75 threads, 445 posts, 24 characters |
 | IronChat | 24 contacts, 102 quiz questions |
 | Auction | 76 items in the catalog |
 | Screensavers | 4 |
-| Languages | Russian and English, about 15,400 translated strings |
+| Languages | Russian and English, about 17,400 translated strings |
 | Dependencies | none: no npm, no pip, no build step |
 | Image and sound files | none in the interface: it is drawn in code and all audio is synthesized with WebAudio. The only pictures shipped are two social preview cards and one SVG favicon |
-| Code size | about 42,300 lines of JS in the core and programs (28,500 of them in `js/wow/`, added in 2.0 and 2.1), 6,000 lines in the Iron Web sites, 3,800 lines of CSS, 930 lines of Python |
-| Tests | 582, run by `node --test` |
+| Code size | about 45,500 lines of JS in the core and programs (31,300 of them in `js/wow/`, added since 2.0), 6,200 lines in the Iron Web sites, 4,100 lines of CSS, 930 lines of Python |
+| Tests | 715, run by `node --test` |
+
+## What's new in 2.3
+
+**Laptops have arrived at the Repair Bench, and their repairs are not made up.** The clients and the brands are invented. The course of each repair, the numbers and the causes come from [**Viberepair**](https://github.com/Rom1ko315/viberepair-public#en), the notebook of a real workshop run by the same author. What the notebook does not say, the game does not pass off as fact: every job ends with a card that tells you what was made up.
+
+![A laptop board on the Repair Bench: Server-tan names a point, you hold the probe](docs/screenshots/en-laptop-bench.jpg)
+
+**You are the hands.** Server-tan reads the schematic and names one point at a time; you pick the instrument, measure and do the soldering. Sometimes she is confidently wrong. Those mistakes are real too: a real AI agent made them in the real workshop. Following her never costs you anything.
+
+**Day One.** Never held a probe? Start with three short lessons: two on laptop boards and one on building a PC. One thing blinks at a time, and the answer appears right where you clicked. The faults in the lessons are invented, the techniques are real.
+
+**Seven repairs to start with:** four dead laptops of which three are healthy, a board attacked with a screwdriver, nineteen volts that turn into three, a keyboard that types G when you press R, a laptop that must not be switched on, a screen you can only read with a flashlight, and a four-hour boss fight with a Type-C port. One of them is still unfinished in real life, and the game says so.
+
+**The back of the work order.** When the client leaves, the order flips over: your moves on the left, what really happened on the right, what was never written down, and a link to the real record.
+
+![The card at the end of a job: what you did and how it really went](docs/screenshots/en-not-made-up.jpg)
+
+**X-ray.** Before you buy a used laptop, put it through the scanner: a worn battery, a sticky key, somebody else's asset tag. Server-tan's own laptop can be scanned as well, with the dust and the paste it really has in the game. This is a playable version of [Laptop X-ray Test](https://github.com/Rom1ko315/laptop-xray-test#en), a real tool on a USB stick; the one in the game does not read your computer.
+
+**Straight to a repair.** A link opens the job itself: [nineteen went in, three came out](https://rom1ko315.github.io/zhelezo-os/en/#fix=vhod) · [the Type-C boss](https://rom1ko315.github.io/zhelezo-os/en/#fix=typec).
+
+**Also:** in winter a blizzard comes instead of a thunderstorm, and Ossie hides from the weather under an umbrella, in a monitor box or in a snowdrift. On low screens the whole desktop gets smaller, so program windows fit; the size can be set by hand in the Control Panel.
 
 ## What's new in 2.2
 
@@ -131,7 +154,7 @@ Among the programs are `vim`, `htop`, a small `python3` and the two-panel `mc`:
 
 The ideas came from the Gemini Neon model and the owner picked among them. The code, texts and reviews are by Claude Opus 5.6 and Sonnet 5.6, Claude Fable 5.2 walked the site through a guest's eyes and helped design the shop and Calculator-tan, and Codex and Gemini Neon did independent checks.
 
-**Ossie, the OS herself.** A small 2D figure with a mouse cursor for a cowlick, a floppy slot in her hoodie and a power cord for a tail. She sits on windows, hangs on when you reach for the close button, holds down a minimised window so it doesn't run away, and answers kicks, thunder and floppies. She shares a wardrobe with Server-tan, and dresses for winter by the calendar and the weather outside the data centre. She is drawn in code: about 34 KB compressed, no images, nothing running while the tab is hidden. Off switch in Control Panel. The idea of a figure living on the edge of a window comes from [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles) (MIT); no code or art was taken.
+**Ossie, the OS herself.** A small 2D figure with a mouse cursor for a cowlick, a floppy slot in her hoodie and a power cord for a tail. She sits on windows, hangs on when you reach for the close button, holds down a minimised window so it doesn't run away, and answers kicks, thunder and floppies. She shares a wardrobe with Server-tan, and dresses for winter by the calendar and the weather outside the data centre. She is drawn in code: about 36 KB compressed, plus 5 KB in bad weather, no images, nothing running while the tab is hidden. Off switch in Control Panel. The idea of a figure living on the edge of a window comes from [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles) (MIT); no code or art was taken.
 
 **The three to try first**
 
@@ -371,7 +394,7 @@ The first three load the guest's computer, not the server, and send their result
 
 ### The Repair Bench
 
-Iron Lady's Service Center. The faults are invented, the techniques are real: every job is a scene where you work with your hands instead of picking an answer from a list. The six board jobs and the PC assembly table are drawn in 3D: turn the bench with the mouse, or switch back to the flat view with one button. On a phone the bench is flat.
+Iron Lady's Service Center. On the PC shelf the faults are invented and the techniques are real; on the laptop shelf [the faults are real too](#whats-new-in-23). Every job is a scene where you work with your hands instead of picking an answer from a list. The six board jobs and the PC assembly table are drawn in 3D: turn the bench with the mouse, or switch back to the flat view with one button. On a phone the bench is flat.
 
 ![The Repair Bench](docs/screenshots/en-repair-bench.jpg)
 
@@ -399,6 +422,20 @@ Mistakes don't take the job away, but they can hurt: a reversed capacitor pops, 
 | "Six fans, all exhaust" | D | Check the airflow with a tissue and turn the fans around |
 | "A click, a smell and silence" | B | Find what is shorting the board to the case |
 | "Drilled it for a zip tie" | A | Diagnose a drilled graphics card and write a verdict for the customer |
+
+**The Laptops shelf.** A switch above the job board leads to laptops. Seven repairs from a real workshop's notebook and four laptops for the X-ray; the harder ones unlock as you go.
+
+| Job | Rank | What you will remember |
+|---|---|---|
+| “Four of them, and not a peep” | E | The biggest adapter is not the right one |
+| “A screwdriver was here” | D | Finding what is no longer there |
+| “Nineteen went in, three came out” | C | The best table of values is a healthy board next to it |
+| “I press R, I get G” | C | Predict first, press second |
+| “Don't turn it on, it's wet!” | C | Winning means not switching it on |
+| “Visible by flashlight” | A | A perfect-looking part can be dead |
+| “Turns on for three seconds” | S | Twin chips, a lying adapter board and four plug positions |
+
+Safety rules are built into the bench: it will not let you measure ohms on a live board, power up a wet one or feed a bench supply where it must not go. Still, one board and one reading are not a norm, and none of this is a manual for your laptop.
 
 **Job of the Day.** Every day there is a tower on the bench with one of 12 faults, the same for every guest. Nothing needs fixing: you have to name the guilty part. The diagnostic tools: power it on, listen for beeps, read the POST card and the debug LEDs, look and sniff, paperclip the PSU, swap in a known-good part. The fewer checks you need, the higher the fee, and consecutive days earn a bonus.
 
@@ -622,7 +659,7 @@ A guest's nickname is a hash of a salt and their address, one of 400 combination
 ### The English version
 
 - The Russian files in `static/` are the only source. `static/en/` is built by `tools/i18n.py` and never edited by hand.
-- The dictionaries are in `i18n/en/`: 249 files, about 15,400 strings. In JS the unit of translation is a whole string literal.
+- The dictionaries are in `i18n/en/`: 274 files, about 17,400 strings. In JS the unit of translation is a whole string literal.
 - Where logic depends on the Russian language (keyboard input, plural forms, stored values), `.patch` files adjust the code. A stale patch stops the build.
 - The built English interface contains no Cyrillic. The one deliberate exception is IronBASIC: it also understands Russian keywords, so that Russian cartridges run.
 - `python tools/i18n.py check` verifies that everything is translated, the build is fresh and every built file parses with `node`.
@@ -737,6 +774,7 @@ The first version fits almost entirely into November 2026; the big update came i
 | January 2027 | **2.0 "Magic Smoke".** Eighteen new things on the "What's New" window: the desk monitor, the 3D bench, the oscilloscope, ChipAmp Studio, your own cartridges, IronChat, two sites, floppies with your progress and more. Ossie moved in on the desktop. The Repair Bench and PC building went 3D, with your own shop next to them, and Calculator-tan arrived |
 | January 2027 | **2.1 "Working apt".** The terminal got files, pipes, `sudo`, 47 programs in `apt` and real git with GitHub repositories. A world that moved to another device goes to sleep on the old one |
 | January 2027 | **2.2 "Server-tan's Laptop".** PROGAR and WIRE on real machine code, a 3D laptop you can take apart, clean and repair |
+| January 2027 | **2.3 "Not Made Up".** Laptops on the Repair Bench: seven repairs from a real workshop's notebook, three lessons for beginners, a card with how it really went, the X-ray for used laptops, links that open a repair at once, weather by season |
 
 ## Spoilers
 
@@ -800,7 +838,7 @@ The IronOS code is distributed under the [GNU Affero General Public License, ver
 
 In short: you may run, study, modify and redistribute the code. A modified version has to stay open under the same license, including when it is not handed out but simply run as a website for other people.
 
-**Server-tan (her name, her look, her drawings) is a character of [Rom1ko315](https://github.com/Rom1ko315), created with the help of AI: Claude drew her.** She has a license of her own, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may use her and change her, in commercial work too, as long as you say whose character she is and note your changes. For example: “Server-tan by Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0”. The program code, including the code that shows her, stays under the AGPL. The files with her drawings are listed in [CHARACTER.md](CHARACTER.md).
+**Server-tan (her name, her look, her drawings) is a character of [Rom1ko315](https://github.com/Rom1ko315), created with the help of AI: Claude drew her.** She has a license of her own, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may use her and change her, in commercial work too, as long as you say whose character she is and note your changes. For example: “Server-tan by Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0”. The program code, including the code that shows her, stays under the AGPL. The same author and the same license go for **Ossie** and **Calculator-tan**. The files with all the drawings are listed in [CHARACTER.md](CHARACTER.md).
 
 Third-party material in the repository keeps its own licenses, both compatible with the AGPL:
 
@@ -852,6 +890,7 @@ In English: [power on IronOS][demo-en]
 ## Содержание
 
 - [Коротко в цифрах](#коротко-в-цифрах)
+- [Что нового в 2.3](#что-нового-в-23)
 - [Что нового в 2.2](#что-нового-в-22)
 - [Что нового в 2.1](#что-нового-в-21)
 - [Что нового в 2.0](#что-нового-в-20)
@@ -890,20 +929,42 @@ In English: [power on IronOS][demo-en]
 | Программы | 40, на рабочем столе 34 значка, и ещё 48 в `apt` терминала |
 | Сайты «Железной паутины» | 6 и один секретный |
 | Картриджи приставки ПиксельБокс-8 | 5 заводских и свои: на полке 8 мест |
-| Работа на Верстаке | 6 ремонтов, 5 ночных заказов, сезонный заказ, заказ дня (12 поломок), 6 сборок под заказ |
+| Работа на Верстаке | 6 ремонтов ПК, 7 ремонтов ноутбуков из настоящей мастерской, 4 ноутбука на «Рентген», 3 урока для новичка, 5 ночных заказов, сезонный заказ, заказ дня (12 поломок), 6 сборок под заказ |
 | Квесты | 4 |
 | Достижения | 69, плюс 3 сезонных и одно ультрасекретное |
 | Музыка | 9 чиптюн-треков и один скрытый, свои кассеты из Студии, 9 каналов интернет-радио, Claude FM |
-| Письма в ЖелезоПочте | 43 шаблона |
-| Форум | 55 тем, 310 сообщений, 23 персонажа |
+| Письма в ЖелезоПочте | 44 шаблона |
+| Форум | 75 тем, 445 сообщений, 24 персонажа |
 | Железо-Аська | 24 собеседника, 102 вопроса викторины |
 | Аукцион | 76 вещей в каталоге |
 | Заставки | 4 |
-| Языки | русский и английский, около 15 400 строк перевода |
+| Языки | русский и английский, около 17 400 строк перевода |
 | Зависимости | ноль: ни npm, ни pip, ни сборки |
 | Картинки и звуковые файлы | в интерфейсе ноль: он рисуется кодом, звук синтезируется WebAudio. Из картинок есть только две карточки превью для соцсетей и один SVG-значок сайта |
-| Объём кода | около 42 300 строк JS в ядре и программах (из них 28 500 в `js/wow/`, добавлены в 2.0 и 2.1), 6 000 строк в сайтах «паутины», 3 800 строк CSS, 930 строк Python |
-| Тесты | 582, запускаются `node --test` |
+| Объём кода | около 45 500 строк JS в ядре и программах (из них 31 300 в `js/wow/`, добавлены начиная с 2.0), 6 200 строк в сайтах «паутины», 4 100 строк CSS, 930 строк Python |
+| Тесты | 715, запускаются `node --test` |
+
+## Что нового в 2.3
+
+**На Верстак принесли ноутбуки, и их ремонты не придуманы.** Выдуманы клиенты и марки. Ход ремонта, числа и причины взяты из [**Viberepair**](https://github.com/Rom1ko315/viberepair-public#ru), тетради настоящей мастерской того же автора. Чего в тетради нет, того игра не выдаёт за правду: в конце каждого заказа карточка, где сказано, что додумано.
+
+![Плата ноутбука на Верстаке: Сервер-тян называет точку, щуп в твоих руках](docs/screenshots/ru-laptop-bench.jpg)
+
+**Руки твои.** Сервер-тян читает схему и называет по одной точке, а ты берёшь прибор, меряешь и паяешь. Иногда она уверенно ошибается. Эти ошибки тоже настоящие: их сделал настоящий ИИ-агент в настоящей мастерской. Послушаться её ничего не стоит.
+
+**«Первый день».** Ни разу не держал щуп? Начни с трёх коротких уроков: два на платах ноутбуков и один про сборку ПК. Мигает всегда что-то одно, а ответ появляется там, куда нажал. Поломки в уроках выдуманы, приёмы настоящие.
+
+**Для начала семь ремонтов:** четыре мёртвых ноутбука, из которых три здоровы, плата после отвёртки, девятнадцать вольт, которые превращаются в три, клавиатура, где жмёшь R, а выходит G, ноутбук, который нельзя включать, экран, который видно только с фонариком, и босс: четыре часа с гнездом Type-C. Один из ремонтов и в жизни ещё не закончен, и игра говорит об этом прямо.
+
+**Оборот наряда.** Клиент уходит, и наряд переворачивается: слева твой ход, справа как было на самом деле, ниже то, чего так и не записали, и ссылка на настоящую запись.
+
+![Карточка в конце заказа: твой ход и как было на самом деле](docs/screenshots/ru-not-made-up.jpg)
+
+**«Рентген».** Прежде чем брать ноутбук с рук, его можно просветить: усталая батарея, залипшая клавиша, метка чужой фирмы. Просветить можно и ноутбук Сервер-тян, с той пылью и пастой, что у него сейчас в игре. Это игровая версия [Laptop X-ray Test](https://github.com/Rom1ko315/laptop-xray-test#ru), настоящей программы на флешке; та, что в игре, твой компьютер не читает.
+
+**Сразу к ремонту.** Ссылка открывает сам заказ: [зашло девятнадцать, дошло три](https://rom1ko315.github.io/zhelezo-os/#fix=vhod) · [босс с Type-C](https://rom1ko315.github.io/zhelezo-os/#fix=typec).
+
+**Ещё:** зимой вместо грозы приходит метель, а Ося прячется от непогоды под зонтик, в коробку из-под монитора или в сугроб. На невысоком экране весь стол сам становится мельче, чтобы окна программ помещались; размер можно выбрать и вручную в Панели управления.
 
 ## Что нового в 2.2
 
@@ -955,7 +1016,7 @@ In English: [power on IronOS][demo-en]
 
 Идеи предложила модель Gemini Neon, отбирал владелец. Код, тексты и ревью — Claude Opus 5.6 и Sonnet 5.6, Claude Fable 5.2 прошёл по сайту глазами гостя и помог придумать лавку и Калькулятор-тян, независимые проверки — Codex и Gemini Neon.
 
-**Ося, сама ОС.** Маленькая 2D-фигурка: вихор в виде курсора, щель дисковода на худи, хвост-шнур с вилкой. Сидит на окнах, вцепляется, когда тянешься к крестику, придерживает свёрнутое окно, чтобы не убежало, и отвечает на пинки, грозу и дискеты. Гардероб у неё общий с Сервер-тян, а зимнее она надевает по календарю и погоде за окном дата-центра. Нарисована кодом: около 34 КБ в сжатом виде, без картинок, в скрытой вкладке не делает ничего. Выключается в Панели управления. Идея фигурки, живущей на краю окна, — из [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles) (MIT); код и рисунки не брались.
+**Ося, сама ОС.** Маленькая 2D-фигурка: вихор в виде курсора, щель дисковода на худи, хвост-шнур с вилкой. Сидит на окнах, вцепляется, когда тянешься к крестику, придерживает свёрнутое окно, чтобы не убежало, и отвечает на пинки, грозу и дискеты. Гардероб у неё общий с Сервер-тян, а зимнее она надевает по календарю и погоде за окном дата-центра. Нарисована кодом: около 36 КБ в сжатом виде и ещё 5 КБ в непогоду, без картинок, в скрытой вкладке не делает ничего. Выключается в Панели управления. Идея фигурки, живущей на краю окна, — из [AngelOS-Dotfiles](https://github.com/MixaDoDs/AngelOS-Dotfiles) (MIT); код и рисунки не брались.
 
 **С этих трёх стоит начать**
 
@@ -1195,7 +1256,7 @@ In English: [power on IronOS][demo-en]
 
 ### Верстак ремонтника
 
-Сервисный центр «У Железячницы». Поломки выдуманы, приёмы настоящие: за каждым заказом стоит сцена, в которой работаешь руками, а не выбираешь ответ из списка. Шесть заказов с доски и стол для сборки ПК нарисованы в объёме: стенд вращается мышью, одна кнопка возвращает плоский вид. На телефоне верстак плоский.
+Сервисный центр «У Железячницы». На полке ПК поломки выдуманы, приёмы настоящие, а на полке ноутбуков [и поломки настоящие](#что-нового-в-23). За каждым заказом стоит сцена, в которой работаешь руками, а не выбираешь ответ из списка. Шесть заказов с доски и стол для сборки ПК нарисованы в объёме: стенд вращается мышью, одна кнопка возвращает плоский вид. На телефоне верстак плоский.
 
 ![Верстак ремонтника](docs/screenshots/ru-repair-bench.jpg)
 
@@ -1223,6 +1284,20 @@ In English: [power on IronOS][demo-en]
 | «Шесть вентиляторов, все на выдув» | D | Проверяешь поток салфеткой и разворачиваешь вентиляторы |
 | «Щелчок, запах и тишина» | B | Ищешь, что замыкает плату на корпус |
 | «Просверлил под стяжку» | A | Диагностика просверленной видеокарты и заключение для клиента |
+
+**Полка «Ноутбуки».** Переключатель над доской заказов ведёт к ноутбукам. Там семь ремонтов из тетради настоящей мастерской и четыре ноутбука на «Рентген»; сложные открываются по ходу дела.
+
+| Заказ | Ранг | Что запомнится |
+|---|---|---|
+| «Четыре штуки, и все молчат» | E | Самый большой блок ещё не подходящий |
+| «Прошлись отвёрткой» | D | Найти то, чего уже нет |
+| «Зашло девятнадцать, дошло три» | C | Лучшая таблица — живая плата рядом |
+| «Жму R — выходит G» | C | Сначала предсказать, потом нажать |
+| «Не включай, он мокрый!» | C | Победа — это не включить |
+| «С фонариком видно» | A | Идеальная на вид деталь бывает мёртвой |
+| «Включается на три секунды» | S | Микросхемы-двойники, врущая платка и четыре положения вилки |
+
+Правила безопасности встроены в сам Верстак: он не даст мерить омы под напряжением, включить мокрую плату или подать лабораторный блок туда, куда нельзя. И всё же одна плата и один замер — не норма, а игра — не инструкция к твоему ноутбуку.
 
 **Заказ дня.** Каждый день на стенде системник с одной из 12 поломок, одинаковой у всех гостей. Чинить не нужно: надо назвать виновную деталь. Инструменты диагностики: включить, послушать писк спикера, посмотреть POST-карту и огоньки платы, осмотреть и понюхать, замкнуть блок питания скрепкой, подставить заведомо исправную деталь. Чем меньше проверок, тем выше гонорар; за дни подряд идёт надбавка.
 
@@ -1446,7 +1521,7 @@ In English: [power on IronOS][demo-en]
 ### Английская версия
 
 - Русские файлы в `static/` — единственный исходник. `static/en/` собирается скриптом `tools/i18n.py` и руками не правится.
-- Словари в `i18n/en/`: 249 файлов, около 15 400 строк. Единица перевода в JS — строковый литерал целиком.
+- Словари в `i18n/en/`: 274 файла, около 17 400 строк. Единица перевода в JS — строковый литерал целиком.
 - Там, где логика завязана на русский язык (ввод с клавиатуры, склонения, значения в хранилище), применяются правки из `.patch`-файлов. Устаревшая правка останавливает сборку.
 - В английском интерфейсе кириллицы нет. Намеренное исключение одно: ЖелезоБейсик понимает и русские слова, чтобы русские картриджи запускались.
 - `python tools/i18n.py check` проверяет, что всё переведено, сборка свежая и каждый собранный файл разбирается `node`.
@@ -1561,6 +1636,7 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 | Январь 2027 | **2.0 «Волшебный дым».** Восемнадцать новинок на витрине «Новинки»: монитор на столе, 3D-стенд, осциллограф, ЧипАмп Студия, свои картриджи, Аська, два сайта, дискеты с прогрессом и другое. На рабочем столе поселилась Ося. Верстак и сборка ПК переехали в 3D, рядом открылась своя лавка, появилась Калькулятор-тян |
 | Январь 2027 | **2.1 «Рабочий apt».** В терминале появились файлы, конвейеры, `sudo`, 47 программ в `apt` и настоящий git с репозиториями GitHub. Мир, переехавший на другое устройство, на старом засыпает |
 | Январь 2027 | **2.2 «Ноутбук Сервер-тян».** PROGAR и WIRE на настоящем машинном коде, ноутбук в объёме, который можно разобрать, почистить и починить |
+| Январь 2027 | **2.3 «Не придумано».** Ноутбуки на Верстаке: семь ремонтов из тетради настоящей мастерской, три урока для новичка, карточка «как было на самом деле», «Рентген» для ноутбуков с рук, ссылки сразу на ремонт, погода по сезону |
 
 ## Спойлеры
 
@@ -1624,7 +1700,7 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 
 Коротко: код можно запускать, изучать, изменять и распространять. Изменённая версия должна оставаться открытой под той же лицензией, в том числе если её не раздают, а просто держат как сайт для других людей.
 
-**Сервер-тян (имя, внешность, рисунки) — персонаж [Rom1ko315](https://github.com/Rom1ko315), создана с помощью ИИ: её нарисовал Claude.** У неё своя лицензия, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ru): её можно брать и переделывать, в том числе для коммерческих работ, если указать, чей это персонаж, и отметить свои изменения. Например: «Сервер-тян, автор Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0». Программный код, в том числе тот, что её показывает, остаётся под AGPL. Файлы с её рисунками перечислены в [CHARACTER.md](CHARACTER.md).
+**Сервер-тян (имя, внешность, рисунки) — персонаж [Rom1ko315](https://github.com/Rom1ko315), создана с помощью ИИ: её нарисовал Claude.** У неё своя лицензия, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ru): её можно брать и переделывать, в том числе для коммерческих работ, если указать, чей это персонаж, и отметить свои изменения. Например: «Сервер-тян, автор Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0». Программный код, в том числе тот, что её показывает, остаётся под AGPL. Автор и лицензия **Оси** и **Калькулятор-тян** те же. Файлы со всеми рисунками перечислены в [CHARACTER.md](CHARACTER.md).
 
 Сторонние материалы в репозитории сохраняют свои лицензии, обе совместимы с AGPL:
 

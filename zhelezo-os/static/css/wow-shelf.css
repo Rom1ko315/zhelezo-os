@@ -1,0 +1,31 @@
+/* Верстак: полка «Ноутбуки» на доске заказов */
+/* переключатель мастерских: две большие корешка папки, всегда на виду, даже если доску прокрутили */
+.ws-board>.fxs-top{position:sticky; top:-10px; z-index:3; margin:-10px -10px 3px; padding:8px 10px 0; background:var(--paper-3,var(--paper-2)); border-bottom:3px solid var(--line)}
+.ws-board:has(>.fxs-top){scroll-padding-top:92px} .fxs-tabs{display:grid; grid-template-columns:1fr 1fr; gap:6px; align-items:end}
+.fxs-tabs .fxs-tab{--c:var(--ghost); min-width:0; min-height:62px; margin:0; padding:6px 4px 5px; display:grid; justify-items:center; align-content:center; gap:1px; border-width:3px; border-bottom:0; border-radius:12px 12px 0 0; box-shadow:none; transform:none; line-height:1.15; white-space:normal}
+.fxs-tab .fxs-ico{font-size:1.35rem; line-height:1.1} .fxs-tab b{display:block; font-size:.92rem; font-weight:800} .fxs-tab small{display:block; font-size:.68rem; font-weight:600; opacity:.85}
+.fxs-tabs .fxs-tab[aria-pressed="true"]{--c:var(--lemon); min-height:70px; margin-bottom:-3px; padding-bottom:8px; cursor:default} .fxs-tabs .fxs-tab[aria-pressed="false"]:hover{--c:var(--sky)}
+/* первый заход: стрелки на обе вкладки */
+.fxs-tour{margin-top:11px; display:grid; grid-template-columns:1fr 1fr; justify-items:center; gap:6px; padding:0 10px 10px; border:3px solid #ff2f7a; border-radius:12px; background:#ffe27a; color:#2b2140; font-size:.84rem; line-height:1.35}
+.fxs-tour i{width:0; height:0; margin-top:-17px; border:13px solid transparent; border-top:0; border-bottom:17px solid #ff2f7a; animation:fxsUp .6s ease-in-out infinite alternate} .fxs-tour p{grid-column:1/-1; margin:0} .fxs-tour .btn{grid-column:1/-1}
+@keyframes fxsUp{to{transform:translateY(-4px)}}
+.ws-board .fxs-tab.tip-blink{outline-offset:-4px; box-shadow:inset 0 0 0 6px rgba(255,226,122,.9) !important; animation:tipBlinkIn .55s ease-in-out infinite alternate !important}
+@media (prefers-reduced-motion:reduce){ .fxs-tour i,.ws-board .fxs-tab.tip-blink{animation:none !important} }
+.fxs-note{margin:0; padding:8px 10px; border:2px solid var(--line); border-radius:10px; background:var(--lemon); color:var(--on-accent); font-weight:700; font-size:.86rem; line-height:1.35}
+.fxs-stamp{display:inline-block; margin-top:4px; padding:0 7px; border:2px solid currentColor; border-radius:6px; font-size:.68rem; font-weight:800; line-height:1.5; transform:rotate(-2deg); opacity:.85}
+.ws-stage>.fxs-wait,.fxs-wait{display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:10px; max-width:420px; margin:0 auto; padding:18px; text-align:center; background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:14px; box-shadow:3px 3px 0 var(--shadow)}
+.fxs-wait p{margin:0; line-height:1.4} .ws-board .fxs-wait{box-shadow:none; border-width:2px; padding:12px}
+.fxs-done{max-width:640px; flex:none; grid-template-columns:minmax(0,1fr)} .fxs-done .btn{white-space:normal; max-width:100%} .fxs-real{width:100%; min-width:0; display:grid; gap:8px; justify-items:center}
+/* реплика не сжимается никогда и нигде на Верстаке: иначе нижняя строка вылезает из рамки */
+.ws-bench>.ws-say{flex-shrink:0}
+/* Ответ прибора — над платой и всегда на виду: внизу он закрывал выключатели и кнопки. Место под две строки, чтобы плата не прыгала */
+.ws.fxs>.ws-bench>.ws-say{order:1; flex:none; position:sticky; top:0; z-index:4; min-height:4.05em; display:flex; align-items:center}
+/* прокрутка к месту или кнопке останавливается ниже этой строки, а не под ней */
+.ws.fxs>.ws-bench{scroll-padding:92px 0 14px}
+.ws.fxs>.ws-bench>.ws-stage{order:2; flex:none} .ws.fxs>.ws-bench>.ws-bar{order:3; flex:none}
+.ws.fxs .ws-quote{padding:6px 12px} .ws.fxs .ws-quote p{font-size:.88rem; line-height:1.35} .ws.fxs .ws-client{flex:none}
+/* объёмный вид сдвигает жалобу клиента под кнопку, а на экране итога ей место по центру */
+.ws.b3 .fxs-done .ws-client{margin-right:0; max-width:none} .ws.b3 .fxs-done .ws-bar{justify-content:center; margin:0}
+/* у ноутбука своя плата на весь стол: крутить объёмный верстак под ней незачем */
+.ws.b3.fxs>.b3-zoom,.ws.fxs>.b3-swap{display:none} .ws.fxs .ws-client{margin-right:0}
+.fxs-learn{width:100%; padding:9px 12px; text-align:left; border:2px dashed var(--line); border-radius:10px; background:var(--paper-2)} .fxs-learn ul{margin:5px 0 0; padding:0; list-style:none; display:grid; gap:5px; line-height:1.35; font-size:.92rem} .fxs-learn li{padding-left:24px; position:relative} .fxs-learn li::before{content:"✔"; position:absolute; left:3px; font-weight:900; color:var(--ok)}

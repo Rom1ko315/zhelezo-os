@@ -66,6 +66,7 @@
 {"ru": "Закрытый наряд", "en": "Closed work order"},
 {"ru": "Наряд с инеем", "en": "Frosty work order"},
 {"ru": "Сданная сборка", "en": "Delivered build"},
+{"ru": "Наряд на ноутбук", "en": "Laptop work order"},
 {"ru": "Заметки сборщика", "en": "Builder's notes"},
 {"ru": "Недособранный компьютер", "en": "Half-built PC"},
 {"ru": "Пометка мастера", "en": "Tech's mark"},

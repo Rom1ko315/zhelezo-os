@@ -307,6 +307,14 @@ export const TPL = {
       '👢 You can kick the case now. I\'m against it. But there\'s a button.',
       '💾 And save me to a floppy, please. Browsers are forgetful. I\'m not.', 'Yours, Server-tan 🌸'],
     acts: () => [{ label: '🎁 See What\'s New', c: 'lemon', run: () => open('novinki') }, { label: '💾 To a floppy', c: 'sky', run: () => bus.emit('disk:write', { type: 'save' }) }] },
+  news23: { ...SAMA,
+    subj: () => 'A new shelf at the Bench: laptops',
+    body: () => [`Hi, ${me()}!`,
+      'People have been bringing us laptops for ages, and there was no shelf for them. Now there is. There\'s a switch at the top of the job board: PCs on the left, laptops on the right.',
+      'You\'ll be working as a pair with Server-tan: she says where the probe goes, the hands are yours. The customers are made up. The faults, the readings and the dead ends are not: they come from the log of one real repair shop. What didn\'t work out is in there too. Especially what didn\'t work out.',
+      'You can take the log home and read it right in the terminal: apt install git, then git clone Rom1ko315/viberepair-public. The best part is in the docs folder.',
+      'And don\'t measure resistance on a live board. Not even a made-up customer\'s.', '— Iron Lady-sama'],
+    acts: () => [{ label: '💻 To the laptops', c: 'peach', run: () => open('workshop', { shelf: 'laptops' }) }, { label: '⌨️ Open Terminal', c: 'grape', run: () => open('terminal') }] },
   builds_done: { ...SAMA,
     subj: () => 'Six builds, zero returns',
     body: () => [`${me()}, I've been through the invoices. All six customers picked up their PCs and never came back. In our line of work, "never came back" is the highest praise there is.`,
@@ -441,10 +449,13 @@ export const TPL = {
 };
 
 
-const SCHEDULE = [['quest', 80], ['news20', 130], ['cats_lost', 170], ['spam_ram', 240], ['news12', 330], ['bios', 420], ['news13', 540], ['news14', 640], ['spam_fps', 720], ['news15', 800], ['news16', 900], ['spam_prince', 1200], ['spam_prize', 1800]];
+const SCHEDULE = [['quest', 80], ['news20', 130], ['cats_lost', 170], ['spam_ram', 240], ['news12', 330], ['bios', 420], ['news13', 540], ['news14', 640], ['spam_fps', 720], ['news15', 800], ['news16', 900], ['news23', 960], ['spam_prince', 1200], ['spam_prize', 1800]];
 
 
-const ready = tpl => tpl !== 'news15' || apiLevel() >= 3;
+
+const some = k => { const v = store.get(k, []); return Array.isArray(v) && v.length > 0; };
+const benchGuest = () => [store.get('opened', [])].flat().includes('workshop') || some('repairs') || some('repairs2') || some('seasonal') || some('builds') || some('fixes') || store.get('daily', null)?.total > 0;
+const ready = tpl => (tpl === 'news15' ? apiLevel() >= 3 : tpl !== 'news23' || benchGuest());
 
 const ON_ACH = { bsod: 'bsod', sudo: 'incident', oc_fail: 'dimm', oc_ok: 'dimm_ok', feed10: 'thanks', quest: 'quest_done', all: 'all', paws: 'barsik', flash: 'flash_done' };
 
@@ -541,10 +552,11 @@ export function initMail() {
   
   const gossip = () => later(() => { if (!deliver('forum_talk')) toast({ icon: '💬', title: 'New thread on the forum', text: 'Looks like they\'re talking about your repair work again.', ms: 5200 }); }, 14000);
   bus.on('repairs', gossip); bus.on('repairs2', gossip); bus.on('builds', gossip);
+  bus.on('fixtalk', gossip);                                 
   
   bus.on('builds', got => { if (got.length >= BUILD_IDS.length) later(() => deliver('builds_done'), 5000); });
   if (buildsDone().length >= BUILD_IDS.length) deliver('builds_done', {}, 'builds_done', true);
-  if (repairsDone().length) later(() => deliver('forum_talk'), 50000);
+  if (repairsDone().length || some('fixes')) later(() => deliver('forum_talk'), 50000);
   
   const princeMail = n => {
     if (n >= 1) later(() => deliver('prince2'), 5000);

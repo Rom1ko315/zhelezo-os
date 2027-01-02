@@ -190,7 +190,7 @@
 {"ru": "Обои: ${args[0]}", "en": "Wallpaper: ${args[0]}"},
 {"ru": "Язык", "en": "Language"},
 {"ru": "Экран", "en": "Screen"},
-{"ru": "${screen.width}×${screen.height}, плотность ${devicePixelRatio}", "en": "${screen.width}×${screen.height}, pixel density ${devicePixelRatio}"},
+{"ru": "${screen.width}×${screen.height}, плотность ${globalThis.zosFit?.real.dpr || devicePixelRatio}", "en": "${0}×${1}, pixel density ${2}"},
 {"ru": "Окно", "en": "Window"},
 {"ru": "Потоков", "en": "Threads"},
 {"ru": "Часовой пояс", "en": "Time zone"},

@@ -20,9 +20,9 @@ const FILES = [...walk('js'), ...walk('web')].filter(f => !['js/world-boot.js', 
 // Ключ собран не из буквального имени: машина его не узнает, поэтому он расписан здесь. Новое такое место тест не пропустит
 const COMPUTED = {
   'js/achievements.js': { "'tally:' + key": ['tally:feed', 'tally:oracle'] }, 'js/deskfiles.js': { "'deskText:' + id": ['deskText:x'] }, 'js/wow/sense.js': { "'deskText:' + id": ['deskText:x'] },
-  'js/apps/misc.js': { 'key(f)': ['doc:readme.txt'], 'key(file)': ['doc:readme.txt'] }, 'js/mailbox.js': { seenKey: ['lastSeen', 'lastSeenLocal'] },
+  'js/apps/misc.js': { 'key(f)': ['doc:readme.txt'], 'key(file)': ['doc:readme.txt'] }, 'js/mailbox.js': { seenKey: ['lastSeen', 'lastSeenLocal'], k: ['repairs', 'repairs2', 'seasonal', 'builds', 'fixes'] },
   'js/local.js': { key: ['localBook', 'localPaint'], '[KEY]': ['world'], '...own': ['localBook', 'localPaint'] }, 'js/builds.js': { k: ['builds', 'buildNotes', 'buildDrafts'] }, 'js/os12.js': { key: ['paws', 'hexkeys'] }, 'js/util.js': { k: [] },
-  'js/apps/workshop.js': { '[key]': ['repairs', 'repairs2', 'seasonal', 'builds'], '...more?.(first)': ['buildExact'] },
+  'js/apps/workshop.js': { '[key]': ['repairs', 'repairs2', 'seasonal', 'builds', 'fixes'], '...more?.(first)': ['buildExact'] },
   'js/wow/icq.js': { k: ['icq:room', 'icq:pm', 'icq:new'] },
   'web/shop/main.js': { k: ['coins', 'shop', 'nick', 'haggle', 'prince', 'spent'] },
   'web/narod/main.js': { k: [] }, 'web/boltik/main.js': { k: [] }, 'web/forum/main.js': { k: [] },
@@ -918,7 +918,7 @@ test('имя, дописанное в словарь без нового клю�
 });
 // Отпечаток формата каждого поколения: словари, слоты, байты эталонных ядер и поля файла. Формат вырос (имя, слот, флаг, поле, кусок) — отпечаток другой,
 // и тогда поднимай SCHEMA на единицу и ДОПИШИ строку. Править строку уже выпущенного поколения нельзя: старая страница примет новый файл за свой
-const SHAPES = { 1: '1romwu908e5rk5', 2: '0uns6w11gn9yjf', 3: '0ne7bwv0jisctj', 4: '1etuz4c0oos9t4', 5: '13aqc43002kmr7' };
+const SHAPES = { 1: '1romwu908e5rk5', 2: '0uns6w11gn9yjf', 3: '0ne7bwv0jisctj', 4: '1etuz4c0oos9t4', 5: '13aqc43002kmr7', 6: '0sy548m1bdvgtu' };
 const shapeOf = X => X.hash(X.canon([X.N, X.PC, gold.cores.map(g => Buffer.from(X.encodeCore({ ...g.world }, 1e6).bytes).toString('hex')), X.packFull(gold.disk.full), X.packFull({ ...gold.cores.at(-1).world })]));
 test('формат вырос — поколение обязано вырасти', async () => {
   assert.equal(shapeOf(S), SHAPES[S.SCHEMA], `формат изменился, а поколение прежнее (${S.SCHEMA}). Подними SCHEMA в save-core.js и допиши сюда ${S.SCHEMA + 1}: '${shapeOf(S)}'`);
@@ -933,6 +933,33 @@ test('лавка едет вместе с кассой: чужая касса н
   // там претензию закрыли и получили 15
   const claim = { id: 1, w: 'hot', i: shelf[0].i, p: 210, g: 10, f: 2, t: 50, d: 60, c: 'oc' }, A = S.clean({ nick: 'я', coins: 300, pcshop: { ...base, shelf: [], back: [claim] } }), a = { W: A, kin: S.mark(S.kinHere(null, 'e', newId), A) }, done = S.decodeCore(E6(S, S.clean({ nick: 'я', coins: 315, pcshop: { ...base, shelf: [] } })), NOW);
   for (const mode of ['replace', 'merge']) { const r = S.plan(a, done, { mode, work: 'there' }); assert.deepEqual([r.W.coins, r.W.pcshop.back || []], [315, []], mode); }
+});
+test('ноутбуки: дискета поколения 5 о них не знает — закрытые не стираются и касса от этого «беднее» не становится', () => {
+  const five = d => [S.decodeCore(swapChunk(d.core, 0, x => [...x.slice(0, -1), 5]), NOW), S.readFull(JSON.parse(JSON.stringify({ ...d.full, gen: 5 })), NOW)];
+  const W = S.clean({ nick: 'я', coins: 90, repairs: ['power'], fixes: ['vhod', 'xself'] }), me = { W, kin: S.mark(S.kinHere(null, 'e', newId), W) }, O = S.clean({ nick: 'старый', coins: 7, repairs: ['film'] });
+  for (const d of five({ core: E6(S, O), full: S.packFull(snap(at(O))) })) {
+    assert.deepEqual([d.gen, d.extra, d.torn, d.W.fixes], [5, false, '', undefined]);
+    for (const mode of ['replace', 'newer', 'empty', 'merge', 'fold', 'older']) for (const work of ['here', 'there']) {
+      const p = S.plan(me, d, { mode, work }), raw = S.toRaw({}, W, p, { sec }); assert.deepEqual([p.W.fixes, raw['zos:fixes']], [['vhod', 'xself'], '["vhod","xself"]'], mode + work);
+      assert.ok(!p.diff.work?.gone.fixes, mode); if (mode === 'replace') assert.deepEqual([p.W.coins, p.W.repairs], [7, ['film']]);
+    }
+  }
+  // потомок поколения 5: ушёл вперёд на старой странице и о ноутбуках молчит. Молчание — не пропажа, вопросов нет
+  const next = S.clean({ ...W, coins: 120, repairs: ['power', 'film'], fixes: undefined }), kid = { W: next, kin: S.mark({ ...me.kin, d: newId() }, next), id: 'kid', at: T0 };
+  for (const d of five({ core: S.encodeCore(kid, 1e6).bytes, full: S.packFull(kid) })) { const p = S.plan(me, d); assert.deepEqual([p.rel, p.ask, p.doubt, p.work, p.W.coins, p.W.fixes], ['newer', false, false, 'there', 120, ['vhod', 'xself']]); }
+  // а в поколении 6 пропавший ремонт — повод спросить, как и обычный
+  const d6 = S.readFull(JSON.parse(JSON.stringify(S.packFull(kid))), NOW), p6 = S.plan(me, d6); assert.deepEqual([p6.doubt, p6.ask], [true, true]);
+});
+test('ноутбуки: незнакомые имена переживают и файл, и ядро; при встрече миров список едет с кассой, как ремонты', () => {
+  const ids = ['vhod', 'zavtra', 'x2099', ...Array.from({ length: 300 }, (_, i) => 'n' + i)], h = at(S.clean({ coins: 40, fixes: ids }));
+  for (const d of [file(h), photo(h, 1e6), S.decodeCore(S.encodeCore(snap(h), S.coreFloor(snap(h))).bytes, NOW)]) { assert.deepEqual([d.W.fixes, d.extra, d.torn, d.gen], [ids, false, '', S.SCHEMA]); assert.deepEqual(S.plan(at({ ach: ['boot'] }), d).W.fixes, ids); }
+  assert.equal(S.packFull(snap(h)).odd, undefined, 'своего словаря у них нет, и странными они не бывают');
+  assert.deepEqual(S.clean({ fixes: Array.from({ length: 600 }, (_, i) => 'n' + i) }).fixes.length, 500); assert.equal(S.clean({ fixes: 'vhod' }).fixes, undefined); assert.deepEqual(S.clean({ fixes: ['vhod', 'vhod', 5, '<b>', null] }).fixes, ['vhod']);
+  const A = at(S.clean({ coins: 10, fixes: ['vhod'], repairs: ['power'] })), B = at(S.clean({ coins: 20, fixes: ['klav'], repairs: ['film'] }));
+  for (const d of [file(B), photo(B)]) for (const [work, mine] of [['here', A.W], ['there', B.W]]) { const p = merge(A, d, work); assert.equal(p.clash, true); eq([p.W.coins, p.W.fixes, p.W.repairs], [mine.coins, mine.fixes, mine.repairs], work); eq(p.diff.work && [p.diff.work.add.fixes, p.diff.work.gone.fixes, p.diff.work.to.repairs], work === 'here' ? null : [['klav'], ['vhod'], 2]); }
+  // закрыт только ноутбук: мир не пуст, и касса в нём есть
+  assert.equal(S.isFresh(S.clean({ fixes: ['vhod'] })), false); assert.equal(S.workEmpty(S.clean({ fixes: ['vhod'] })), false);
+  assert.equal(S.isPlay([['zos:fixes', '[]', '["vhod"]'], ['zos:coins', '1', '41']]), true);
 });
 test('терминал двух миров складывается: файлы по путям, настройки по именам, пакеты вместе', () => {
   const mk = (W, d, n) => { const w = S.clean(W); return { W: w, kin: S.mark(S.kinHere(null, 'e' + n, newId), w), id: d, at: NOW }; };

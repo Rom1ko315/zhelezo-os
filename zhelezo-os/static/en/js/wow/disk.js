@@ -256,7 +256,7 @@ onHash('disk', async payload => { const box = await unpackDisk(fromBase64url(pay
 
 const FORMAT = ['Formatting… 1%… 2%… Kidding. Your file is safe, I never meant it.', 'Formatted zero bytes out of zero. Speed record!', 'Nope. Someone\'s thesis could be on there.'];
 registerApp({
-  id: 'disk', title: 'Drive A:', icon: '💾', w: 780, h: 680, color: 'sky', noExplore: true,
+  id: 'disk', title: 'Drive A:', icon: '💾', w: 780, h: 756, color: 'sky', noExplore: true,
   render(body, win, args) {
     let run = 0, view = 'home', color = COLORS.some(c => c[0] === store.get('diskColor')) ? store.get('diskColor') : COLORS[1][0];
     const led = h('i', { class: 'wd-led' }), slot = h('div', { class: 'wd-slot' }), line = h('div', { class: 'wd-line', role: 'status', 'aria-live': 'polite' });

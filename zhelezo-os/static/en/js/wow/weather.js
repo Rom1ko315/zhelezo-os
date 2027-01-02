@@ -8,6 +8,8 @@
 
 
 
+
+
 import { $, $$, h, bus, store, settings, clamp, pick, toast, reducedMotion } from '../util.js';
 import { live } from '../api.js';
 import { open, openWindows } from '../wm.js';
@@ -15,49 +17,67 @@ import { audio, tone, noise, isMuted } from '../sound.js';
 import { needCss } from '../extra.js';
 import { layer, loop, onSettings, refreshSettings, fieldset, toggleRow, buttonRow, addCommand } from './kit.js';
 import { rngOf, skyOf, front, nextStrike, bolt, rumble, Glass, frost, FRONT_ON } from './sense-core.js';
+import { seasonNow } from '../season.js';
+import { isCold, lookOf, orderOf, gust } from './sky-core.js';
 
 needCss('css/wow-weather.css');
 const desk = $('#desktop');
-const NAMES = { clear: 'clear', rain: 'rain', storm: 'thunderstorm', snow: 'snow', heat: 'heat' };
+const NAMES = { clear: 'clear', rain: 'rain', storm: 'thunderstorm', snow: 'snow', heat: 'heat', sleet: 'sleet', blizzard: 'blizzard' };
 const FORCED = { storm: 0.9, rain: 0.7, snow: 0, clear: 0, heat: 0 };
 const on = () => store.get('weather:on', true) !== false;
 const onStage = () => document.body.dataset.stage === 'desktop';
 
+const chilly = () => isCold(seasonNow(), live.snap?.weather?.temp);
+
 let forced = null;                    
-let now = { kind: 'clear', rate: 0, thunder: false };
+let now = { kind: 'clear', look: 'clear', cold: false, rate: 0, thunder: false };
+let felt = 'clear';                   
 let started = false;
 
 
 function wanted() {
   if (!started || !on()) return { kind: 'clear', rate: 0, thunder: false };
   if (forced?.kind === 'storm' && Date.now() - forced.t0 >= FRONT_ON) forced = null;
-  if (forced) return { kind: forced.kind, rate: FORCED[forced.kind], thunder: forced.kind === 'storm', t0: forced.t0, sure: true };
-  const s = skyOf(live.snap?.weather);
-  if (s.kind !== 'storm') return { ...s, rate: s.rate * 0.6, thunder: false };      
+  if (forced) return { kind: forced.kind, cold: forced.cold, rate: FORCED[forced.kind], thunder: forced.kind === 'storm', t0: forced.t0, sure: true };
+  const w = live.snap?.weather, s = skyOf(w);
+  
+  if (s.kind !== 'storm') return { ...s, cold: s.kind === 'rain' && w.temp <= 2 && chilly(), rate: s.rate * 0.6, thunder: false };
   const f = front(Date.now());
-  return { kind: 'storm', rate: f.on ? 0.65 : 0.3, thunder: f.on, t0: f.start, sure: false };
+  return { kind: 'storm', cold: chilly(), rate: f.on ? 0.65 : 0.3, thunder: f.on, t0: f.start, sure: false };
 }
 function sync() {
   const w = wanted(), was = now;
-  if (w.kind === was.kind && w.rate === was.rate && w.thunder === was.thunder && w.t0 === was.t0) return;
+  w.look = lookOf(w.kind, w.cold);
+  if (w.look === was.look && w.rate === was.rate && w.thunder === was.thunder && w.t0 === was.t0 && !w.sure === !was.sure) return;
   now = w;
   if (w.kind !== 'storm' || w.sure) told = false;      
-  rain(w.rate);
-  sky(w.kind, w.thunder);
-  ice(w.kind === 'snow');
+  rain(w.look === 'blizzard' ? 0 : w.look === 'sleet' ? w.rate * 0.4 : w.rate);
+  sky(w.look, w.thunder);
+  ice(w.kind === 'snow' || w.look === 'blizzard');
   haze(w.kind === 'heat');
   storm(w.thunder);
-  if (w.kind !== was.kind) { refreshSettings(); bus.emit('os:sky', w.kind); }
+  if (w.look !== was.look) refreshSettings();
+  const feel = w.kind === 'storm' && !w.thunder ? (w.cold ? 'snow' : 'rain') : w.look;
+  if (feel !== felt) bus.emit('os:sky', felt = feel);
 }
-function call(kind) { forced = kind ? { kind, t0: Date.now() } : null; sync(); refreshSettings(); }
+bus.on('sky:ask', q => { q.look = felt; });      
+
+function call(kind, cold = chilly()) { forced = kind ? { kind, cold, t0: Date.now() } : null; sync(); refreshSettings(); }
 
 
 const CLOUD = (w, c) => `<svg viewBox="0 0 220 104" width="${w}"><path class="${c}" d="M34 92 Q8 92 8 70 Q8 50 30 48 Q32 24 58 24 Q70 24 78 31 Q90 8 118 8 Q148 8 155 36 Q162 32 172 33 Q198 36 196 60 Q212 62 212 76 Q212 92 194 92 Z"/>
   <path class="hi" d="M40 62 Q42 40 60 38 M92 34 Q100 20 120 20"/></svg>`;
 const SUN = `<svg viewBox="0 0 200 200"><g class="rays">${Array.from({ length: 12 }, (_, i) => `<path d="M100 8 L109 40 L91 40 Z" transform="rotate(${i * 30} 100 100)"/>`).join('')}</g><circle cx="100" cy="100" r="50"/><path class="hi" d="M66 92 Q72 66 98 62"/><g class="face"><path d="M76 98 q7 -8 14 0 M110 98 q7 -8 14 0 M86 114 q14 13 28 0"/></g></svg>`;
+
+const HEAP = (w, hgt, d) => `<svg viewBox="0 0 400 120" width="${w}" height="${hgt}" preserveAspectRatio="none"><path d="${d}"/><path class="sh" d="M150 104 Q210 84 268 96 M300 70 Q330 52 362 54"/></svg>`;
+const HEAPS = () => [['wxh1', 460, 104, 'M-6 126 Q40 104 96 100 Q140 66 204 70 Q246 22 312 30 Q352 2 408 8 V126 Z'], ['wxh2', 420, 34, 'M408 126 Q330 112 300 88 Q240 84 206 60 Q150 66 110 34 Q50 40 -8 6 V126 Z']].map(([c, w, hgt, d]) => h('div', { class: `wx-heap ${c}`, html: HEAP(w, hgt, d) }));
 let skyBox = null, streaks = null;
 function sky(kind, thunder) {
-  const need = kind === 'rain' || kind === 'storm' || kind === 'heat';
+  
+  const need = ['rain', 'storm', 'heat', 'sleet', 'blizzard'].includes(kind) || (kind === 'snow' && now.sure);
+  
+  desk.classList.toggle('wx-own', need && kind !== 'heat');
+  desk.classList.toggle('wx-cold', need && ['sleet', 'blizzard', 'snow'].includes(kind));
   if (!need) { const old = skyBox; skyBox = null; stopStreaks(); if (old) { old.id = ''; old.classList.remove('in'); setTimeout(() => old.remove(), 1600); } return; }
   if (!skyBox) {
     skyBox = layer('wxsky', { z: 0 });
@@ -68,7 +88,7 @@ function sky(kind, thunder) {
   }
   if (skyBox.dataset.kind !== kind) {
     skyBox.dataset.kind = kind;
-    skyBox.replaceChildren(...(kind === 'storm' ? [[300, 'wxk1'], [230, 'wxk2'], [360, 'wxk3'], [200, 'wxk4']].map(([w, c]) => h('div', { class: `wx-cloud ${c}`, html: CLOUD(w, c === 'wxk3' || c === 'wxk1' ? 'dk' : 'lt') })) : kind === 'heat' ? [h('div', { class: 'wx-sun', html: SUN })] : []));
+    skyBox.replaceChildren(...(kind === 'storm' || kind === 'blizzard' ? [[300, 'wxk1'], [230, 'wxk2'], [360, 'wxk3'], [200, 'wxk4']].map(([w, c]) => h('div', { class: `wx-cloud ${c}`, html: CLOUD(w, c === 'wxk3' || c === 'wxk1' ? 'dk' : 'lt') })).concat(kind === 'blizzard' ? HEAPS() : []) : kind === 'heat' ? [h('div', { class: 'wx-sun', html: SUN })] : []));
   }
   skyBox.classList.toggle('thunder', thunder);
   requestAnimationFrame(() => skyBox?.classList.add('in'));
@@ -79,16 +99,20 @@ function startStreaks() {
   if (streaks) return skyBox.append(streaks.cv);
   const cv = h('canvas', {}), c = cv.getContext('2d');
   skyBox.append(cv);
-  let W = 0, H = 0, list = [], ink = '', inkAt = -9;
+  let W = 0, H = 0, list = [], ink = '', inkAt = -9, pale = false;
+  const fl = [];
   const stop = loop((dt, t) => {
     if (openWindows().some(w => w.maximized && !w.minimized)) { if (W) { W = 0; cv.width = 1; } return; }
     const w = desk.clientWidth, hh = desk.clientHeight;
     if (w !== W || hh !== H) { W = cv.width = w; H = cv.height = hh; inkAt = -9; }
-    if (t - inkAt > 2) { inkAt = t; ink = luma(wall()[0]) > 0.55 ? 'rgba(52,70,140,' : 'rgba(200,222,255,'; }
-    const n = Math.round(W * H / 1e6 * 90 * now.rate + 6);
+    if (t - inkAt > 2) { inkAt = t; pale = luma(wall()[0]) > 0.55; ink = pale ? 'rgba(52,70,140,' : 'rgba(200,222,255,'; }
+    const white = now.look === 'blizzard' || now.look === 'snow';
+    c.clearRect(0, 0, W, H);
+    if (white || now.look === 'sleet') flakes(c, dt, t, W, H, fl, pale);
+    if (white) return;
+    const n = Math.round(W * H / 1e6 * 90 * now.rate * (now.cold ? 0.6 : 1) + 6);
     while (list.length < n) list.push({ x: Math.random() * (W + 200), y: Math.random() * H - 60, k: 0.5 + Math.random() * 0.5 });
     if (list.length > n) list.length = n;
-    c.clearRect(0, 0, W, H);
     for (const k of [0, 1]) {                       
       c.beginPath();
       for (const s of list) {
@@ -102,6 +126,26 @@ function startStreaks() {
     }
   }, { whenVisible: cv });
   streaks = { cv, stop };
+}
+
+let gustAt = -9e9;
+function flakes(c, dt, t, W, H, list, pale) {
+  const wild = now.look === 'blizzard', wet = now.look === 'sleet', g = wild ? 0.16 * (1 + Math.sin(t * 0.7) * Math.sin(t * 1.9)) + gust((performance.now() - gustAt) / 1000) : 0;
+  const n = Math.round(W * H / 1e6 * (wild ? 300 * now.rate : wet ? 34 : 80) + 8), vx = wild ? -430 - 900 * g : wet ? -110 : -14, vy = wild ? 250 + 130 * g : wet ? 430 : 62;
+  while (list.length < n) list.push({ x: Math.random() * W, y: Math.random() * H, k: 0.45 + Math.random() * 0.55, p: Math.random() * 7 });
+  if (list.length > n) list.length = n;
+  for (const s of list) {
+    s.x += (vx * s.k + (wild ? 0 : Math.sin(t * 1.3 + s.p) * 18)) * dt; s.y += (vy * s.k + (wild ? Math.sin(t * 3 + s.p) * 70 : 0)) * dt;
+    if (s.y > H + 8) { s.y = -8; s.x = Math.random() * W; }
+    if (s.x < -12) { s.x = W + 10; s.y = Math.random() * H; }
+  }
+  const lx = vx * 0.016, ly = vy * 0.016;
+  
+  for (const [dx, ink] of pale ? [[1.4, 'rgba(43,33,64,.3)'], [0, '#fff']] : [[0, '#fff']]) for (const b of [0, 1, 2]) {
+    c.beginPath();
+    for (const s of list) { if (Math.min(2, Math.floor((s.k - 0.45) * 5.4)) !== b) continue; c.moveTo(s.x + dx, s.y + dx); c.lineTo(s.x + dx + lx * s.k + 0.1, s.y + dx + ly * s.k); }
+    c.lineCap = 'round'; c.lineWidth = [2.2, 3.6, 5.6][b] + (wet ? 0.8 : 0); c.strokeStyle = ink; c.stroke();
+  }
 }
 function stopStreaks() { streaks?.stop(); streaks?.cv.remove(); streaks = null; }
 
@@ -243,7 +287,7 @@ function rain(rate) {
   };
   let W = 0, H = 0, k = 1, skip = 0, look = 0, stop = null;
   const size = () => {
-    const w = desk.clientWidth, hh = desk.clientHeight, dpr = Math.min(1.75, devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * hh)));
+    const w = desk.clientWidth, hh = desk.clientHeight, dpr = Math.min(1.75 * (globalThis.zosFit?.k || 1), devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * hh)));
     if (w === W && hh === H && k === dpr) return false;
     W = w; H = hh; k = dpr;
     cv.width = Math.max(1, Math.round(W * k)); cv.height = Math.max(1, Math.round(H * k));
@@ -366,8 +410,33 @@ document.addEventListener('visibilitychange', turn);
 new MutationObserver(() => { if (!onStage()) peals.forEach(mute => mute()); turn(); }).observe(document.body, { attributes: true, attributeFilter: ['data-stage'] });
 
 function hit(s) {
+  const r = rngOf('\u0432\u0441\u043f\u044b\u0448\u043a\u0430' + s.i + now.t0);
+  bus.emit('os:strike', { dist: s.dist, i: s.i, cold: !!now.cold });
+  if (now.cold) blow(s, r); else flash(s, r);
+  if (!lead) return;
+  if (now.cold) howl(s); else {
+    if (s.dist < 0.3 && !reducedMotion()) noise(0.05, { vol: 0.12, hp: 3000 });
+    later(() => thunder(s, r), s.delay);
+  }
+  if (!blown && (now.sure ? s.i >= 2 : s.i > 0 && s.dist < 0.6 && s.luck < 0.45)) { blown = true; later(() => (facing() ? trip() : alarm()), 220); bus.emit('os:blackout'); return; }
+  if (pet && !scared) {
+    scared = true;
+    const text = pick(now.cold ? ['Eek! Hear that howl! That\'s not the fan. I checked. Twice.', 'Such a gale, the antenna\'s bending. Mine, on my head.', 'Close the window! So what if there isn\'t one!'] : ['Eek! Thunder! Get away from the outlet!', 'That wasn\'t the PSU. I checked. Twice.', 'Count till the thunder! One-one-bolt, two-one-bolt…']);
+    later(() => bus.emit('pet:say', { text, face: { eyes: 'open', mouth: 'o', sweat: true }, ms: 3200 }), (now.cold ? 400 : s.delay) + 500);
+  }
+}
+
+function blow(s, r) {
+  gustAt = performance.now();
+  const calm = reducedMotion(), box = layer('wxbolt', { z: 31 });
+  box.className = 'wow-layer wx-gust' + (calm ? ' calm' : '');
+  box.style.setProperty('--p', (0.56 - s.dist * 0.26).toFixed(2));
+  box.replaceChildren(h('i'), ...(calm ? [] : Array.from({ length: 18 }, () => h('b', { style: { top: (r() * 96 - 8).toFixed(1) + '%', '--s': (6 + r() * 12).toFixed(1) + 'px', animationDelay: (r() * 0.9).toFixed(2) + 's', animationDuration: (0.7 + r() * 0.6).toFixed(2) + 's' } }))));
+  setTimeout(() => box.remove(), calm ? 2600 : 2500);
+}
+function flash(s, r) {
   flashAt = performance.now();
-  const r = rngOf('\u0432\u0441\u043f\u044b\u0448\u043a\u0430' + s.i + now.t0), W = desk.clientWidth, H = desk.clientHeight, calm = reducedMotion();
+  const W = desk.clientWidth, H = desk.clientHeight, calm = reducedMotion();
   const box = layer('wxbolt', { z: 31 });
   box.className = 'wow-layer wx-bolt' + (calm ? ' calm' : '');
   box.style.setProperty('--x', s.x * 100 + '%');
@@ -378,11 +447,6 @@ function hit(s) {
     box.innerHTML = `<i></i><svg width="${W}" height="${H}">${draw('out', 9)}${draw('glow', 4)}${draw('core', 0)}</svg>`;      
   } else box.innerHTML = '<i></i>';
   setTimeout(() => box.remove(), calm ? 2200 : 900);
-  if (!lead) return;
-  if (s.dist < 0.3 && !calm) noise(0.05, { vol: 0.12, hp: 3000 });
-  later(() => thunder(s, r), s.delay);
-  if (!blown && (now.sure ? s.i >= 2 : s.i > 0 && s.dist < 0.6 && s.luck < 0.45)) { blown = true; later(() => (facing() ? trip() : alarm()), 220); bus.emit('os:blackout'); return; }
-  if (pet && !scared) { scared = true; later(() => bus.emit('pet:say', { text: pick(['Eek! Thunder! Get away from the outlet!', 'That wasn\'t the PSU. I checked. Twice.', 'Count till the thunder! One-one-bolt, two-one-bolt…']), face: { eyes: 'open', mouth: 'o', sweat: true }, ms: 3200 }), s.delay + 500); }
 }
 const peals = new Set();               
 function thunder({ dist, x }, r) {
@@ -408,15 +472,26 @@ function thunder({ dist, x }, r) {
   src.onended = () => { peals.delete(mute); out.disconnect(); pan?.disconnect(); };
 }
 
+const WIND = 0.2;
 function hum(yes) {
   const { ctx, master, noiseBuf } = audio();
-  if (!yes || !ctx) { const x = hiss; hiss = null; if (x) { x.g.gain.setTargetAtTime(0, ctx.currentTime, 0.4); x.src.stop(ctx.currentTime + 2); x.src.onended = () => x.g.disconnect(); } return; }
+  if (!yes || !ctx) { const x = hiss; hiss = null; if (x) { const end = ctx.currentTime + 2; x.g.gain.cancelScheduledValues(ctx.currentTime); x.g.gain.setTargetAtTime(0, ctx.currentTime, 0.4); x.src.stop(end); x.sway?.stop(end); x.src.onended = () => x.g.disconnect(); } return; }
   if (hiss) return;
-  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = 0.8; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.35;
-  g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.setTargetAtTime(0.035, ctx.currentTime, 1.2);
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), cold = now.cold, t = ctx.currentTime;
+  src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = 0.8; f.type = 'bandpass'; f.frequency.value = cold ? 430 : 1500; f.Q.value = cold ? 7 : 0.35;
+  g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(cold ? WIND : 0.035, t, 1.2);
+  let sway = null;
+  if (cold) { const deep = ctx.createGain(); sway = ctx.createOscillator(); sway.frequency.value = 0.13; deep.gain.value = 110; sway.connect(deep).connect(f.frequency); sway.start(); }
   src.connect(f).connect(g).connect(master); src.start();
-  hiss = { src, g };
+  hiss = { src, g, f, sway };
+}
+
+function howl({ dist }) {
+  const { ctx } = audio(), x = hiss;
+  if (!ctx || !x?.sway) return;
+  const t = ctx.currentTime;
+  x.f.frequency.setTargetAtTime(760 - dist * 200, t, 0.35); x.f.frequency.setTargetAtTime(430, t + 1.1, 0.9);
+  x.g.gain.setTargetAtTime(WIND * (2 - dist * 0.8), t, 0.3); x.g.gain.setTargetAtTime(WIND, t + 1.1, 0.8);
 }
 
 
@@ -433,22 +508,24 @@ function facing() {
 }
 function visit() { if (owes && facing()) { owes = false; trip(); } }
 
+
 function alarm() {
   owes = true;
   clunk(90);
   if (told) return;
   told = true;
-  toast({ icon: '🔦', title: 'The lights went out at Server-tan\'s', ms: 15000, text: ['The storm blew the fuses. The fuse box is somewhere on the wall, and you have the flashlight. ',
-    h('button', { class: 'btn sm wx-go', type: 'button', onclick: () => { owes = true; open('pet'); setTimeout(visit, 600); } }, '🔦 I\'ll bring the light')] });
+  toast({ icon: '🔦', title: 'The lights went out at Server-tan\'s', ms: 15000, text: [now.cold ? 'The wind cut a line. The backup feed is at the breaker box, somewhere on the wall, and you have the flashlight. ' : 'The storm blew the fuses. The fuse box is somewhere on the wall, and you have the flashlight. ',
+    h('button', { class: 'btn sm wx-go', type: 'button', onclick: () => { owes = blown; open('pet'); setTimeout(visit, 600); } }, '🔦 I\'ll bring the light')] });
 }
 const clunk = (f = 150) => { tone(f, 0.07, { type: 'square', vol: 0.16, slide: 60 }); noise(0.03, { vol: 0.25, hp: 1200 }); };
 function trip() {
   if (!pet || dark) return;
   $('.wx-go')?.closest('.toast')?.remove();             
+  const white = now.cold;                               
   const { room, say, face, burst } = pet, bad = Math.floor(Math.random() * LINES.length);
   const sw = LINES.map((name, i) => h('button', { type: 'button', class: 'wx-sw' + (i === bad ? ' off' : ''), title: name, 'aria-label': `Breaker "${name}"${i === bad ? ': tripped' : ': on'}`, onclick: () => flip(i) }, h('i')));
   const panel = h('div', { class: 'wx-panel', role: 'group', 'aria-label': 'Breaker box', style: pick(SPOTS) }, h('b', { 'aria-hidden': 'true' }, '⚡ BREAKERS'), h('div', {}, sw));
-  const night = h('div', { class: 'wx-dark', 'aria-hidden': 'true' }), hint = h('div', { class: 'wx-hint', role: 'status' }, '🔦 The breaker tripped. Find the box on the wall');
+  const night = h('div', { class: 'wx-dark', 'aria-hidden': 'true' }), hint = h('div', { class: 'wx-hint', role: 'status' }, white ? '🔦 The wind cut a line. Find the box on the wall' : '🔦 The breaker tripped. Find the box on the wall');
   room.append(panel, night, hint);
   room.classList.add('wx-out');
   const beam = (x, y) => { night.style.setProperty('--bx', x + 'px'); night.style.setProperty('--by', y + 'px'); };
@@ -459,7 +536,7 @@ function trip() {
   panel.addEventListener('focusin', () => beam(panel.offsetLeft + panel.offsetWidth / 2, panel.offsetTop + panel.offsetHeight / 2));
   tone(190, 0.5, { type: 'sawtooth', vol: 0.12, slide: 24 }); clunk(90);
   face({ eyes: 'open', mouth: 'o', sweat: true }, 4000);
-  say(pick(['Dark! The breaker tripped! Shine a light, the box is on the wall somewhere!', 'Who killed the lights?! I\'m on backup power with two minutes and one panic!', 'I can\'t see a thing. Is this night mode or the end?']));
+  say(pick(white ? ['Dark! The wind cut the line! Shine a light, the box is on the wall somewhere!', 'The line flew off with the snowdrift! I\'m on backup power with two minutes and one panic!', 'I can\'t see a thing. Is this polar night or the end?'] : ['Dark! The breaker tripped! Shine a light, the box is on the wall somewhere!', 'Who killed the lights?! I\'m on backup power with two minutes and one panic!', 'I can\'t see a thing. Is this night mode or the end?']));
   const timer = setTimeout(() => { if (dark) { dark.end(true); say('The breaker flipped back by itself. That never happens, but thanks.'); } }, 90000);
   function flip(i) {
     const el = sw[i];
@@ -472,7 +549,7 @@ function trip() {
     el.classList.remove('off'); clunk(120);
     dark.end(true);
     face({ eyes: 'happy', mouth: 'open', blush: 'love' }, 2600); burst(['💡', '✨'], 4);
-    say(pick(['Let there be light! Uptime unharmed!', 'Light! You\'re my favorite electrician now.', `"${LINES[i]}" is back online! Storm nil, us one.`]));
+    say(pick(['Let there be light! Uptime unharmed!', 'Light! You\'re my favorite electrician now.', white ? `"${LINES[i]}" is back online! Blizzard nil, us one.` : `"${LINES[i]}" is back online! Storm nil, us one.`]));
     tone(520, 0.1, { type: 'triangle', vol: 0.14, at: 0.1 }); tone(780, 0.16, { type: 'triangle', vol: 0.14, at: 0.2 });
   }
   dark = {
@@ -492,24 +569,24 @@ function trip() {
 const sim = () => (live.mode === 'live' ? 'live, from outside the data center' : 'simulated');
 const status = () => {
   const w = live.snap?.weather, t = w ? `${w.city}, ${w.temp > 0 ? '+' : ''}${Math.round(w.temp)}°` : 'window\'s fogged up';
-  return forced ? `Now: ${NAMES[now.kind]} (called manually)` : `Now: ${NAMES[now.kind]}. Weather is ${sim()}: ${t}`;
+  return forced ? `Now: ${NAMES[now.look]} (called manually)` : `Now: ${NAMES[now.look]}. Weather is ${sim()}: ${t}`;
 };
 const setOn = v => { store.set('weather:on', v); if (!v) forced = null; sync(); refreshSettings(); };
 onSettings(() => fieldset('⛈️ Weather on the glass', toggleRow('Rain, storms, frost and heat haze over the desktop', on, setOn),
   h('small', { class: 'muted wx-status' }, on() ? status() : 'Off: whatever\'s outside, it\'s dry in here.'),
-  ...(on() ? [buttonRow(['⛈️ Summon a storm', () => call('storm'), 'var(--grape)'], ...(forced ? [['🪟 Match outside', () => call(null), 'var(--ghost)']] : []))] : [])));
+  ...(on() ? [buttonRow([chilly() ? '🌨️ Summon a blizzard' : '⛈️ Summon a storm', () => call('storm'), 'var(--grape)'], ...(forced ? [['🪟 Match outside', () => call(null), 'var(--ghost)']] : []))] : [])));
 
-const SAID = { storm: 'Storm incoming. Three minutes, then it clears.', rain: 'It\'s raining. Better close the terminal window.', snow: 'Getting cold. Frost will creep in from the corners.', heat: 'Heat wave. The thermal paste wants ice cream.', clear: 'Clouds dispersed. For good, until you ask for auto.' };
 addCommand('weather', {
   help: 'weather on the glass: storm | rain | snow | heat | clear | auto | on | off',
   run([arg = ''], print) {
     const a = arg.toLowerCase();
     if (a === 'on' || a === 'off') { setOn(a === 'on'); return print(a === 'on' ? 'Weather on the glass is on.' : 'Weather on the glass is off.', 'ok'); }
     if (!a) { print(on() ? status() : 'Weather on the glass is off. Turn on: weather on', 'sky'); return print('weather storm | rain | snow | heat | clear | auto', 'dim'); }
-    if (a !== 'auto' && !Object.hasOwn(SAID, a)) return print(`weather: can't do "${arg.slice(0, 20)}". I can do: storm, rain, snow, heat, clear, auto`, 'err');
+    const o = orderOf(a, { month: seasonNow().getMonth(), cold: chilly(), again: forced?.kind === 'storm' });
+    if (a !== 'auto' && !o) return print(`weather: can't do "${arg.slice(0, 20)}". I can do: storm, rain, snow, heat, clear, auto`, 'err');
     if (!on()) return print('Weather on the glass is off. Turn on: weather on', 'err');
-    call(a === 'auto' ? null : a);
-    print(a === 'auto' ? `Matching outside again: ${NAMES[now.kind]} (${sim()}).` : SAID[a], 'ok');
+    if (o) call(o.kind, o.cold); else call(null);
+    print(o ? o.say : `Matching outside again: ${NAMES[now.look]} (${sim()}).`, 'ok');
   },
 });
 

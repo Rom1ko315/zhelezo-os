@@ -2,6 +2,7 @@
 
 
 import './world-boot.js';
+import './fit.js';                     
 const world = globalThis.zosWorld;
 if (world.halted) throw new Error('IronOS is waiting for an answer: the restore screen for the previous world is up');
 

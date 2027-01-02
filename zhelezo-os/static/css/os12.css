@@ -15,7 +15,7 @@ body.rgb-max #desktop{animation:hue 1.1s linear infinite}
 /* салют из болтиков и лепестков */
 .salute{position:fixed; inset:0; z-index:9300; pointer-events:none; overflow:hidden}
 .salute span{position:absolute; top:-56px; line-height:1; animation:saluteFall linear forwards}
-@keyframes saluteFall{to{transform:translate(var(--dx),118vh) rotate(var(--rot))}}
+@keyframes saluteFall{to{transform:translate(var(--dx),calc(118*var(--vh,1vh))) rotate(var(--rot))}}
 
 /* ------------------------------------------------------------ следы лапок */
 .amp-lcd{position:relative}

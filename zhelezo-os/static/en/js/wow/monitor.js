@@ -164,36 +164,48 @@ function night() { back?.parentNode && document.body.classList.toggle('mon-night
 
 function place() {
   const r = rasterBox(L.open, knobs.size), s = screen.style, f = tubeFilter(knobs);
-  const was = s.width + s.height;
+  const resized = s.width + s.height !== r.w + 'px' + r.h + 'px';
+  if (resized) remember();                                         
   Object.assign(s, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', transform: tubeTransform(knobs),
     
     filter: f && (settings.crt ? 'saturate(1.15) contrast(1.05) ' : '') + f, clipPath: `path("${tubePath(r.w, r.h, BULGE + knobs.cushion, 17 * L.u)}")` });
   for (const [k, v] of Object.entries(r)) root.style.setProperty('--mon-' + k, v + 'px');      
-  if (was !== s.width + s.height) tellResize();
+  if (resized) { tellResize(); fitWindows(); }
 }
 let quiet = false;
-function tellResize() { quiet = true; dispatchEvent(new Event('resize')); quiet = false; }
+
+function tellResize() {
+  const own = openWindows().filter(untouched);
+  quiet = true; dispatchEvent(new Event('resize')); quiet = false;
+  for (const w of own) if (fitted.has(w)) fitted.get(w).now = spot(w);
+}
 
 
+
+const spot = w => { const s = w.el.style; return [s.left, s.top, s.width, s.height]; };
+const untouched = w => fitted.get(w)?.now.join() === spot(w).join();
+function remember() { for (const w of openWindows()) if (!fitted.has(w)) fitted.set(w, { was: spot(w), now: spot(w), room: w.room }); }
 function fitWindows() {
   const area = $('#windows');
   if (!area.clientWidth) return;
+  remember();
   for (const w of openWindows()) {
-    if (w.maximized || fitted.has(w)) continue;
-    const s = w.el.style, was = [s.left, s.top, s.width, s.height];
+    if (!untouched(w)) continue;
+    const s = w.el.style, f = fitted.get(w);
     const W = Math.min(parseFloat(s.width) || 0, area.clientWidth - 16), H = s.height === 'auto' ? 0 : Math.min(parseFloat(s.height) || 0, area.clientHeight - 16);
     if (W) s.width = W + 'px';
     if (H) s.height = H + 'px';
     s.left = clamp(parseFloat(s.left) || 0, 8, Math.max(8, area.clientWidth - W - 8)) + 'px';
     s.top = clamp(parseFloat(s.top) || 0, 8, Math.max(8, area.clientHeight - (H || 120) - 8)) + 'px';
-    fitted.set(w, { was, now: [s.left, s.top, s.width, s.height] });
+    if (untouched(w)) continue;
+    f.now = spot(w);
     bus.emit('wm:resize', w);
   }
 }
 function unfitWindows() {
-  for (const [w, { was, now }] of fitted) {
+  for (const [w, { was, room }] of fitted) {
     const s = w.el.style;
-    if ([s.left, s.top, s.width, s.height].join() === now.join()) [s.left, s.top, s.width, s.height] = was;
+    if (untouched(w)) { [s.left, s.top, s.width, s.height] = was; w.room = room; }
     bus.emit('wm:resize', w);
   }
   fitted.clear();

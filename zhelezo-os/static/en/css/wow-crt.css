@@ -113,7 +113,7 @@ body.mon-night .mon-note{background:#b9a95a}
 .mon-hint{right:calc(40px*var(--u)); bottom:calc(178px*var(--u)); max-width:300px; padding:8px 12px; background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:12px; box-shadow:4px 4px 0 var(--shadow); font-weight:700; font-size:.9rem}
 
 
-body.mon-on:not(.mon-move) #toasts{right:calc(100vw - var(--mon-x) - var(--mon-w) + 14px); bottom:calc(100vh - var(--mon-y) - var(--mon-h) + var(--taskbar-h) + 12px); clip-path:inset(-100vh -10px -10px -20px)}
+body.mon-on:not(.mon-move) #toasts{right:calc(100*var(--vw,1vw) - var(--mon-x) - var(--mon-w) + 14px); bottom:calc(100*var(--vh,1vh) - var(--mon-y) - var(--mon-h) + var(--taskbar-h) + 12px); clip-path:inset(-100vh -10px -10px -20px)}
 body.mon-on:not(.mon-move) #saver,body.mon-on:not(.mon-move) #crt{left:var(--mon-x); top:var(--mon-y); right:auto; bottom:auto; width:var(--mon-w); height:var(--mon-h); clip-path:inset(0 round 18px)}
 body.mon-move #toasts{opacity:0}
 

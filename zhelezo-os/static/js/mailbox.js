@@ -307,6 +307,14 @@ export const TPL = {
       '👢 Корпус теперь можно пнуть. Я против. Но кнопка есть.',
       '💾 И сохрани меня на дискету, пожалуйста. Браузеры забывчивые, а я нет.', 'Твоя Сервер-тян 🌸'],
     acts: () => [{ label: '🎁 К новинкам', c: 'lemon', run: () => open('novinki') }, { label: '💾 На дискету', c: 'sky', run: () => bus.emit('disk:write', { type: 'save' }) }] },
+  news23: { ...SAMA,
+    subj: () => 'На Верстаке новая полка: ноутбуки',
+    body: () => [`Привет, ${me()}!`,
+      'Ноутбуки к нам несут давно, а полки под них не было. Теперь есть. Вверху доски заказов переключатель: слева компьютеры, справа ноутбуки.',
+      'Чинить будете вдвоём с Сервер-тян: она говорит, куда поставить щуп, а руки твои. Клиенты выдуманы. Поломки, замеры и тупики — нет: они из журнала одной настоящей мастерской. Там записано и то, что не получилось. Особенно то, что не получилось.',
+      'Журнал можно забрать себе и читать прямо в терминале: apt install git, потом git clone Rom1ko315/viberepair-public. Самое интересное в папке docs.',
+      'И не меряй сопротивление под питанием. Даже у выдуманного клиента.', '— Железячница-сама'],
+    acts: () => [{ label: '💻 К ноутбукам', c: 'peach', run: () => open('workshop', { shelf: 'laptops' }) }, { label: '⌨️ Открыть терминал', c: 'grape', run: () => open('terminal') }] },
   builds_done: { ...SAMA,
     subj: () => 'Шесть сборок, ни одного возврата',
     body: () => [`${me()}, я посмотрела накладные. Все шесть клиентов забрали свои системники и не вернулись. В нашем деле «не вернулись» — высшая похвала.`,
@@ -441,10 +449,13 @@ export const TPL = {
 };
 
 // Письма по расписанию: [шаблон, через сколько секунд на рабочем столе]
-const SCHEDULE = [['quest', 80], ['news20', 130], ['cats_lost', 170], ['spam_ram', 240], ['news12', 330], ['bios', 420], ['news13', 540], ['news14', 640], ['spam_fps', 720], ['news15', 800], ['news16', 900], ['spam_prince', 1200], ['spam_prize', 1800]];
+const SCHEDULE = [['quest', 80], ['news20', 130], ['cats_lost', 170], ['spam_ram', 240], ['news12', 330], ['bios', 420], ['news13', 540], ['news14', 640], ['spam_fps', 720], ['news15', 800], ['news16', 900], ['news23', 960], ['spam_prince', 1200], ['spam_prize', 1800]];
 // Письмо о версии 1.5 рассказывает про опросы и общий зал славы «Конвейера»: оно приходит, только когда бэкенд их уже умеет
 // (автономный режим умеет всё: его «сервер» отвечает как бэкенд третьей версии)
-const ready = tpl => tpl !== 'news15' || apiLevel() >= 3;
+// Письмо о полке ноутбуков — тому, кто на Верстаке уже бывал или что-то там закрыл: остальным оно ни о чём
+const some = k => { const v = store.get(k, []); return Array.isArray(v) && v.length > 0; };
+const benchGuest = () => [store.get('opened', [])].flat().includes('workshop') || some('repairs') || some('repairs2') || some('seasonal') || some('builds') || some('fixes') || store.get('daily', null)?.total > 0;
+const ready = tpl => (tpl === 'news15' ? apiLevel() >= 3 : tpl !== 'news23' || benchGuest());
 // Письма в ответ на достижения
 const ON_ACH = { bsod: 'bsod', sudo: 'incident', oc_fail: 'dimm', oc_ok: 'dimm_ok', feed10: 'thanks', quest: 'quest_done', all: 'all', paws: 'barsik', flash: 'flash_done' };
 
@@ -541,10 +552,11 @@ export function initMail() {
   // первая тема о госте приходит письмом, дальше хватает уведомления
   const gossip = () => later(() => { if (!deliver('forum_talk')) toast({ icon: '💬', title: 'На форуме новая тема', text: 'Кажется, там снова обсуждают твой ремонт.', ms: 5200 }); }, 14000);
   bus.on('repairs', gossip); bus.on('repairs2', gossip); bus.on('builds', gossip);
+  bus.on('fixtalk', gossip);                                 // ноутбуки: зовут, только когда тема и правда появилась (wow/fix-shelf.js)
   // 1.6: сборки под заказ
   bus.on('builds', got => { if (got.length >= BUILD_IDS.length) later(() => deliver('builds_done'), 5000); });
   if (buildsDone().length >= BUILD_IDS.length) deliver('builds_done', {}, 'builds_done', true);
-  if (repairsDone().length) later(() => deliver('forum_talk'), 50000);
+  if (repairsDone().length || some('fixes')) later(() => deliver('forum_talk'), 50000);
   // 1.4: «Наследство принца». Каждый шаг квеста отвечает письмом; шаги 2 и 3 делаются на форуме и на радиорынке
   const princeMail = n => {
     if (n >= 1) later(() => deliver('prince2'), 5000);

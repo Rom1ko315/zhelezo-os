@@ -32,7 +32,7 @@ function parcelNote() {
   const text = parcelText(location.hash);
   $('#parcel')?.remove();
   $('.power-hint').hidden = !!text;
-  if (text) $('#powerBtn').after(h('div', { id: 'parcel', role: 'status' }, h('span', { 'aria-hidden': 'true' }, '📦'), h('div', {}, h('b', {}, text), h('small', {}, 'Press to power on'))));
+  if (text) $('#powerBtn').after(h('div', { id: 'parcel', role: 'status', style: { cursor: 'pointer' }, onclick: () => $('#powerBtn').click() }, h('span', { 'aria-hidden': 'true' }, '📦'), h('div', {}, h('b', {}, text), h('small', {}, 'Press to power on'))));
 }
 addEventListener('hashchange', () => { if (document.body.dataset.stage === 'power') parcelNote(); });
 

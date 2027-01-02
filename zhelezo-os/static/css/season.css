@@ -4,7 +4,7 @@
 /* ------------------------------------------------------------ снег на рабочем столе */
 #snow{position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden}
 #snow i{position:absolute; top:-30px; font-style:normal; line-height:1; color:#fff; text-shadow:1px 1px 0 rgba(43,33,64,.4); animation:snowfall linear infinite}
-@keyframes snowfall{to{transform:translate(var(--dx),112vh) rotate(300deg)}}
+@keyframes snowfall{to{transform:translate(var(--dx),calc(112*var(--vh,1vh))) rotate(300deg)}}
 /* сугроб на панели задач: растёт сам, сметается кликом */
 #drift{position:absolute; left:0; right:0; bottom:var(--taskbar-h); z-index:1; height:0; padding:0; border:0; cursor:default; transition:height 1.4s ease; filter:drop-shadow(0 -3px 0 var(--line));
   background:radial-gradient(ellipse 42px 100% at 50% 100%,#fff 97%,transparent 100%) 0 100% / 68px 100% repeat-x,linear-gradient(#fff,#fff) 0 100% / 100% 42% no-repeat}

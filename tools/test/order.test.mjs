@@ -40,8 +40,8 @@ test('os18.js импортирует только main.js, и только од�
 });
 
 test('посылка по ссылке: строка на экране включения', () => {
-  const all = ['track', 'cart', 'page', 'disk', 'save'].map(t => parcelText(`#${t}=AbC_1`));
+  const all = ['track', 'cart', 'page', 'disk', 'save', 'fix'].map(t => parcelText(`#${t}=AbC_1`));
   assert.ok(all.every(Boolean));
-  assert.equal(new Set(all).size, 5);
+  assert.equal(new Set(all).size, 6);
   for (const s of ['', '#', '#track', '#track=', '#en', '#garage=1', '#constructor=1', '#toString=1', '#track=%E0%A4', undefined]) assert.equal(parcelText(s), null, String(s));
 });

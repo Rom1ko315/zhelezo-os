@@ -13,7 +13,8 @@ test('грязный ноутбук уходит на паузу через па
 });
 test('ломается не раньше десяти минут игры, по одной поломке, и всеми способами', () => {
   const s = { ...L.FRESH }; assert.equal(L.roll({ ...s, played: 599 }, () => 0).fault, ''); const got = new Set(); for (let i = 0; i < 4; i++) { let k = 0; const r = L.roll({ ...s, played: 1200 }, () => (k++ ? i / 4 : 0)); got.add(r.fault); assert.equal(r.played, 0); const two = { ...r, played: 9999 }; assert.equal(L.roll(two, () => 0), two, 'вторая поломка поверх первой не приходит'); } assert.deepEqual([...got].sort(), [...L.FAULTS].sort());
-  let n = 0; for (let g = 0; g < 400; g++) { let q = { ...s }; for (let m = 0; m < 30 && !q.fault; m++) q = L.roll(L.wear(q, 60)); if (q.fault) n++; } assert.ok(n > 200, `за полчаса ломается часто, но не всегда: ${n} из 400`); assert.ok(n < 400);
+  let n = 0, seed = 1; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;      // свои числа: с Math.random один прогон из 130 падал зря
+  for (let g = 0; g < 400; g++) { let q = { ...s }; for (let m = 0; m < 30 && !q.fault; m++) q = L.roll(L.wear(q, 60), rnd); if (q.fault) n++; } assert.ok(n > 200, `за полчаса ломается часто, но не всегда: ${n} из 400`); assert.ok(n < 400);
 });
 test('порядок ремонта: через голову не прыгнуть, всё обратимо, итог зависит от рук', () => {
   let s = { ...L.FRESH, fault: 'ribbon' }, c = L.begin(s); const no = (w, why) => { assert.equal(L.can(c, w), why, w); assert.equal(L.act(c, w, 0.5), c); }; no('cover', 'screws'); no('dust', 'cover'); no('sink', 'cover'); no('ribbon', 'cover');

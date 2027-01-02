@@ -16,6 +16,7 @@ import * as Mood from './osya-mood.js';
 const TICK = 1000 / 12, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const ease = k => k * k * (3 - 2 * k);
 const STEP_X = [18, 9, 0, -9, -18, -9, 0, 9], STEP_UP = [0, 0, 0, 0, 0, 4, 7, 4], STRIDE = 9;
+const REST_POSES = new Set(['stand', 'sit', 'floor']);
 const LED = { on: '#6cf08a', warm: '#ffb23e', bad: '#ff4d5e', off: '#4b4062', disk: '#ffd84d' };
 
 export function createOsya(host, opts = {}) {
@@ -26,7 +27,7 @@ export function createOsya(host, opts = {}) {
   const fig = document.createElement('div'); fig.className = 'osya-fig'; fig.append(rig.svg);
   wrap.append(fig, bubble);
 
-  const S = { x: -60, y: 0, place: 'bar', win: null, dx: 0, stance: 'stand', night: false, storm: false, music: 0, disk: false, hidden: false, size: opts.size || 1, quiet: !!opts.quiet, peek: false, beat: 600 };
+  const S = { x: -60, y: 0, place: 'bar', win: null, dx: 0, stance: 'stand', night: false, storm: false, music: 0, disk: false, hidden: false, sky: '', cover: '', scared: false, size: opts.size || 1, quiet: !!opts.quiet, peek: false, beat: 600 };
   const mood = Mood.fresh(Date.now());
   const stat = { ticks: 0, raf: 0, ms: [], acts: [] };
 
@@ -80,14 +81,14 @@ export function createOsya(host, opts = {}) {
   }
 
   
-  const at = t => (typeof base.pose === 'function' ? { ...REST, ...base.pose(t) } : { ...REST, ...base.pose });
+  const at = t => { const p = typeof base.pose === 'function' ? { ...REST, ...base.pose(t) } : { ...REST, ...base.pose }; return wx ? wx.hold(p, REST_POSES.has(base.name)) : p; };
   function current(t) { const k = dur ? clamp((t - t0) / dur, 0, 1) : 1; return k < 1 ? blend(from, at(t), ease(k)) : at(t); }
   
   function show(p, { ms = 220, live = 0, front = false } = {}) {
     const t = performance.now();
     from = current(t); base = { pose: typeof p === 'string' ? POSES[p] : p, name: typeof p === 'string' ? p : '' };
     t0 = t; dur = calm() ? 0 : ms; liveTill = live && !calm() ? t + live : 0;
-    rig.armsFront(front); rig.legsFront(!!(typeof base.pose !== 'function' && base.pose.floor));
+    rig.armsFront(front || S.cover === 'plaid' && !REST_POSES.has(base.name)); rig.legsFront(!!(typeof base.pose !== 'function' && base.pose.floor));
     kick();
   }
   function face(f, ms = 0) { if (ms) { faceNow = f; faceTill = performance.now() + ms; } else { faceBase = f; faceTill = 0; } if (ms) waitless(ms); kick(); }
@@ -130,8 +131,9 @@ export function createOsya(host, opts = {}) {
   const room = (w, x) => clamp(x, w.x + 46, Math.max(w.x + 46, w.x + w.w - host.right(w)));      
   const HEAD = 122;                                           
   const fits = w => w.w >= 240 && w.y >= (HEAD + rig.lift * 0.5) * S.size;
+  const plainPose = () => (S.place === 'win' ? POSES.sit : S.stance === 'floor' ? POSES.floor : POSES.stand);
   function seatPose() { S.stance = 'sit'; rig.shadow(0); show('sit'); }
-  function standPose(ms) { S.stance = 'stand'; rig.shadow(1); show('stand', { ms }); }
+  function standPose(ms) { if (wx?.den) { S.stance = 'stand'; wx.tuck(ms); return; } S.stance = 'stand'; rig.shadow(1); show('stand', { ms }); }
   const restPose = () => (S.peek ? show('ledge', { front: true }) : S.place === 'win' ? seatPose() : S.stance === 'floor' ? show('floor') : standPose());
 
   
@@ -174,12 +176,12 @@ export function createOsya(host, opts = {}) {
     toDesk(); S.place = 'air'; rig.shadow(0); fast(true); S.stance = 'stand';
     const W = host.desk.clientWidth;
     if (calm()) { const u = under(S.x, S.y); S.y = u.y; S.x = clamp(S.x, 40, W - 40); put(); fast(false); return Promise.resolve(u); }
-    show('fall', { ms: 120, front: true }); face({ mouth: 'o' });
+    show('fall', { ms: 120, front: true }); face({ mouth: 'o' }); const top = S.cover === 'brella' ? 260 : 1700;      
     return new Promise(done => { let got = null, ws = host.windows(), seen = 0; motion = { fast: true, done: ok => done(ok ? got : null), step(t, dt) {
-      vy = Math.min(1700, vy + 2400 * dt); const y0 = S.y; S.x += vx * dt; spring.v += vx * dt * 2;
+      vy = Math.min(top, vy + 2400 * dt); const y0 = S.y; S.x += vx * dt; spring.v += vx * dt * 2;
       if (S.x < 36 || S.x > W - 36) { S.x = clamp(S.x, 36, W - 36); vx *= -0.5; }
       if (t - seen > 150) { seen = t; ws = host.windows(); }      
-      const u = under(S.x, y0, ws), ny = S.y + vy * dt;
+      let u = under(S.x, y0, ws); const ny = S.y + vy * dt; if (ny >= u.y) u = under(S.x, y0);      
       if (vy > 0 && ny >= u.y) { S.y = u.y; put(); got = u; endMotion(true); } else { S.y = ny; put(); }
     } }; kick(); });
   }
@@ -232,12 +234,12 @@ export function createOsya(host, opts = {}) {
   function say(key, { free = false, n } = {}) {
     const t = performance.now();
     if (S.quiet || t - (saidAt[key] ?? -1e9) < 8000 || free && t - lastSay < 180000) return false;
-    const all = LINES[key]; let left = (used[key] ||= []); if (left.length >= all.length) left = used[key] = left.slice(-1).filter(() => all.length > 1);
+    const all = LINES[key]; if (!all) return false; let left = (used[key] ||= []); if (left.length >= all.length) left = used[key] = left.slice(-1).filter(() => all.length > 1);
     const pool = all.map((_, i) => i).filter(i => !left.includes(i)), i = pool[Math.floor(Math.random() * pool.length)];
     left.push(i); saidAt[key] = lastSay = t;
     const text = all[i].replace('{n}', n);
     bubble.textContent = text; bubble.hidden = false; talkTill = t + 1500 + text.length * 48; mouthTill = calm() ? 0 : t + Math.min(1600, text.length * 38);
-    const W = host.desk.clientWidth, half = Math.min(120, 24 + text.length * 4.5), tall = ((S.stance === 'stand' ? 178 : 152) + rig.lift) * S.size, high = S.y - tall < 64;      
+    const W = host.desk.clientWidth, half = Math.min(120, 24 + text.length * 4.5), tall = ((wx?.den ? 142 : S.stance === 'stand' ? 178 : 152) + rig.lift + (S.cover === 'brella' ? 26 : 0)) * S.size, high = S.y - tall < 64;      
     const x = high ? S.x + (S.x > W / 2 ? -1 : 1) * (half + 52 * S.size) : S.x;      
     bubble.style.setProperty('--dx', Math.round(clamp(x, half + 8, W - half - 8) - S.x) + 'px'); bubble.style.setProperty('--up', Math.round(high ? 70 * S.size : tall) + 'px');
     kick(); return true;
@@ -248,13 +250,13 @@ export function createOsya(host, opts = {}) {
   
   const ROUGH = new Set(['kick', 'hold', 'shaken', 'closed', 'min', 'dance', 'crowd', 'shakeoff']);
   function shakeOff() { snowed = 0; snowT = performance.now(); rig.snow(0); }
-  function pile() { const n = S.falling && !S.peek ? snowOn((performance.now() - snowT) / 1000) : 0; if (n !== snowed) { snowed = n; rig.snow(n); } }
+  function pile() { const n = S.falling && !S.peek && S.cover !== 'brella' ? snowOn((performance.now() - snowT) / 1000 * (S.sky === 'blizzard' ? 3 : 1)) : 0; if (n !== snowed) { snowed = n; rig.snow(n); } }
   let job = null, pending = null, serial = 0;
   function act(name, pri, fn) {
     if (!alive) return false;
     if (job && job.pri > pri) { if (pri >= 2) pending = { name, pri, fn, till: performance.now() + 6000 }; return false; }
     const me = { name, pri, id: ++serial }, prev = job; job = me;
-    if (prev) { endMotion(false); waits = []; }
+    if (prev) { endMotion(false); waits = []; fig.style.filter = ''; }
     if (prev && prev.pri === 1 && name === 'storm') S.resume = prev.fn;
     me.fn = fn; stat.acts.push(name); if (stat.acts.length > 30) stat.acts.shift();
     look.tn = 0; idleAt = performance.now() + 9000;
@@ -263,7 +265,7 @@ export function createOsya(host, opts = {}) {
     const run = async () => { if (S.place === 'peek' && !S.peek && name !== 'intro' && name !== 'crowd') { if (!await slide(host.bar(), ok)) return; S.place = 'bar'; put(); } if (lost) { const u = await drop(); if (!u || !await land(u, ok)) return; } await fn(ok); };      
     Promise.resolve().then(() => ok() && run()).catch(e => console.error('Ossie:', name, e)).then(() => {
       if (job !== me) return;
-      job = null; idleAt = performance.now() + rnd(5000, 11000);
+      job = null; idleAt = performance.now() + (wx?.due() ? name === 'thrown' ? 3000 : 700 : wx?.den ? rnd(3500, 6500) : rnd(5000, 11000));
       if (pending && pending.till > performance.now()) { const p = pending; pending = null; act(p.name, p.pri, p.fn); } else { pending = null; kick(); }
     });
     return true;
@@ -272,12 +274,15 @@ export function createOsya(host, opts = {}) {
   
   function idle() {
     if (job || S.hidden) return;
-    if (S.peek !== crowded) { crowd(crowded); return; }
+    const now = host.crowded ? host.crowded() : crowded; if (now !== crowded || (S.peek !== crowded && !freed)) { crowd(now); return; }
     pile();
+    if (S.storm) { act('power', 1, scenes.power); return; }      
+    if (S.disk) { tidyUp(); act('eject', 1, scenes.eject); return; }
     if (S.peek) { act('glance', 1, glance); return; }
+    if (wx?.due()) { act('cover', 2, wx.change); return; }
+    if (wx?.den) { act('lookout', 1, wx.lookout); return; }
     const late = host.sleepy(S.night); if (late !== S.night) { api.emit(late ? 'night' : 'day'); return; }
     Mood.step(mood, { now: Date.now(), hour: new Date().getHours(), asleep: S.night, music: !!S.music });
-    if (S.storm) return;
     if (S.night) { if (S.stance !== 'nap') act('sleep', 1, bedtime); return; }
     if (S.music) { act('dance', 1, dance); return; }
     if (host.hot() && performance.now() - hotAt > 180000) { hotAt = performance.now(); react('heat'); return; }
@@ -285,7 +290,8 @@ export function createOsya(host, opts = {}) {
     add('swing', on ? 4 : 0, 'rest', async ok => { swing(4200); await wait(4200); if (ok()) restPose(); });
     add('glance', 3, '', glance);
     add('shakeoff', snowed > 1 ? 3 : 0, '', scenes.snowed);
-    add('spark', host.ny() ? 0.5 : 0, 'chore', sparkle);
+    add('fan', S.cover === 'heat' ? 4 : 0, '', wx?.fan);
+    add('spark', host.ny() && S.cover !== 'brella' ? 0.5 : 0, 'chore', sparkle);
     add('tea', cold.size ? 2 : 1.2, 'tea', tea);
     add('count', 1, 'chore', count);
     add('tidy', on ? 1.6 : 0, 'chore', tidy);
@@ -299,23 +305,45 @@ export function createOsya(host, opts = {}) {
     let r = Math.random() * w.reduce((s, x) => s + x[0], 0);
     for (const [k, n, fn] of w) if ((r -= k) <= 0) { act(n, 1, fn); return; }
   }
-  let crowded = false, hotAt = -1e9, forgot = false;
+  
+  let wx = null, wxAsked = false;
+  const bare = () => { S.cover = ''; wx?.set(''); };
+  const soon = ms => {
+    if (!alive || !wx?.due()) return;
+    if (job) { if (job.pri < 2 || job.name === 'dance') { tidyUp(); act('cover', 2, wx.change); } return; }      
+    idleAt = Math.min(idleAt, performance.now() + ms); kick();
+  };
+  function weather(kind) {
+    const k = ['rain', 'sleet', 'storm', 'blizzard', 'heat'].includes(kind) ? kind : '';
+    if (k === S.sky) return; S.sky = k; if (!/storm|blizzard/.test(k)) { S.scared = false; if (pending?.name === 'storm') pending = null; }
+    if (k && !wxAsked) { wxAsked = true; import('./osya-wx.js').then(m => { wx = m.createWx({ S, rig, look, host, act, wait, kick, show, face, say, put, leapTo, led, rest: () => restPose(), stand: () => standPose(), pose: plainPose }); soon(300); }).catch(e => { wxAsked = false; console.warn('Ossie without an umbrella', e); }); }
+    soon(rnd(300, 900));
+  }
+  let crowded = false, freed = false, hotAt = -1e9, forgot = false;
   async function glance(ok) { look.tn = rnd(0, 1) < 0.5 ? -0.8 : 0.8; look.x = Math.sign(look.tn); kick(); await wait(1600); if (ok()) { look.tn = look.x = 0; kick(); await wait(200); } }
   
   async function catPlay(ok) {
-    const side = S.x < host.cat().x ? 1 : -1, got = await new Promise(go => { host.call({ x: S.x + 56 * S.size, y: S.y, done: go }); setTimeout(() => go(false), 9000); });
+    const side = S.x < host.cat().x ? 1 : -1, got = await Promise.race([new Promise(done => host.call({ x: S.x + 56 * S.size, y: S.y, done })), wait(9000)]);
     if (!got || !ok()) return;
     look.tn = side * 0.7; look.x = 1; face({ mouth: 'flat' }); const s = S.place === 'win' ? POSES.sit : S.stance === 'floor' ? POSES.floor : POSES.stand;
     for (let i = 0; i < 3 && ok(); i++) { show({ ...s, tu: 34, tl: -6 }, { ms: 90 }); await wait(380); if (!ok()) return; show({ ...s, tu: 8, tl: 6 }, { ms: 240 }); await wait(420); }
     if (!ok()) return; say('cat'); show({ ...s, tu: 32, tl: -14 }); await wait(1500); if (ok()) { look.tn = look.x = 0; face({}); restPose(); }
   }
   
+  
+  let ducks = 0;
   function crowd(on) {
-    crowded = on; if (!alive || on === S.peek || S.place === 'hand') return;
+    const same = on === crowded; if (!same) freed = false;
+    crowded = on; if (!alive || on === S.peek || freed || S.place === 'hand' || same && job?.name === 'crowd') return;
     act('crowd', 3, async ok => {
       if (on) { if (S.place === 'win' || S.place === 'air') { toDesk(); S.y = Math.min(S.y, host.bar()); S.x = clamp(S.x, 40, host.far()); if (!await slide(host.bar(), ok)) return; }
-        if (S.stance === 'nap') wakeUp(); S.night = false; S.peek = true; S.place = 'peek'; S.held = null; S.stance = 'stand'; rig.item('hr', ''); face({}); show('ledge', { front: true }); await slide(host.bar() + 84 * S.size, ok); }
-      else { S.peek = false; await slide(host.bar(), ok); if (!ok()) return; S.place = 'bar'; put(); standPose(); }
+        if (S.stance === 'nap') wakeUp(); bare(); S.night = false; S.resume = null; S.held = null; S.stance = 'stand'; rig.item('hr', '');
+        const low = k => slide(host.bar() + k * S.size, ok), play = !calm() && S.place === 'bar';
+        if (play) { look.y = -1; face({ mouth: 'o' }); show('cover', { ms: 120, front: true }); await wait(520); if (!ok()) return; look.y = 0; if (crowded) { show('crouch', { ms: 110 }); await wait(170); if (!ok()) return; } if (!crowded) { face({}); standPose(); return; } }
+        S.peek = true; S.place = 'peek'; face({}); show('ledge', { front: true });
+        if (play) { if (!await low(190)) return; await wait(650); if (!ok()) return; }
+        if (await low(84)) { say('duck', { free: ducks++ > 2 }); await glance(ok); } }
+      else { S.peek = false; await slide(host.bar(), ok); if (!ok()) return; S.place = 'bar'; put(); standPose(); say('unduck', { free: ducks > 1 }); }
     });
   }
   function slide(y, ok) {
@@ -387,6 +415,7 @@ export function createOsya(host, opts = {}) {
   const scenes = {
     async shaken(ok) { say('shaken'); face({ eyes: 'cross', mouth: 'wavy' }); const u = await drop(rnd(-160, 160), -300); if (!u) return; face({ eyes: 'cross', mouth: 'wavy' }); if (!await land(u, ok)) return; face({ eyes: 'cross', mouth: 'wavy' }, 900); await wait(900); },
     async storm(ok) {
+      if (wx?.den) return wx.lamp(ok);
       S.storm = true; rig.item('hr', ''); hush(); led(); face({ eyes: 'line', mouth: 'flat' });
       const s = { ...at(nowT), ...(S.place === 'win' ? POSES.sit : {}), tu: -15, tl: 10, hd: 6 };
       show(s, { ms: 80 }); await wait(1300); if (!ok()) return;
@@ -408,6 +437,7 @@ export function createOsya(host, opts = {}) {
       const p = at(nowT); show({ ...p, hl: [-20, -60], hr: [20, -60] }, { front: true }); await wait(900); if (ok()) { face({}); restPose(); }
     },
     async kick(ok) {
+      if (wx?.den) bare();                                      
       const t = performance.now(); while (kicks.length && t - kicks[0] > 20000) kicks.shift(); kicks.push(t);
       if (kicks.length >= 3) { face({ mouth: 'smirk' }); show(S.place === 'win' ? 'grip' : 'crouch', { ms: 60 }); say('braced'); await wait(1500); if (ok()) { face({}); restPose(); } return; }
       const u = await drop(S.place === 'win' ? rnd(-220, 220) : rnd(-50, 50), S.place === 'win' ? -420 : -560);
@@ -419,7 +449,7 @@ export function createOsya(host, opts = {}) {
       for (let i = 0; i < 20 && ok(); i++) { rig.led(2, Math.random() < 0.55 ? LED.disk : LED.off); look.x = (i % 5) / 2 - 1; look.y = 0.3; kick(); pose(nowT); await wait(120); }
       if (!ok()) return; look.x = look.y = 0; led(); rig.ahoge('arrow'); face({}); say('disk'); await wait(2600); if (ok()) await scenes.eject(ok);
     },
-    async eject(ok) { S.disk = false; for (let y = 0; y >= -14; y -= 3.5) { rig.disk(y); await wait(60); if (!ok()) break; } rig.disk(null); },
+    async eject(ok) { for (let y = 0; y >= -14; y -= 3.5) { rig.disk(y); await wait(60); if (!ok()) return; } rig.disk(null); S.disk = false; },
     async fixed(ok) { const s = S.place === 'win' ? POSES.sit : POSES.stand; rig.led(2, LED.disk); face({ eyes: 'happy', mouth: 'open' }); show({ ...s, hl: [-30, -58], hr: [30, -58] }, { ms: 110, front: true }); say('fixed'); await wait(1700); if (ok()) { led(); face({}); restPose(); } },
     async snowed(ok) {
       const s = at(nowT); face({ eyes: 'shut', mouth: 'wavy' }); show(t => ({ ...s, hd: Math.sin(t / 45) * 12, lean: Math.sin(t / 45) * 3, tl: Math.sin(t / 60) * 9 }), { live: 800 }); await wait(450); if (!ok()) return; shakeOff(); spring.v += 260; await wait(400); if (!ok()) return; face({}); restPose(); say('snowed'); await wait(900);
@@ -444,10 +474,10 @@ export function createOsya(host, opts = {}) {
     if (S.peek) { const k = { storm: 'storm', shaken: '', memory: '' }[name] ?? name; if (k && LINES[k]) say(k); face({ mouth: 'o' }, 700); return; }      
     if (S.night && !['kick', 'shaken', 'storm'].includes(name)) { act('poked', 2, stir); return; }
     if (S.stance === 'nap') wakeUp();
-    tidyUp(name); act(name, name === 'storm' || name === 'shaken' ? 3 : 2, scenes[name]);
+    tidyUp(); act(name, name === 'storm' || name === 'shaken' ? 3 : 2, scenes[name]);
   }
   
-  function tidyUp(name) { if (job && job.pri > 2) return; if (!S.storm) rig.item('hr', ''); fig.style.filter = ''; look.x = look.y = look.tn = 0; face({}); led(); rig.ahoge('arrow'); rig.disk(S.disk ? 0 : null); }
+  function tidyUp() { if (job && job.pri > 2) return; if (!S.storm) rig.item('hr', ''); wx?.set(S.cover); look.x = look.y = look.tn = 0; face({}); led(); rig.ahoge('arrow'); rig.disk(S.disk ? 0 : null); }
   const stir = async ok => { face({ eyes: 'shut', mouth: 'wavy' }); rig.zzz(0); const z = bed; bed = 0; show({ ...at(nowT), hd: 6 }); say('poked'); await wait(2200); if (!ok()) return; bed = z; face({ eyes: 'shut', mouth: 'flat' }); show({ ...at(nowT), hd: 15 }, { ms: 500 }); };
 
   
@@ -455,25 +485,27 @@ export function createOsya(host, opts = {}) {
   const local = e => { const d = host.desk, r = d.getBoundingClientRect(); return { x: (e.clientX - r.left) * d.clientWidth / (r.width || 1), y: (e.clientY - r.top) * d.clientHeight / (r.height || 1) }; };      
   
   const hold = id => { try { fig.setPointerCapture(id); } catch {  } };
-  fig.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); e.stopPropagation(); hold(e.pointerId); press = { id: e.pointerId, ...local(e), vx: 0, vy: 0, t: performance.now(), held: false }; });
+  fig.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); e.stopPropagation(); if (press) return; hold(e.pointerId); press = { id: e.pointerId, ...local(e), vx: 0, vy: 0, t: performance.now(), held: false }; });
   fig.addEventListener('pointermove', e => {
     const m = local(e), t = performance.now();
     if (!press) { if (e.buttons) return;                                             
       if (lastM && t - strokeAt < 260) stroke += Math.abs(m.x - lastM.x); else stroke = 0;
       strokeAt = t; lastM = m;
-      if (stroke > 190 && !S.peek && !(job && job.pri > 1)) { stroke = 0; if (S.night) { act('poked', 2, stir); return; } Mood.touch(mood, 'pet', Date.now()); tidyUp('pet'); act('pet', 2, petted); }
+      if (stroke > 190 && !S.peek && !(job && job.pri > 1)) { stroke = 0; if (S.night) { act('poked', 2, stir); return; } Mood.touch(mood, 'pet', Date.now()); tidyUp(); act('pet', 2, petted); }
       return;
     }
     if (e.pointerId !== press.id) return;
     const dt = Math.max(1, t - press.t) / 1000, dx = m.x - press.x, dy = m.y - press.y;
-    if (!press.held) { if (S.peek || Math.hypot(dx, dy) < 6) return; grab(); }
+    if (!press.held) { if (Math.hypot(dx, dy) < 6) return; grab(); }
     if (!fig.hasPointerCapture(press.id)) hold(press.id);
     press.vx += (dx / dt - press.vx) * 0.4; press.vy += (dy / dt - press.vy) * 0.4; press.x = m.x; press.y = m.y; press.t = t;
     spring.v = clamp(spring.v - dx * 5.5, -420, 420); kick();
   });
   const petted = async ok => { face({ eyes: 'happy', blush: 1 }); const s = at(nowT); show(t => ({ ...s, hd: Math.sin(t / 170) * 7, tl: Math.sin(t / 120) * 9, tu: 4 }), { live: 1500 }); say('pet'); await wait(1500); if (ok()) { face({}); restPose(); } };
   function grab() {
-    press.held = true; if (S.stance === 'nap') wakeUp(); tidyUp('hold'); hush(); Mood.touch(mood, 'hold', Date.now());
+    press.held = true; if (S.peek) { S.peek = false; S.place = 'bar'; freed = true; put(); }      
+    if (wx?.den) bare();                                       
+    if (S.stance === 'nap') wakeUp(); tidyUp(); hush(); Mood.touch(mood, 'hold', Date.now());
     act('hold', 4, async ok => {
       toDesk(); if (!press) { S.place = 'bar'; return; } hold(press.id); S.place = 'hand'; S.held = null; S.stance = 'stand'; rig.shadow(0); fast(true);
       show(t => { const k = t / 110; return { ...POSES.held, fl: [-8 + Math.sin(k) * 4, -7 - Math.max(0, Math.sin(k)) * 5, 16 + Math.sin(k) * 12], fr: [10 + Math.sin(k + 2) * 4, -8 - Math.max(0, Math.sin(k + 2)) * 5, -10 + Math.sin(k + 2) * 12] }; }, { ms: 120 });
@@ -490,20 +522,21 @@ export function createOsya(host, opts = {}) {
     act('thrown', 3, async ok => { const u = await drop(vx, vy); if (u && await land(u, ok)) { if (S.night) return; say('land'); if (!u.win) await dust(ok); } });
   }
   const up = e => { if (press && e.pointerId === press.id) letGo(e.type === 'pointerup'); };
-  addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+  const bye = new AbortController(), { signal } = bye, CAP = { capture: true, signal };
+  addEventListener('pointerup', up, CAP); addEventListener('pointercancel', up, CAP);
   function poke() {
     const t = performance.now(); Mood.touch(mood, 'poke', Date.now());
-    if (S.peek) { face({ eyes: 'shut' }, 500); say('poke'); return; }
+    if (S.peek) { face({ eyes: 'shut' }, 500); say('behind'); return; }
     if (S.night) { while (pokes.length && t - pokes[0] > 15000) pokes.shift(); pokes.push(t); if (pokes.length > 1) { pokes.length = 0; host.woke(); api.emit('day'); } else act('poked', 2, stir); return; }
     while (pokes.length && t - pokes[0] > 9000) pokes.shift(); pokes.push(t);
-    tidyUp('poke');
-    act('poke', 2, async ok => { const p = at(nowT); face(pokes.length > 4 ? { mouth: 'sad' } : { mouth: 'o' }, 500); show({ ...p, sq: 0.93, hd: -5 }, { ms: 50 }); await wait(110); if (!ok()) return; show(p, { ms: 160 }); say(pokes.length > 4 ? 'many' : 'poke'); await wait(700); if (ok()) restPose(); });
+    tidyUp();
+    act('poke', 2, async ok => { const p = at(nowT); face(pokes.length > 4 ? { mouth: 'sad' } : { mouth: 'o' }, 500); show({ ...p, sq: 0.93, hd: -5 }, { ms: 50 }); await wait(110); if (!ok()) return; show(p, { ms: 160 }); say(pokes.length > 4 ? 'many' : { box: 'inside', heap: 'buried' }[wx?.den] || 'poke'); await wait(700); if (ok()) restPose(); });
   }
   
   host.desk.addEventListener('pointerover', e => { const w = S.win; if (!w || S.night || S.storm || !e.target.closest?.(host.closeSel) || !w.el.contains(e.target)) return;
     act('grip', 3, async ok => { rig.item('hr', ''); look.tn = 0.7; look.x = 1; face({ mouth: 'wavy', sweat: true }); show('grip', { ms: 70 }); say('grip'); const was = spring.v; await wait(60);
       while (ok() && S.win === w && w.el.querySelector(host.closeSel)?.matches(':hover')) { spring.v += rnd(-60, 60); kick(); await wait(260); }
-      if (!ok() || S.win !== w) return; look.tn = look.x = 0; face({ mouth: 'smirk' }, 900); seatPose(); say('spared'); }); });
+      if (!ok() || S.win !== w) return; look.tn = look.x = 0; face({ mouth: 'smirk' }, 900); seatPose(); say('spared'); }); }, { signal });
   
   let gx = 0, gy = 0;
   const gaze = e => {
@@ -512,7 +545,7 @@ export function createOsya(host, opts = {}) {
     const nx = far > 620 || far < 40 ? 0 : Math.round(clamp(dx / 110, -1, 1)), ny = far > 620 || far < 40 ? 0 : Math.round(clamp(dy / 110, -1, 1));
     if (nx === gx && ny === gy) return; gx = nx; gy = ny; if (!look.tn) { look.x = nx; look.y = ny; liveTill = Math.max(liveTill, performance.now() + 20); kick(); }
   };
-  host.desk.addEventListener('pointermove', gaze, { passive: true });
+  host.desk.addEventListener('pointermove', gaze, { passive: true, signal });
 
   
   const onHide = () => (document.hidden ? sleep() : resume());
@@ -522,7 +555,7 @@ export function createOsya(host, opts = {}) {
   }
   function resume() {
     if (alive || S.hidden) return; alive = true; const t = nowT = performance.now(); spring.a = spring.v = 0; blinkAt = t + 2000; breathAt = t + 1500; idleAt = t + 3000;
-    tidyUp('resume'); relocate(); if (S.stance === 'nap') { S.stance = 'stand'; } if (!S.night) { bed = 0; rig.zzz(0); rig.cap(false); } if (S.storm) face({ mouth: 'flat' }); restPose(); frame(t);
+    tidyUp(); relocate(); if (S.stance === 'nap') { S.stance = 'stand'; } if (!S.night) { bed = 0; rig.zzz(0); rig.cap(false); } if (S.storm) face({ mouth: 'flat' }); restPose(); frame(t);
   }
   function relocate() { if (S.win || S.place === 'air' || S.place === 'hand') return; if (S.place === 'btn') { const b = S.held && host.button(S.held); if (b) { S.x = b.x; S.y = b.y + 4; put(); return; } S.place = 'bar'; } S.y = host.bar() + (S.peek ? 84 * S.size : 0); S.x = clamp(S.x, 40, host.far()); put(); }
 
@@ -530,7 +563,7 @@ export function createOsya(host, opts = {}) {
     el: wrap, rig, mood, state: S, stat,
     get job() { return job?.name || ''; },
     start() {
-      host.desk.append(wrap); document.addEventListener('visibilitychange', onHide); addEventListener('resize', relocate);
+      host.desk.append(wrap); document.addEventListener('visibilitychange', onHide, { signal }); addEventListener('resize', relocate, { signal });
       wrap.style.setProperty('--k', S.size); led(); S.place = 'peek'; S.x = host.near() + 50; S.y = host.bar() + 190 * S.size; put(); resume(); S.y = host.bar() + 190 * S.size; put(); show('ledge', { front: true });
       act('intro', 2, async ok => {
         
@@ -544,7 +577,8 @@ export function createOsya(host, opts = {}) {
     },
     
     beat(ms) { if (!S.music) return; S.beat = ms; const t = performance.now(), off = ((t - S.music) % ms + ms) % ms; S.music += (off > ms / 2 ? off - ms : off) * 0.4; },
-    crowd,
+    crowd, weather,
+    strike(s) { if (alive && !S.hidden) wx?.strike(s); },        
     
     winter(list, { falling = false, hot = false, quiet = false } = {}) {
       const was = cold; cold = new Set(list); if (falling && !S.falling) snowT = performance.now(); S.falling = falling; if (!falling && snowed) { snowed = 0; rig.snow(0); }
@@ -556,19 +590,20 @@ export function createOsya(host, opts = {}) {
     wear(list, quiet) { if (rig.wear(list) && !quiet && alive && !S.night && !job) say('wear'); kick(); },
     closed(id) { if (S.win?.id === id) gone(S.win, 'closed'); if (S.held === id && S.place === 'btn') { S.held = null; act('closed', 3, async ok => { const u = await drop(0, -260); if (u && await land(u, ok)) say('closed'); }); } },
     emit(ev) {                                                
-      if (S.hidden || !alive) return;
-      if (S.peek && ['night', 'day', 'music', 'hush'].includes(ev)) { if (ev === 'music') S.music = performance.now(); if (ev === 'hush') S.music = 0; return; }
-      if (ev === 'night') { S.night = true; S.music = 0; tidyUp('night'); act('sleep', 3, bedtime); } else if (ev === 'day') { S.night = false; const was = S.stance === 'nap'; wakeUp(); act('wake', 3, async ok => { show({ ...(S.place === 'win' ? POSES.sit : POSES.stand), hl: [-22, -62], hr: [22, -62], hd: -6 }, { ms: 300, front: true }); face({ eyes: 'shut', mouth: 'o' }); await wait(900); if (!ok()) return; face({}); restPose(); if (was) say('wake'); }); }
-      else if (ev === 'music') { S.music = performance.now(); if (!S.night && !S.storm) act('dance', 2, dance); } else if (ev === 'hush') { S.music = 0; if (job?.name === 'dance') { act('hush', 2, async () => { face({}); restPose(); }); } }
+      if (S.hidden) return;
+      if (ev === 'music') S.music = performance.now(); else if (ev === 'hush') S.music = 0;      
+      if (!alive || S.peek && ['night', 'day', 'music', 'hush'].includes(ev)) return;
+      if (ev === 'night') { S.night = true; S.music = 0; bare(); tidyUp(); act('sleep', 3, bedtime); } else if (ev === 'day') { S.night = false; const was = S.stance === 'nap'; wakeUp(); act('wake', 3, async ok => { show({ ...(S.place === 'win' ? POSES.sit : POSES.stand), hl: [-22, -62], hr: [22, -62], hd: -6 }, { ms: 300, front: true }); face({ eyes: 'shut', mouth: 'o' }); await wait(900); if (!ok()) return; face({}); restPose(); if (was) say('wake'); }); }
+      else if (ev === 'music') { if (!S.night && !S.storm && !wx?.den) act('dance', 2, dance); } else if (ev === 'hush') { if (job?.name === 'dance') act('hush', 2, async () => { face({}); restPose(); }); }
       else if (scenes[ev]) react(ev);
     },
     restored(id) { if (S.held !== id || S.place !== 'btn') return; S.held = null; act('back', 3, async ok => { say('back'); S.place = 'bar'; const w = host.windows().find(x => x.id === id); if (!w || !fits(w)) { S.y = host.bar(); put(); standPose(); return; } show('crouch', { ms: 60 }); await wait(90); if (!ok()) return; if (!await leapTo(room(w, S.x), w.y) || !ok()) return; await land(under(S.x, S.y - 6), ok); }); },
     size(k) { S.size = k; wrap.style.setProperty('--k', k); },
     quiet(on) { S.quiet = on; if (on) hush(); },
     calm(on) { opts.calm = on; kick(); },
-    hide(on) { if (on === S.hidden) return; if (on) { S.hidden = true; toDesk(); sleep(); wrap.hidden = true; } else { S.hidden = false; wrap.hidden = false; S.place = 'bar'; S.peek = S.night = false; S.held = null; S.music = 0; S.win = null; S.stance = 'stand'; relocate(); resume(); } },
-    dismiss() { act('away', 3, async ok => { say('away'); if (S.place !== 'bar') { const u = await drop(0, -200); if (!u) return; S.place = 'bar'; if (u.win) { S.y = u.y; } } if (!ok()) return; S.y = host.bar(); await walkTo(host.desk.clientWidth - 50); if (ok()) { await wait(250); api.hide(true); opts.onAway?.(); } }); },
-    destroy() { S.hidden = true; toDesk(); sleep(); wrap.remove(); document.removeEventListener('visibilitychange', onHide); removeEventListener('resize', relocate); host.desk.removeEventListener('pointermove', gaze); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); },
+    hide(on) { if (on === S.hidden) return; if (on) { S.hidden = true; toDesk(); sleep(); bare(); wrap.hidden = true; } else { S.hidden = false; wrap.hidden = false; S.place = 'bar'; S.peek = S.night = false; S.held = null; S.music = 0; S.win = null; S.stance = 'stand'; relocate(); resume(); } },
+    dismiss() { act('away', 3, async ok => { if (wx?.den) { bare(); standPose(); } say('away'); if (S.place !== 'bar') { const u = await drop(0, -200); if (!u) return; S.place = 'bar'; if (u.win) { S.y = u.y; } } if (!ok()) return; S.y = host.bar(); await walkTo(host.desk.clientWidth - 50); if (ok()) { await wait(250); api.hide(true); opts.onAway?.(); } }); },
+    destroy() { S.hidden = true; toDesk(); sleep(); wrap.remove(); bye.abort(); },
   };
   return api;
 }

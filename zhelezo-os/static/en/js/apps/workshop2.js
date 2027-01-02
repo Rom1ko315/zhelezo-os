@@ -600,7 +600,7 @@ const PATCH = [
   ['tape', '🟦 Cover it with blue electrical tape', '"Blue electrical tape fixes everything. Except this." Cable_Manager did warn us.'],
 ];
 const FACTS = [['layers', 'multilayer board, the bit went through every layer'], ['short', 'power plane shorted to ground'], ['inner', 'open traces on inner layers: out of reach']];
-function sceneDrill({ stage, say, done, later }) {
+function sceneDrill({ stage, say, done, won, later }) {
   const ev = { layers: false, short: false, inner: false };
   const jump = [false, false, false];
   let tool = 'lens', deburred = false, running = false, finished = false, step = '';
@@ -653,7 +653,7 @@ function sceneDrill({ stage, say, done, later }) {
     if (finished) return;
     finished = true;
     say('"I can\'t fix it. Nobody can. Look here, I\'ll show you why."');
-    later(() => done({ thanks }), 1500);
+    won?.({ thanks }); later(() => done({ thanks }), 1500);
   }
   hole.addEventListener('click', () => {
     if (finished) return;

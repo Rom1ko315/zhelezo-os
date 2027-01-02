@@ -96,7 +96,7 @@ button{font:inherit; color:inherit}
 #loaderText{margin:0; opacity:.85; min-height:1.5em}
 
 
-#desktop{background-color:var(--desk); overflow:hidden; user-select:none; -webkit-user-select:none}
+#desktop{background-color:var(--desk); overflow:hidden; overflow:clip;       user-select:none; -webkit-user-select:none}
 #desktop[data-wall="dots"]{background-image:radial-gradient(var(--desk-dot) 22%, transparent 24%); background-size:18px 18px}
 #desktop[data-wall="sakura"]{background:linear-gradient(160deg,#ffd6e8,#e3d4ff 55%,#c7e8ff)}
 :root[data-theme="dark"] #desktop[data-wall="sakura"]{background:linear-gradient(160deg,#5a2e4a,#3b2f63 55%,#24395a)}
@@ -132,11 +132,11 @@ button{font:inherit; color:inherit}
 
 #petals{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0}
 .petal{position:absolute; top:-30px; width:14px; height:11px; background:var(--sakura); border:2px solid var(--line); border-radius:80% 0 80% 0; animation:fall linear infinite}
-@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
+@keyframes fall{to{transform:translate(var(--dx),calc(110*var(--vh,1vh))) rotate(540deg)}}
 
 
 #windows{position:absolute; inset:0 0 var(--taskbar-h) 0; z-index:2; pointer-events:none}
-.win{position:absolute; pointer-events:auto; display:flex; flex-direction:column; min-width:260px; min-height:150px;
+.win{position:absolute; pointer-events:auto; display:flex; flex-direction:column; min-width:260px; min-height:150px; max-width:100%; max-height:100%;
   background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:12px; box-shadow:7px 7px 0 var(--shadow);
   overflow:hidden; transition:transform .14s ease, opacity .14s ease; user-select:text; -webkit-user-select:text}
 .win.opening,.win.closing{transform:scale(.92) translateY(10px); opacity:0}
@@ -676,11 +676,13 @@ body.rgb #desktop{animation:hue 6s linear infinite}
 .fur-bar label{font-weight:700; font-size:.85rem; display:flex; gap:6px; align-items:center}
 .fur-bar .field{font:inherit; font-weight:400; padding:4px 6px; border:2px solid var(--line); border-radius:6px; background:var(--field); color:var(--text)}
 .fur-bar .btn{padding:6px 12px}
-.fur-stage{position:relative; min-height:220px; background:#1c1430; overflow:hidden}
+.fur-stage{position:relative; min-height:220px; background:#1c1430; overflow:hidden; container-type:size}
 .fur-stage:fullscreen{width:100vw; height:100vh}
 .fur-cv{position:absolute; inset:0; width:100%; height:100%; display:block}
 .fur-hud{position:absolute; left:10px; top:10px; display:grid; gap:1px; padding:6px 10px; border-radius:8px; background:rgba(10,6,20,.62); color:#fff4ea; font-family:var(--mono); font-size:.8rem; pointer-events:none; max-width:calc(100% - 20px)}
 .fur-hud span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+@container (min-aspect-ratio:8/5){ .fur-hud{max-width:max(190px,calc(50cqw - 38cqh - 16px))} .fur-hud span{white-space:normal; overflow-wrap:anywhere; text-wrap:balance} }
 .fur-hud b{color:#ffc4dc} .fur-fps{color:#8dff9e; font-size:1.25rem; font-weight:700} .fur-dim{opacity:.65}
 .fur-graph{position:absolute; left:0; right:0; bottom:0; width:100%; height:56px; background:linear-gradient(transparent,rgba(10,6,20,.55)); pointer-events:none}
 .fur-banner{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:grid; gap:4px; justify-items:center; text-align:center; padding:14px 18px; border:3px solid var(--line); border-radius:12px; background:var(--paper); color:var(--text); box-shadow:5px 5px 0 var(--shadow); width:max-content; max-width:calc(100% - 24px)}

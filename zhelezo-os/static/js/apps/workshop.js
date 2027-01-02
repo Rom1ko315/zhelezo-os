@@ -22,6 +22,9 @@ import { buildsDone, buildOpen, syncBuilds, buildPay } from '../builds.js';
 import { BUILD_ORDERS, STAND } from './buildorders.js';
 // 2.0: своя лавка — продажа собранных ПК. Деньги и правила у неё свои, доска только показывает карточки
 import { SHOP, SHOP_NEW, shopCards } from './lavka.js';
+// полка «Ноутбуки»: ремонты из настоящего журнала. Списки, сцены и случаи качаются, когда её открыли
+import { laptopShelf } from '../wow/fix-shelf.js';
+import { loose } from '../wow/loose.js';
 import '../world-boot.js';
 
 const beep = () => tone(2300, 0.35, { type: 'square', vol: 0.07 });
@@ -477,11 +480,17 @@ const isSeasonal = o => ORDERS3.includes(o);
 const isBuild = o => BUILD_ORDERS.includes(o);
 const isShop = o => o === SHOP || o === SHOP_NEW;
 const isStand = o => o === STAND || isShop(o);               // без клиента, звания и общей кассы
-const unlockedAt = o => (isStand(o) || allOpen() ? true : isBuild(o) ? buildOpen(o) : isSeasonal(o) ? nySeason() : isShift(o) ? shiftOpen() && shiftDone().length >= o.need : repairsDone().length >= o.need);
+const unlockedAt = o => (o.fix ? !o.lock() : isStand(o) || allOpen() ? true : isBuild(o) ? buildOpen(o) : isSeasonal(o) ? nySeason() : isShift(o) ? shiftOpen() && shiftDone().length >= o.need : repairsDone().length >= o.need);
 const FORUM = 'https://форум.железо';
 // заказ дня каждый день новый, поэтому в общий список не входит и собирается при обращении
 const isDaily = o => o.id === 'daily';
 const findOrder = id => (id === 'daily' ? dailyOrder() : id === 'stand' ? STAND : id === 'shop' ? SHOP : id === 'shop-new' ? SHOP_NEW : ALL.find(x => x.id === id) || BUILD_ORDERS.find(x => x.id === id));
+
+// Непробитые чеки: работа сделана, а записать её не вышло. Места в хранилище как раз и нет, поэтому ждут они в памяти страницы:
+// закрытый Верстак, другой заказ и перезагрузка ОС их не стирают, пробить можно с доски. Ключ — заказ, у заказа дня ещё и день
+const dues = new Map(), dueKey = o => o.id + (o.day || '');
+const owe = (o, res) => { if (res) dues.set(dueKey(o), { o, res }); else dues.delete(dueKey(o)); hold('чек', dues.size > 0); };
+bus.on('reset', () => { dues.clear(); hold('чек', false); });
 const hm = ms => `${Math.floor(ms / 3600e3)} ч ${Math.floor(ms % 3600e3 / 60e3)} мин`;
 
 registerApp({
@@ -494,30 +503,50 @@ registerApp({
     const root = h('div', { class: 'ws' }, board, bench);
     body.append(root);
 
-    function stopScene() { hold(win, false); token++; cleanups.forEach(f => { try { f(); } catch { /* */ } }); cleanups = []; api = null; }
+    let busy = false, book = false;                            // book — справочник уже открыт: двойной щелчок второго не зовёт
+    // safe — победа уже оплачена или лежит непробитым чеком, на столе доигрывает праздник; live — что сейчас в руках; gone — окно закрыли
+    let safe = false, live = null, gone = false, asking = null;
+    const grip = x => { busy = x; hold(win, x); win.guard = atRisk() ? leave : null; };
+    // Пропадёт ли начатое, если уйти со стола. У сборки под заказ черновик переживает уход, у ремонтов и уроков его нет
+    const atRisk = () => busy && !(live && isBuild(live));
+    // один вопрос на все выходы: крестик, другая карточка, «К заказам»
+    const leave = () => asking ||= dialog({ title: 'На верстаке начатый ремонт', icon: '🧰', text: 'Недоделанный ремонт не сохраняется: уйдёшь сейчас — придётся начинать заново.', buttons: [{ label: 'Сначала доделаю', value: false }, { label: 'Всё равно уйти', value: true }] })
+      .then(v => v === true).finally(() => { asking = null; });
+    const unless = fn => { if (!atRisk()) return fn(); leave().then(ok => { if (ok && !gone) fn(); }); };
+    const home = () => unless(() => { stopScene(); cur = null; blank(); renderBoard(); });
+    // карточка на доске. Та, что уже на столе, начатое не сбрасывает: для этого есть «Начать заново»
+    const pick = id => { if (live && cur === id && !isShop(live) && (!live.day || live.day === dailyInfo().day)) return; unless(() => openOrder(id)); };
+    const lap = laptopShelf({ win, body, root, board, bench, renderBoard, openOrder, pick, settled, say0: t => say0(t), cur: () => cur, busy: atRisk, cash, noCash, payLine: (...a) => payLine(...a), forumBtn: () => forumBtn(), stopScene, home });
+    // по каналу на соседний экран начатое не уедет: спросит js/wow/multi.js
+    win.stay = () => (atRisk() || dues.size || loose.any() ? 'На верстаке незаконченная работа, и живёт она только в этом окне. Закончи её, и он переедет.' : '');
 
+    function stopScene() { live = null; safe = false; grip(false); token++; cleanups.forEach(f => { try { f(); } catch { /* */ } }); cleanups = []; api = null; }
+
+    const purse = () => h('div', { class: 'ws-purse', title: 'Шайбы платят клиенты. Тратятся на радиорынке' }, h('span', {}, `💰 ${money(coins())}`),
+      h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--peach)' }, onclick: () => open('browser', { url: SHOP_URL }) }, '🛒 Радиорынок'));
     function renderBoard() {
+      if (lap.on()) return fill(board, lap.tabs(), dueCards(), purse(), lap.cards());
       const got = repairsDone(), got2 = shiftDone(), rank = masterRank();
-      const got3 = buildsDone();
+      const got3 = buildsDone(), skilled = got.length + got2.length + got3.length + seasonalDone().length > 0 || dailyInfo().total > 0;
       const card = o => {
         const night = isShift(o), build = isBuild(o), mine = build ? got3 : isSeasonal(o) ? seasonalDone() : night ? got2 : got;
         const fixed = mine.includes(o.id), openOk = unlockedAt(o);
         return h('button', { type: 'button', class: 'ws-order' + (o.id === cur ? ' on' : '') + (fixed ? ' fixed' : '') + (openOk ? '' : ' locked'),
-          onclick: () => (openOk ? openOrder(o.id) : say0(build ? `Эту сборку доверят после ${o.need} сданных. Сейчас: ${got3.length}.` : night ? `Этот заказ доверят, когда закроешь ночных: ${o.need}. Сейчас: ${got2.length}.` : `Этот заказ доверят после ${o.need} выполненных. Сейчас: ${got.length}.`)) },
+          onclick: () => (openOk ? pick(o.id) : say0(build ? `Эту сборку доверят после ${o.need} сданных. Сейчас: ${got3.length}.` : night ? `Этот заказ доверят, когда закроешь ночных: ${o.need}. Сейчас: ${got2.length}.` : `Этот заказ доверят после ${o.need} выполненных. Сейчас: ${got.length}.`)) },
         h('span', { class: 'ws-rank r-' + o.rank }, o.rank), h('span', { class: 'ws-oi' }, openOk ? o.icon : '🔒'),
         h('span', { class: 'ws-ot' }, h('b', {}, openOk ? `«${o.title}»` : build ? 'Сборка посложнее' : 'Заказ посложнее'),
           h('small', {}, openOk ? (build ? `${o.client} · ${money(o.budget)}` : o.client) : build ? `откроется после ${o.need} сборок` : night ? `нужно ночных заказов: ${o.need}` : `откроется после ${o.need} заказов`)),
         fixed ? h('span', { class: 'ws-ok' }, '✅') : null);
       };
-      fill(board,
+      fill(board, lap.tabs(), dueCards(),
         h('div', { class: 'ws-me' }, h('div', { class: 'ws-badge' }, rank.letter), h('div', {}, h('small', {}, 'Твоё звание'), h('b', {}, rank.title),
           h('div', { class: 'bar' }, h('i', { style: { width: (got.length / ORDERS.length * 100) + '%', '--c': 'var(--peach)' } })))),
-        h('div', { class: 'ws-purse', title: 'Шайбы платят клиенты. Тратятся на радиорынке' }, h('span', {}, `💰 ${money(coins())}`),
-          h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--peach)' }, onclick: () => open('browser', { url: SHOP_URL }) }, '🛒 Радиорынок')),
+        purse(),
+        lap.lesson(skilled, true),
         h('div', { class: 'ws-h' }, '📅 Заказ дня'),
         (() => {
           const di = dailyInfo(), dz = dailyOrder();
-          return h('button', { type: 'button', class: 'ws-order daily' + (cur === 'daily' ? ' on' : '') + (di.done ? ' fixed' : ''), onclick: () => openOrder('daily') },
+          return h('button', { type: 'button', class: 'ws-order daily' + (cur === 'daily' ? ' on' : '') + (di.done ? ' fixed' : ''), onclick: () => pick('daily') },
             h('span', { class: 'ws-rank' }, '📅'), h('span', { class: 'ws-oi' }, dz.icon),
             h('span', { class: 'ws-ot' }, h('b', {}, di.done ? 'Сегодняшний закрыт' : 'Диагностика на стенде'),
               h('small', {}, di.done ? `новый через ${hm(msToNext())}${di.streak > 1 ? ` · дней подряд: ${di.streak}` : ''}` : `${dz.client}${di.streak ? ` · дней подряд: ${di.streak}` : ''}`)),
@@ -539,57 +568,68 @@ registerApp({
         h('div', { class: 'ws-h ws-h2' }, '🖥️ Сборка под заказ'),
         h('div', { class: 'ws-sheet bsheet', title: 'Накладные: отметка за каждую сданную сборку' }, h('small', {}, 'Накладные'),
           h('div', {}, BUILD_ORDERS.map(o => h('span', { class: 'ws-stamp' + (got3.includes(o.id) ? ' got' : '') }, got3.includes(o.id) ? o.icon : '·')))),
-        h('button', { type: 'button', class: 'ws-order stand' + (cur === 'stand' ? ' on' : ''), onclick: () => openOrder('stand') },
+        h('button', { type: 'button', class: 'ws-order stand' + (cur === 'stand' ? ' on' : ''), onclick: () => pick('stand') },
           h('span', { class: 'ws-rank' }, '🔧'), h('span', { class: 'ws-oi' }, '🖥️'),
           h('span', { class: 'ws-ot' }, h('b', {}, 'Свой стенд'), h('small', {}, 'без клиента и бюджета, как раньше «Собери ПК»'))),
         BUILD_ORDERS.map(card),
-        shopCards(cur, openOrder),
+        shopCards(cur, pick),
         // соседние приборы: платы под щуп живут в Осциллографе, системник целиком — на 3D-стенде
         h('div', { class: 'ws-near muted' }, 'Без клиента:',
           h('button', { type: 'button', onclick: () => open('scope', { src: 'bench' }) }, '🔬 прозвонить плату'),
           h('button', { type: 'button', onclick: () => open('case3d') }, '🧊 разобрать 3D-системник')),
+        lap.lesson(skilled, false),
         h('p', { class: 'ws-foot muted' }, 'Поломки выдуманы, приёмы настоящие. Коврик антистатический, изолента синяя.'));
     }
+    const dueCards = () => [...dues.values()].map(({ o, res }) => h('button', { type: 'button', class: 'ws-order daily', onclick: () => unless(() => punch(o, res)) },
+      h('span', { class: 'ws-rank' }, '🧾'), h('span', { class: 'ws-oi' }, o.icon), h('span', { class: 'ws-ot' }, h('b', {}, 'Чек ещё не пробит'), h('small', {}, `«${o.title}»`))));
     const say0 = text => { sfx.error(); bus.emit('toast', { icon: '🔒', title: 'Рано', text }); };
 
     function blank() {
-      hold(win, false);
-      root.classList.remove('working', 'night');
+      grip(false);
+      root.classList.remove('working', 'night', 'fxs', 'uch');
       fill(bench, h('div', { class: 'ws-blank' }, h('div', { class: 'ws-kit' }, '🧰'),
         h('b', {}, 'Сервисный центр «У Железячницы»'),
         h('p', {}, 'На верстаке коврик для пайки, мультиметр, паяльник, фен, лупа и синяя изолента. Клиенты уже несут своё железо. Выбери заказ на доске слева.'),
         h('div', { class: 'ws-kitrow' }, '📟', '🔥', '🌡️', '🔍', '🥢', '🟦', itemsOf('tool').filter(i => hasItem(i.id)).map(i => i.icon))));
     }
 
+    const take = o => { stopScene(); lap.turn(!!o.fix && !o.pc); cur = o.id; root.classList.add('working'); root.classList.toggle('night', isShift(o)); root.classList.toggle('fxs', !!o.fix && !o.pc); root.classList.toggle('uch', !!o.pc); };
+    const punch = (o, res) => { take(o); finish(o, res); };
+    // сама она ни о чём не спрашивает: гость приходит сюда через pick, а дальше — «Начать заново», ссылки и кнопки итога
     function openOrder(id) {
-      const o = findOrder(id);
+      const due = dues.get(id === 'daily' ? id + dailyInfo().day : id);
+      if (due) return punch(due.o, due.res);               // этот заказ уже сделан, осталась касса
+      const o = lap.order(id) || findOrder(id);
       if (!o || !unlockedAt(o)) return;
-      stopScene();
-      cur = id; root.classList.add('working'); root.classList.toggle('night', isShift(o));
+      take(o);
       const my = token;
       const stage = h('div', { class: 'ws-stage' });
       // руки уже в железе: закрыть вкладку молча теперь нельзя. Пара щелчков из любопытства — ещё не ремонт
       let touched = 0;
-      const at = isDaily(o) ? dailyInfo().day : null;       // заказ дня открыли сегодня, а сдать могут и завтра
-      if (!isStand(o)) for (const ev of ['pointerdown', 'keydown']) stage.addEventListener(ev, () => { if (alive() && ++touched === 3) hold(win, true); }, true);
+      const job = isDaily(o) ? { ...o, day: dailyInfo().day } : o;       // заказ дня открыли сегодня, а сдать могут и завтра
+      live = job;
+      if (!isStand(o)) for (const ev of ['pointerdown', 'keydown']) stage.addEventListener(ev, () => { if (alive() && ++touched >= 3 && !busy && !safe) grip(true); }, true);
       const line = h('div', { class: 'ws-say', 'aria-live': 'polite' });
       const say = text => { line.textContent = text; };
       const alive = () => my === token && body.isConnected;
-      const later = (fn, ms) => { const t = setTimeout(() => { if (alive()) fn(); }, ms); cleanups.push(() => clearTimeout(t)); };
+      // Победа уже на экране, дальше только праздник: платим сейчас, а итог покажет done. Сцены говорят о победе так: later(done, пауза)
+      let paid = null;
+      const won = (res = {}) => { if (alive() && !paid && !o.fix && !isStand(o)) settled(job, res, paid = pay(job, res)); };
+      const later = (fn, ms) => { if (fn === done) won(); const t = setTimeout(() => { if (alive()) fn(); }, ms); cleanups.push(() => clearTimeout(t)); };
       const every = (fn, ms) => { const t = setInterval(() => { if (alive()) fn(); else clearInterval(t); }, ms); const stop = () => clearInterval(t); cleanups.push(stop); return stop; };
       const loop = fn => { let raf = 0; const tick = t => { if (!alive()) return; fn(t); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); cleanups.push(() => cancelAnimationFrame(raf)); };
       const restart = () => openOrder(id);
-      const done = res => { if (alive()) finish(at ? { ...o, day: at } : o, res); };
+      const done = res => { if (alive()) finish(job, { ...res, ...(paid && { paid }) }); };
       fill(bench,
         h('div', { class: 'ws-client' }, h('span', { class: 'ws-av' }, o.av),
-          h('div', { class: 'ws-quote' }, h('b', {}, o.client, ' ', h('span', { class: 'ws-rank r-' + o.rank }, isDaily(o) ? 'Заказ дня' : isSeasonal(o) ? 'Сезонный' : isShop(o) ? 'Лавка' : isStand(o) ? 'Без заказа' : isBuild(o) ? 'Сборка · ' + o.rank : 'Ранг ' + o.rank)), h('p', {}, isStand(o) ? o.quote : `«${o.quote}»`))),
+          h('div', { class: 'ws-quote' }, h('b', {}, o.client, ' ', h('span', { class: 'ws-rank r-' + o.rank }, o.fix ? o.pill : isDaily(o) ? 'Заказ дня' : isSeasonal(o) ? 'Сезонный' : isShop(o) ? 'Лавка' : isStand(o) ? 'Без заказа' : isBuild(o) ? 'Сборка · ' + o.rank : 'Ранг ' + o.rank)), h('p', {}, isStand(o) ? o.quote : `«${o.quote}»`))),
         stage, line,
         h('div', { class: 'ws-bar' },
-          h('button', { class: 'btn sm ws-back', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => { stopScene(); cur = null; blank(); renderBoard(); } }, '← К заказам'),
+          h('button', { class: 'btn sm ws-back', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: home }, '← К заказам'),
           h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: restart }, '↩ Начать заново'),
-          o.help ? h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--lemon)' }, onclick: () => dialog({ title: 'Справочник мастера', icon: '📖', text: o.help }) }, '📖 Справочник') : null));
-      try { const kit = { stage, say, done, later, every, loop, restart }, play = (sid, cb) => { stage.replaceChildren(); ORDERS.find(x => x.id === sid).scene({ ...kit, done: () => later(cb, 1600) }); };      // гарантия чинится теми же сценами
-        api = o.scene(isShop(o) ? { ...kit, play, again: () => openOrder('shop'), goShop: () => openOrder('shop'), goNew: () => openOrder('shop-new'), forum: () => open('browser', { url: FORUM }) } : kit) || null; }
+          o.help ? h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--lemon)' }, onclick: async () => { if (book) return; book = true; try { await dialog({ title: 'Справочник мастера', icon: '📖', text: o.help, w: 680 }); } finally { book = false; } } }, '📖 Справочник') : null));
+      try { const kit = { stage, say, done, won, later, every, loop, restart }, play = (sid, cb) => { stage.replaceChildren(); ORDERS.find(x => x.id === sid).scene({ ...kit, won: undefined, done: () => later(cb, 1600) }); };      // гарантия чинится теми же сценами
+        api = o.scene(isShop(o) ? { ...kit, play, again: () => openOrder('shop'), goShop: () => openOrder('shop'), goNew: () => openOrder('shop-new'), forum: () => open('browser', { url: FORUM }) } : o.fix ? { ...kit, alive, off: fn => cleanups.push(fn) } : kit) || null; }
       catch (e) { console.error(e); say('Инструмент упал под верстак. Попробуй начать заново.'); }
       renderBoard();
     }
@@ -617,7 +657,7 @@ registerApp({
     // чек не пробился: работа не пропала, сдать её можно ещё раз
     function noCash(o, res) {
       stopScene();
-      hold(win, true);
+      owe(o, res);
       sfx.error();
       fill(bench, h('div', { class: 'ws-done' },
         h('div', { class: 'ws-kit' }, '🧾'), h('b', {}, 'Касса зажевала ленту'),
@@ -625,9 +665,11 @@ registerApp({
         h('p', { class: 'ws-why' }, 'Браузер не даёт ничего записать: скорее всего, кончилось место. Ни отметки, ни оплаты пока нет, но работа сделана. Убери с рабочего стола лишние документы и пробей чек ещё раз.'),
         h('div', { class: 'ws-bar' },
           h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--mint)' }, onclick: () => finish(o, res) }, '🧾 Пробить чек ещё раз'),
-          h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => { cur = null; blank(); renderBoard(); } }, '📋 К доске заказов'))));
+          h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: home }, '📋 К доске заказов'))));
       renderBoard();
     }
+    // касса ответила в миг победы: уйти со стола теперь можно без потерь, даже если чек не пробился
+    function settled(o, res, r) { safe = true; grip(false); owe(o, r ? null : res); renderBoard(); }
 
     // Заказ взяли вчера, а сдают после полуночи: засчитываем за вчера, сегодняшний остаётся нетронутым
     function ledger(day) {
@@ -637,7 +679,7 @@ registerApp({
       return { day, done: s.last >= day, streak: s.last === eve ? s.streak || 0 : 0, total: s.total || 0 };
     }
     // заказ дня: платят один раз в сутки, за серию дней подряд — надбавка
-    function finishDaily(o, res) {
+    function payDaily(o, res) {
       let was = false, bonus = 0, fee = 0;
       const ok = globalThis.zosWorld.tx(get => {
         bonus = fee = 0;
@@ -648,9 +690,13 @@ registerApp({
         bonus = 10 * Math.min(5, streak - 1); fee = Math.max(0, Math.round(res.pay + bonus));
         return { daily: { day: d.day, done: true, pay: res.pay, last: d.day, streak, total: d.total + 1 }, coins: coins(get) + fee };
       });
-      if (!ok && !was) return noCash(o, res);
-      const info = dailyInfo(), late = !!o.day && o.day !== info.day;
+      if (!ok && !was) return null;
+      const info = dailyInfo();
       if (!was) { bus.emit('coins', coins()); bus.emit('daily', info.streak); reward(syncDaily); }
+      return { was, bonus, fee, info };
+    }
+    function finishDaily(o, res, { was, bonus, fee, info }) {
+      const late = !!o.day && o.day !== info.day;
       stopScene();
       sfx.achievement();
       if (!was) salute(['🩺', '✨', '🔩', '💰'], 26);
@@ -670,11 +716,8 @@ registerApp({
     }
 
     // заказ второй смены: звание не растёт, в табеле появляется отметка
-    function finishShift(o, res) {
-      const r = cash('repairs2', o.id, first => payFor(o.rank, first));
-      if (!r) return noCash(o, res);
+    function finishShift(o, res, r) {
       const { first } = r, got2 = shiftDone();
-      if (first) { bus.emit('repairs2', got2); reward(syncAch13); }
       stopScene();
       sfx.achievement();
       if (first) salute(['🌙', '✨', '🔩', '⭐'], 30);
@@ -694,11 +737,8 @@ registerApp({
     }
 
     // сезонный заказ: ни звания, ни табеля — только праздник и то, что клиент оставил на память
-    function finishSeasonal(o) {
-      const r = cash('seasonal', o.id, first => payFor(o.rank, first));
-      if (!r) return noCash(o);
+    function finishSeasonal(o, res, r) {
       const { first } = r;
-      if (first) { bus.emit('seasonal', seasonalDone()); reward(() => unlockSeason('ny_garland')); }
       stopScene();
       sfx.achievement();
       if (first) salute(['🎄', '✨', '❄️', '💡'], 40);
@@ -715,14 +755,8 @@ registerApp({
     }
 
     // сборка под заказ: звание не растёт, в накладных появляется отметка; за повторную — четверть и без сдачи
-    function finishBuild(o, res) {
-      const exact = res.cost === o.budget;
-      const before = buildsDone().length;
-      const r = cash('builds', o.id, first => { const p = buildPay(o, res, first); return p.fee + p.tip; }, () => (exact ? { buildExact: true } : null));
-      if (!r) return noCash(o, res);
-      const { first } = r, { fee, tip } = buildPay(o, res, first);
-      if (first) bus.emit('builds', buildsDone());
-      reward(syncBuilds);
+    function finishBuild(o, res, r) {
+      const { first, before } = r, { fee, tip } = buildPay(o, res, first), exact = res.cost === o.budget;
       const n = buildsDone().length, more = first && BUILD_ORDERS.some(x => x.need > before && x.need <= n);
       stopScene();
       sfx.achievement();
@@ -742,21 +776,48 @@ registerApp({
       renderBoard();
     }
 
-    function finish(o, res) {
-      if (isBuild(o)) return finishBuild(o, res || {});
-      if (isStand(o)) return;
-      if (isDaily(o)) return finishDaily(o, res || {});
-      if (isSeasonal(o)) return finishSeasonal(o);
-      if (isShift(o)) return finishShift(o, res || {});
+    // Касса заказа: отметка, деньги и всё, что из них следует. Картинки здесь нет: её рисует finish, когда доиграет праздник. → чек или null
+    function pay(o, res) {
+      if (isDaily(o)) return payDaily(o, res);
+      if (isBuild(o)) {
+        const before = buildsDone().length, r = cash('builds', o.id, first => { const p = buildPay(o, res, first); return p.fee + p.tip; }, () => (res.cost === o.budget ? { buildExact: true } : null));
+        if (!r) return null;
+        res.sold?.();                                        // оплачено — теперь можно убрать черновик
+        if (r.first) bus.emit('builds', buildsDone());
+        reward(syncBuilds);
+        return { ...r, before };
+      }
+      if (isSeasonal(o)) {
+        const r = cash('seasonal', o.id, first => payFor(o.rank, first));
+        if (r?.first) { bus.emit('seasonal', seasonalDone()); reward(() => unlockSeason('ny_garland')); }
+        return r;
+      }
+      if (isShift(o)) {
+        const r = cash('repairs2', o.id, first => payFor(o.rank, first));
+        if (r?.first) { bus.emit('repairs2', shiftDone()); reward(syncAch13); }
+        return r;
+      }
       const before = masterRank();
       // «кирпич» вместе с отметкой и оплатой прошивает плату (темы, BIOS, письмо)
       let revived = false;
       const r = cash('repairs', o.id, first => payFor(o.rank, first), () => ((revived = o.id === 'brick' && !flashed()) ? { flashed: true } : null));
-      if (!r) return noCash(o, res);
-      const { first } = r, after = masterRank();
-      if (first) bus.emit('repairs', repairsDone());
+      if (!r) return null;
+      if (r.first) bus.emit('repairs', repairsDone());
       if (revived) { bus.emit('flash'); applyOs12(); }
       reward(syncAch);
+      return { ...r, before, after: masterRank(), revived };
+    }
+    function finish(o, res) {
+      if (isStand(o)) return;
+      owe(o);                                              // не пробьётся и сейчас — noCash положит чек обратно
+      if (o.fix) return lap.finish(o, res);
+      const r = res.paid || pay(o, res);
+      if (!r) return noCash(o, res);
+      if (isBuild(o)) return finishBuild(o, res, r);
+      if (isDaily(o)) return finishDaily(o, res, r);
+      if (isSeasonal(o)) return finishSeasonal(o, res, r);
+      if (isShift(o)) return finishShift(o, res, r);
+      const { first, before, after, revived } = r;
       stopScene();
       sfx.achievement();
       if (first) salute(['🔧', '✨', '🔩', '🎉'], 30);
@@ -776,17 +837,20 @@ registerApp({
     }
 
     const offs = [bus.on('repairs', renderBoard), bus.on('repairs2', renderBoard), bus.on('seasonal', renderBoard), bus.on('season', renderBoard), bus.on('keys', () => api?.refresh?.()),
-      bus.on('coins', renderBoard), bus.on('daily', renderBoard), bus.on('builds', renderBoard), bus.on('lavka', renderBoard),
+      bus.on('coins', renderBoard), bus.on('daily', renderBoard), bus.on('builds', renderBoard), bus.on('lavka', renderBoard), bus.on('fixes', renderBoard), lap.cleanup,
       bus.on('reset', () => setTimeout(() => { stopScene(); cur = null; blank(); renderBoard(); }, 0))];
     blank(); renderBoard();
     // вкладку не закрывали на ночь: заказ дня на доске меняем сами
     let { day } = dailyInfo();
     const clock = setInterval(() => { const now = dailyInfo().day; if (now !== day) { day = now; renderBoard(); } }, 20000);
     // «Собери ПК» на рабочем столе открывает Верстак сразу на своём стенде; можно попросить и конкретный заказ
-    const jump = a => { if (a?.inspect || a?.stand || a?.order) { root.dataset.inspect = a.inspect || ''; bus.emit('bench:inspect', win); }      // '' — осмотр закрыть: позвали к заказу
-      if (a?.again) cur = null; const o = a && (a.stand ? STAND : a.order ? findOrder(a.order) : null); if (o && unlockedAt(o) && cur !== o.id) openOrder(o.id); };
+    const jump = a => { if (a?.inspect || a?.stand || a?.order || a?.fix) { root.dataset.inspect = a.inspect || ''; bus.emit('bench:inspect', win); }      // '' — осмотр закрыть: позвали к заказу
+      if (a?.fix) return lap.enter(a.fix); if (a?.shelf) { lap.turn(a.shelf === 'laptops'); renderBoard(); }
+      if (a?.again) cur = null; const o = a && (a.stand ? STAND : a.order ? findOrder(a.order) : null); if (!o || !unlockedAt(o) || cur === o.id) return;
+      // второй ярлык или письмо начатого не сбрасывают: остаёмся за столом, а новое откроется с доски
+      if (atRisk()) return bus.emit('toast', { icon: '🧰', title: 'На верстаке начатый ремонт', text: 'Он на месте. Другой заказ можно взять с доски.' }); openOrder(o.id); };
     jump(args);
     bus.emit('ui:bench', { root, bench, win });              // объёмный вид, если он есть: js/wow/bench3d.js
-    return { cleanup: () => { clearInterval(clock); stopScene(); offs.forEach(f => f()); }, onArgs: jump };
+    return { cleanup: () => { gone = true; clearInterval(clock); stopScene(); offs.forEach(f => f()); }, onArgs: jump };
   },
 });

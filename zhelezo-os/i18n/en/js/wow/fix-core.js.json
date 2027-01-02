@@ -1,0 +1,20 @@
+[
+{"ru": "Стоп. Омы и прозвонка — только без питания, иначе прибор соврёт или сгорит.", "en": "Stop. Ohms and continuity only with the power off, or the meter lies or burns."},
+{"ru": "Стоп. Под питанием не паяют и чип не читают. Сначала сними питание.", "en": "Stop. Nobody solders or reads a chip on a live board. Power off first."},
+{"ru": "Стоп! Плата мокрая или грязная. Включишь — дорожки сгорят под налётом. Сначала мойка и сушка.", "en": "Stop! The board is wet or dirty. Power it up and the traces burn under the residue. Wash and dry first."},
+{"ru": "Стоп. Лабораторный блок подают на плату без своего питания: сними блок и батарею.", "en": "Stop. The bench supply goes onto a board with no power of its own: unplug the adapter and the battery."},
+{"ru": "Стоп. В линии CC напряжение с лабораторного блока не подают никогда: за ними сразу нежные микросхемы.", "en": "Stop. You never feed a CC line from a bench supply: there are delicate chips right behind it."},
+{"ru": "Стоп. В питания процессора, чипсета и памяти с лабораторного блока не подают никогда.", "en": "Stop. You never feed the CPU, chipset or memory rails from a bench supply."},
+{"ru": "Сюда лабораторный блок не подают: рабочее напряжение этой точки неизвестно. Только туда, где его знаешь, и ниже рабочего.", "en": "The bench supply doesn't go here: nobody knows this point's working voltage. Only where you know it, and below it."},
+{"ru": "0 В", "en": "0 V"},
+{"ru": "Ноль: питания на плате нет.", "en": "Zero: there's no power on the board."},
+{"ru": "Здесь этим прибором ничего не узнать.", "en": "This tool has nothing to tell you here."},
+{"ru": "Рано. Сначала выясни, зачем это делать.", "en": "Too early. First find out why you'd do it."},
+{"ru": "Не вышло. Ещё раз.", "en": "Didn't work. Once more."},
+{"ru": "Питание снято.", "en": "Power is off."},
+{"ru": "блок питания", "en": "the adapter"},
+{"ru": "батарею", "en": "the battery"},
+{"ru": "Сначала сними ${extra === 'dc' ? 'блок питания' : 'батарею'}.", "en": "First unplug ${0}."},
+{"ru": "Подключи блок питания.", "en": "Plug in the adapter."},
+{"ru": "Подключи батарею.", "en": "Connect the battery."}
+]

@@ -115,6 +115,20 @@ too long and she gets hungry and lonely.
 She also eats files you don't need. Drag one into her room or onto
 her icon on the desktop. She opens wide before it even gets there.
 
+New in version 2.3 "Not Made Up":
+  - a Laptops shelf at the Repair Bench. The customers are
+    made up; the faults, the readings and the dead ends
+    come from the log of a real repair shop
+  - Server-tan names the spot, you hold the probe. Sometimes
+    she gets it wrong. Those mistakes are real too
+  - the X-ray: see through a laptop before you buy it used
+  - never held a probe? The Repair Bench has "Day One",
+    three short lessons
+  - weather by season: in winter a blizzard comes instead
+    of a thunderstorm
+  - the desktop picks its own size for your screen. Change it
+    in the Control Panel
+
 New in version 2.2 "Server-tan's Laptop":
   - her own laptop for experiments. Micro Claude OS lives
     inside: PROGAR the shooter and WIRE the snake
@@ -441,7 +455,7 @@ function foldUp(more) {
 registerApp({
   id: 'settings', title: 'Control Panel', icon: '⚙️', w: 560, h: 600, color: 'mint',
   render(body) {
-    const root = h('div', { class: 'set' });
+    const root = h('div', { class: 'set' }), fit = globalThis.zosFit;
     body.append(root);
     function seg(key, opts) {
       return h('div', { class: 'seg' }, opts.map(([v, label]) => h('button', { type: 'button', class: settings[key] === v ? 'on' : '', onclick: () => saveSettings({ [key]: v }) }, label)));
@@ -464,6 +478,21 @@ registerApp({
     root.addEventListener('focusin', keep); root.addEventListener('focusout', lose);
     const watch = new MutationObserver(() => { foldUp(more); back(); });
     watch.observe(more, { childList: true });
+    
+    const sized = () => (fit && !fit.phone ? `${fit.mode}${fit.k}` : '');
+    let shown = '';
+    function deskSize() {
+      shown = sized();
+      if (!shown) return null;
+      const pc = `${Math.round(fit.k * 100)}%`, low = fit.choose('auto', fit.real.w, fit.real.h) < 1;
+      return section('📐 Size', fit.k === 1 ? 'normal' : pc,
+        h('div', { class: 'seg' }, [['auto', 'Auto'], ['small', 'Smaller'], ['normal', 'Normal'], ['big', 'Larger']].map(([v, label]) => h('button', { type: 'button', class: fit.mode === v ? 'on' : '', 'aria-pressed': String(fit.mode === v),
+          onclick: () => { store.set('deskSize', v); fit.apply(); render(); } }, label))),
+        h('p', { class: 'muted', style: { margin: '8px 0 0' } }, fit.mode !== 'auto' ? `Now at ${pc}. Auto picks for you, by browser window height.`
+          : low ? `The browser window is on the short side, so the desktop shrank to ${pc}. But programs fit whole.` : 'There\'s room, so everything is normal size. If it gets tight, the desktop shrinks itself.'));
+    }
+    const resized = () => { if (sized() !== shown) render(); };
+    addEventListener('resize', resized);
     function render() {
       bus.emit('ui:settings', { box: more });
       foldUp(more);
@@ -473,6 +502,7 @@ registerApp({
             ...itemsOf('wall').filter(i => (hasItem(i.id) || allOpen()) && SHOP_WALLS[i.wall]).map(i => [i.wall, ...SHOP_WALLS[i.wall]])].map(([id, label, bg]) => h('button', { type: 'button', class: settings.wallpaper === id ? 'on' : '', style: { background: bg }, onclick: () => saveSettings({ wallpaper: id }) }, label)),
             questSeen() || allOpen() ? null : h('button', { type: 'button', style: { background: '#3a3350' }, onclick: () => toast({ icon: '🔒', title: 'Earn this wallpaper first', text: 'They say a hint comes in the mail.' }) }, '🔒 ???'))),
         section('🌗 Theme', '', seg('theme', [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark'], ...(flashed() || allOpen() ? [['phosphor', '📟 Phosphor']] : [])])),
+        deskSize(),
         section('✨ Effects', '',
           tog('petals', 'Sakura petals'),
           
@@ -497,13 +527,13 @@ registerApp({
               if (!globalThis.zosWorld.stale()) { globalThis.zosWorld.write?.('zos-git-wipe', null); dialog({ title: 'The reset didn\'t happen', icon: '🧹', text: 'Nothing was erased: the browser is packed so full that there is no room even for a note about the reset. Remove a spare document from the desktop and try again.', buttons: [{ label: 'Got it', value: true }] }); }
               return;
             }
-            store.set('nick', keepNick); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'All reset', text: 'Like you were never here.' });
+            store.set('nick', keepNick); fit?.apply(); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'All reset', text: 'Like you were never here.' });
           } }, 'Reset all')));
       back();
     }
     render();
     const offs = [bus.on('settings', render), bus.on('quest', render), bus.on('paws', render), bus.on('flash', render), bus.on('repairs2', render), bus.on('shop', render)];
-    return () => { watch.disconnect(); offs.forEach(f => f()); };
+    return () => { watch.disconnect(); removeEventListener('resize', resized); offs.forEach(f => f()); };
   },
 });
 
@@ -568,10 +598,10 @@ registerApp({
     body.append(h('div', { class: 'msg' },
       h('div', { class: 'msg-row' }, av, h('div', {},
         h('h3', { style: { margin: '0 0 4px' } }, `IronOS ${VERSION}`),
-        h('div', { class: 'muted' }, 'Build 2027.01 "Magic Smoke"'),
+        h('div', { class: 'muted' }, 'Build 2027.01 "Not Made Up"'),
         h('div', {}, `Mode: ${live.mode === 'live' ? 'connected to the real server' : live.wasLive ? 'demo' : 'standalone (a showcase with no server)'}`))),
       h('p', { style: { margin: 0 } }, 'A retro OS in the browser by Iron Lady-sama. No frameworks, no images: everything is drawn in code, all music is synthesized on the fly, the backend is plain Python.'),
       h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Built together with Claude Code. Country flags: Twemoji (CC-BY 4.0). Radio: Radio Paradise; Claude FM is Anthropic\'s stream on YouTube. Weather: Open-Meteo. Land outlines on the radar: Natural Earth (public domain).'),
-      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'The source code is open: ', h('a', { href: 'https://github.com/Rom1ko315/zhelezo-os', target: '_blank', rel: 'noopener' }, 'github.com/Rom1ko315/zhelezo-os'), '. Code license: GNU AGPL version 3. Server-tan is a character by Rom1ko315, created with the help of AI and licensed under CC BY 4.0: see CHARACTER.md for details.')));
+      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'The source code is open: ', h('a', { href: 'https://github.com/Rom1ko315/zhelezo-os', target: '_blank', rel: 'noopener' }, 'github.com/Rom1ko315/zhelezo-os'), '. Code license: GNU AGPL version 3. Server-tan, Ossie and Calculator-tan are characters by Rom1ko315, created with the help of AI and licensed under CC BY 4.0: see CHARACTER.md for details.')));
   },
 });

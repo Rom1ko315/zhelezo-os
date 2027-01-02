@@ -8,6 +8,7 @@ import { needCss } from '../extra.js';
 import { live } from '../api.js';
 import { nySeason, seasonNow } from '../season.js';
 import { winterWear } from './osya-winter.js';
+import { isCold } from './sky-core.js';
 import { outfitsOf } from '../apps/pet.js';
 import { amphub } from './amphub.js';
 import { onSettings, fieldset, toggleRow, addCommand } from './kit.js';
@@ -40,6 +41,7 @@ const host = {
   },
   ny: () => nySeason(),
   woke: () => { awakeTill = performance.now() + 600000; },
+  crowded: () => crowded(),             // спрашивает и сама, когда ей нечего делать: событие об окне могло и не прийти
 };
 // развёрнутое окно занимает весь стол: тогда она прячется за панель
 const crowded = () => { const top = openWindows().filter(shown).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]; return !!top?.maximized; };
@@ -55,20 +57,27 @@ async function arrive() {
     if (document.body.dataset.stage === 'desktop') begin();
   } catch (e) { console.warn('Ося не пришла', e); } finally { coming = false; }
 }
+let sky = '';                          // что за погода на столе (weather.js): в метель и шарф, даже если за окном потеплело
 // Гардероб у них общий: что надето на Сервер-тян (js/apps/pet.js), то и на ней
-const dress = quiet => { const o = live.snap && outfitsOf(live.snap); if (osya && o?.wear) osya.wear(o.wear, quiet === true); };
+const dress = quiet => { const o = live.snap && outfitsOf(live.snap); if (osya && o?.wear) osya.wear(sky === 'blizzard' && !o.wear.includes('scarf') ? [...o.wear, 'scarf'] : o.wear, quiet === true); };
 // А зимнее — своё: по календарю, градусам за окном дата-центра и тому, что творится на столе
-let sky = '';
 const warm = quiet => {
   if (!osya) return;
-  const falling = sky === 'snow' || !!$('#snow'), hot = host.hot();
-  osya.winter(winterWear({ month: seasonNow().getMonth(), temp: live.snap?.weather?.temp, falling, hot }), { falling, hot, quiet: quiet === true });
+  // новогодние снежинки под ливнем не идут; дату подменили для проверки — градусы настоящего сегодня к ней не относятся
+  const wet = ['rain', 'sleet', 'storm'].includes(sky), falling = sky === 'snow' || sky === 'blizzard' || (!wet && !!$('#snow')), hot = host.hot() || sky === 'heat';
+  const month = seasonNow().getMonth(), temp = live.snap?.weather?.temp, list = sky === 'heat' ? [] : winterWear({ month, temp: temp < 0 && !isCold(seasonNow(), temp) ? undefined : temp, falling, hot });
+  if (sky === 'blizzard') for (const x of ['mittens', 'steam']) if (!list.includes(x)) list.push(x);
+  osya.winter(list, { falling, hot, quiet: quiet === true });
 };
-bus.on('os:sky', kind => { sky = kind; warm(); });
+bus.on('os:sky', kind => { sky = kind; if (!osya) return; dress(true); warm(true); osya.weather?.(kind); });
+bus.on('os:strike', s => osya?.strike?.(s));
 for (const ev of ['snap', 'season', 'settings']) bus.on(ev, warm);
 for (const ev of ['snap', 'shop', 'seasonal', 'quest', 'os:desktop']) bus.on(ev, () => dress(ev === 'os:desktop'));
 
-function begin() { if (!osya || started) return; started = true; dress(true); warm(true); osya.start(); osya.crowd(crowded()); tune(amphub.now()); }
+function begin() {
+  if (!osya || started || document.hidden) return; started = true;      // во вкладку, которой не видно, не входит
+  const q = { look: sky }; bus.emit('sky:ask', q); sky = q.look; osya.weather?.(sky); dress(true); warm(true); osya.start(); osya.crowd(crowded()); tune(amphub.now());
+}
 function leave() { osya?.destroy(); osya = null; started = false; }
 
 // Одна на все окна браузера. Замок отпускает и закрытая вкладка: тогда она переходит в следующую
@@ -91,16 +100,17 @@ let playing = false;
 const tune = s => { const on = !!s?.playing; if (on === playing && osya?.state.music) return; playing = on; osya?.emit(on ? 'music' : 'hush'); };
 bus.on('amp:state', tune);
 bus.on('amp:step', s => { if (osya?.state.music && s.kick) osya.beat(s.dur * 4000 || 600); });
-for (const ev of ['wm:open', 'wm:focus', 'wm:resize', 'wm:close']) bus.on(ev, w => {
+for (const ev of ['wm:open', 'wm:focus', 'wm:resize', 'wm:close', 'wm:minimize']) bus.on(ev, w => {
   if (!osya || !started) return;
   if (ev === 'wm:close') osya.closed(w.id);
   if (ev === 'wm:focus' && !w.minimized) osya.restored(w.id);
-  const c = crowded(); if (c !== osya.state.peek) osya.crowd(c);
+  osya.crowd(crowded());               // повторы она отсеет сама. Сверять с её state.peek нельзя: вытащенная из-за панели, она забыла бы, что окна поменялись
 });
 for (const ev of ['pointermove', 'pointerdown', 'keydown']) addEventListener(ev, () => { seenAt = performance.now(); }, { passive: true, capture: true });
 
 export function init() {
   setTimeout(sync, LAZY);
+  document.addEventListener('visibilitychange', () => { if (document.body.dataset.stage === 'desktop') begin(); });
   bus.on('settings', sync);
   // ОС выключили или перезагрузили: вместе со столом уходит и она, а с новым столом входит заново
   new MutationObserver(() => { if (document.body.dataset.stage === 'desktop') begin(); else if (started) { leave(); setTimeout(() => { if (wanted() && letGo) arrive(); }, 50); } }).observe(document.body, { attributes: true, attributeFilter: ['data-stage'] });

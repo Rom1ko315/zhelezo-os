@@ -41,7 +41,7 @@ const demo = () => live.mode === 'demo';
 const DEMO_ATLAS = { RU: 412, KZ: 37, BY: 29, FI: 18, DE: 16, US: 11, UA: 9, PL: 6, JP: 4, GE: 3, BR: 2, AU: 1 };
 
 registerApp({
-  id: 'radar', title: 'Радар гостей', icon: '📡', w: 840, h: 640, color: 'mint',
+  id: 'radar', title: 'Радар гостей', icon: '📡', w: 840, h: 664, color: 'mint',
   render(body, win) {
     needCss();
     unlock('radar');

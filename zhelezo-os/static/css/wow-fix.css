@@ -1,0 +1,126 @@
+/* Ноутбуки на Верстаке: сцена ремонта (js/wow/fix-view.js) и оборот наряда (js/wow/fix-card.js) */
+.fix{position:relative; container-type:inline-size; max-width:1000px; margin:0 auto; color:var(--text); --ink:#2b2140}
+.fix [hidden]{display:none!important} .fix:focus{outline:none}
+.fix-in{display:grid; grid-template-columns:minmax(0,1.8fr) minmax(200px,1fr); gap:10px; align-items:start}
+.fix-main,.fix-side{display:grid; gap:7px; min-width:0; align-content:start} .fix-side{gap:9px}
+.fix :is(button,a):focus-visible{outline:3px solid var(--grape); outline-offset:2px}
+.fix-ear{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+/* у плоской сцены крутить нечего: кнопки объёмного вида не должны лежать на ответе прибора */
+.ws.b3:is(:has(.fix),:has(.fix-real)) .b3-zoom{display:none}
+
+/* на телефоне ответ уже под рукой: жёлтая строка не липнет к верху и стоит под сценой, а письма и достижения сжимаются до строчки у заголовка окна */
+@media (max-width:700px){
+  .ws.fxs>.ws-bench:has(.fix)>.ws-say{position:static; min-height:0; order:2} .ws.fxs>.ws-bench:has(.fix){scroll-padding:10px 0 14px}
+  body:has(.ws.fxs .fix) #toasts{top:calc(3px + env(safe-area-inset-top)); gap:4px} body:has(.ws.fxs .fix) .toast{padding:2px 10px; gap:8px; border-width:2px; box-shadow:2px 2px 0 var(--shadow); font-size:.8rem; line-height:1.25}
+  body:has(.ws.fxs .fix) .toast .ti{font-size:1.1rem} body:has(.ws.fxs .fix) .toast small{display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden}
+}
+
+/* ярлык: ответ у того места, которое нажали. Сторону выбирает fix-view.js, вид — как у ярлыка в ремонте ПК */
+.fix-tag{position:absolute; left:0; top:0; z-index:5; display:grid; gap:1px; width:max-content; max-width:min(260px,70%); padding:6px 10px; font-size:.84rem; line-height:1.3; text-align:left; background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:10px; box-shadow:3px 3px 0 var(--shadow); cursor:pointer; animation:fixTag .14s ease-out}
+.fix-tag.wide{max-width:none} @keyframes fixTag{from{transform:scale(.85)}} .calm .fix-tag{animation:none}
+.fix-tag b{font:700 1.3rem/1.15 var(--mono)} .fix-tag b.long{font-size:.95rem} .fix-tag small{font-size:.74rem; line-height:1.3; opacity:.85} .fix-tag span{overflow-wrap:break-word}
+.fix-tag:is(.is-act,.is-power){background:var(--mint); color:var(--on-accent)} .fix-tag.is-early{background:var(--lemon); color:var(--on-accent)} .fix-tag.is-none{background:var(--ghost); color:var(--on-accent)} .fix-tag.is-stop{background:#c92a4b; color:#fff} .fix-tag.is-stop b{font-size:1.05rem; font-family:var(--font); font-weight:800}
+.fix-tag.is-early{grid-template-columns:auto minmax(0,1fr); gap:0 8px; align-items:center}
+.jolt{animation:fixJolt .28s linear} @keyframes fixJolt{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+.fix-pow.blink{outline:4px solid #e8264f; outline-offset:2px; animation:fixBlink .36s steps(2,jump-none) 2} @keyframes fixBlink{from{outline-color:transparent}to{outline-color:#e8264f}}
+
+/* что на столе и чем запитано */
+.fix-top,.fix-tabs,.fix-pows{display:flex; flex-wrap:wrap; gap:6px} .fix-top{justify-content:space-between; gap:6px 14px}
+/* невысокий экран ноутбука: плата меньше, зато приборы под ней видны сразу */
+@media (max-height:830px) and (min-width:900px){ .fix-in{grid-template-columns:minmax(0,clamp(330px,calc((100*var(--vh,1vh) - 530px) * 1.62),640px)) minmax(200px,1fr)} .fix .ws-tool{padding:2px 6px; font-size:.77rem} .fix .ws-tool small{font-size:.64rem} .fix .fix-top{gap:4px 10px} .fix .fix-tab{padding:3px 8px; font-size:.77rem} .fix .fix-pow{padding:1px 3px 1px 6px; gap:4px; font-size:.75rem} .fix .fix-pow i{min-width:3em; padding:1px 4px; font-size:.7rem} .fix .fix-tip{display:block; min-height:0; padding:3px 9px; font-size:.79rem} .fix .fix-tip b+span{margin-left:8px} .ws.fxs .ws-quote p{font-size:.82rem} }
+/* телефон лежит на боку: плата обязана помещаться целиком */
+@media (max-height:500px){ .fix-plate{max-width:calc((100*var(--vh,1vh) - 130px) * 1.62)} .ws.fxs>.ws-bench>.ws-client{display:none} }
+.fix-tab,.fix-pow,.fix-mode{border:2px solid var(--line); border-radius:9px; background:var(--paper); color:var(--text); font:700 .82rem/1.2 var(--font); cursor:pointer}
+.fix-tab{padding:5px 10px} .fix-tab.on{background:var(--sky); color:var(--on-accent); box-shadow:2px 2px 0 var(--shadow)}
+.fix-pow{display:flex; align-items:center; gap:6px; padding:3px 4px 3px 9px} .fix-pow i{min-width:3.2em; padding:2px 7px; text-align:center; font-style:normal; font-size:.74rem; border:2px solid var(--line); border-radius:7px; background:var(--ghost); color:var(--on-accent)}
+.fix-pow.on{background:var(--lemon); color:var(--on-accent); box-shadow:2px 2px 0 var(--shadow)} .fix-pow.on i{background:var(--danger); color:#fff} .fix-pow:disabled{opacity:.7; cursor:default}
+
+/* коврик и плата */
+.fix-plate{position:relative; overflow:hidden; border:3px solid var(--line); border-radius:12px; box-shadow:4px 4px 0 var(--shadow); background-color:var(--mint); background-image:linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(0deg,rgba(255,255,255,.35) 1px,transparent 1px); background-size:20px 20px}
+.fix-svg{display:block; width:100%; height:auto; -webkit-user-select:none; user-select:none; touch-action:manipulation; --pcb:#7460bd; --pcb2:#5d4aa3; --silk:#fffaf5; --halo:#5d4aa3; --tr:#a996ea}
+.fix-svg.near{cursor:pointer}
+.look-panel{--pcb:#3f927f; --pcb2:#2f7768; --halo:#2f7768; --tr:#8fd6bd} .look-port{--pcb:#d9d2ec; --pcb2:#b9aedb; --silk:#2b2140; --halo:#efeaf9; --tr:#9c8fc7} .look-case{--pcb:#ffb7d5; --pcb2:#ee95bd; --silk:#2b2140; --halo:#ffd9e8; --tr:#c9608f}
+.fix-svg *{stroke-linejoin:round; stroke-linecap:round}
+.fx-base,.fx-tray,.fx-chip,.fx-tin,.fx-pin,.fx-coil,.fx-coil2,.fx-cap,.fx-fuse,.fx-conn,.fx-gold,.fx-keyb,.fx-keyt,.fx-led,.fx-bezel,.fx-batt,.fx-screw,.fx-foil,.fx-drop,.fx-tip,.fx-red,.fx-blue,.fx-green,.fx-orange,.fx-black,.fx-wood{stroke:var(--ink); stroke-width:.65}
+.fx-shadow{fill:var(--ink)} .fx-base{fill:var(--pcb); stroke-width:1} .fx-strip{fill:var(--pcb2)} .fx-foil{fill:#e7c76a} .fx-tray{fill:var(--pcb2); stroke-width:.8} .fx-seam{fill:none; stroke:var(--ink); stroke-width:.7; opacity:.55}
+.fx-via{fill:none; stroke:var(--tr); stroke-width:.5; opacity:.75} .fx-litter{opacity:.75} .fx-smd{fill:#b9aedb; stroke:var(--pcb2); stroke-width:.35} .fx-smd2{fill:var(--ink); opacity:.65}
+.fx-wire0,.fx-wire{fill:none} .fx-wire0{stroke:var(--pcb2); stroke-width:2.1} .fx-wire{stroke:var(--tr); stroke-width:1.05} .fix-svg.live .fx-wire{stroke:#ffe27a; stroke-dasharray:3 1.6; animation:fxFlow .9s linear infinite}
+@keyframes fxFlow{to{stroke-dashoffset:-4.6}}
+.fx-chip{fill:#43386b} .fx-tin{fill:#e4def3} .fx-pin{fill:#d5cfe6; stroke-width:.4} .fx-coil{fill:#8c80b3} .fx-coil2{fill:#6f6399; stroke-width:.5} .fx-cap{fill:#e0b27c} .fx-fuse{fill:#fff3a8} .fx-conn{fill:#fffaf5} .fx-slot{fill:#43386b} .fx-gold{fill:#ffd76a} .fx-gold2{fill:#ffd76a} .fx-hole{fill:#43386b} .fx-band{fill:#e4def3}
+.fx-keyb{fill:#b9aedb} .fx-keyt{fill:#fffaf5; stroke-width:.45} .fx-led{fill:#9a8fc0; stroke-width:.45} .live .fx-led{fill:#7dffb0} .fx-bezel{fill:#43386b} .fx-glass{fill:#9fd8ff} .off .fx-glass{fill:#2a2340} .off .fx-glare{opacity:.12} .off .fx-in{fill:#cdb8ff} .fx-via{fill:#fff3a8; stroke:#2b2140; stroke-width:.3} .fx-glint{fill:none; stroke:#fff; stroke-width:.5; stroke-linecap:round; opacity:.75} .fx-bare{fill:none; stroke:#ffe9a8; stroke-width:.7; stroke-dasharray:.9 .8; visibility:hidden} .gone .fx-part{visibility:hidden} .gone .fx-bare{visibility:visible} .fx-glare{fill:#fff; opacity:.5} .fx-batt{fill:#4f447c} .fx-cell{fill:#6a5da0} .fx-blot{fill:rgba(255,211,176,.75); stroke:var(--ink); stroke-width:.6; stroke-dasharray:1.6 1.3} .fx-screw{fill:#ffd76a} .fx-one{fill:#ffb7d5}
+.fx-ink{fill:none; stroke:var(--ink); stroke-width:.6} .fx-shine{fill:none; stroke:#fff; stroke-width:.55; opacity:.45} .fx-shine.dark{opacity:.8} .fx-drop{fill:rgba(159,216,255,.75)}
+.fix-svg text{font-family:var(--mono); font-weight:700; text-anchor:middle; dominant-baseline:central; pointer-events:none}
+.fx-in{fill:#fffaf5} .k-key .fx-in,.k-screen .fx-in{fill:#2b2140} .fx-silk{fill:var(--silk); stroke:var(--halo); stroke-width:.8; paint-order:stroke}
+.fx-spot{cursor:pointer; outline:none} .fx-ring{fill:transparent; stroke:transparent; stroke-width:.7} .fx-spot.hover .fx-ring{stroke:#fff; stroke-dasharray:1.8 1.2} .look-port .fx-spot.hover .fx-ring,.look-case .fx-spot.hover .fx-ring{stroke:var(--ink)}
+.fx-spot:focus-visible .fx-ring{stroke:#fff3a8; stroke-width:1.1; stroke-dasharray:none} .look-port .fx-spot:focus-visible .fx-ring,.look-case .fx-spot:focus-visible .fx-ring{stroke:#6a3fd0}
+.k-dot.seen .fx-gold{fill:#b8f0d8} .fx-spot.mended .fx-ring{stroke:#7dffb0; stroke-width:.9; stroke-dasharray:none}
+.fx-spot.hot .fx-ring{stroke:#ff2f7a; stroke-width:1.5; stroke-dasharray:none; fill:none; filter:drop-shadow(0 0 .8px #fff3a8) drop-shadow(0 0 1.6px #fff3a8); animation:fxHot .55s ease-in-out infinite alternate}
+@keyframes fxHot{to{stroke-width:2.8}}
+.fx-touch{pointer-events:none} .fx-emoji{font-size:6.5px} .fx-here{font-size:9px; animation:fxNudge .6s ease-in-out infinite alternate} @keyframes fxNudge{to{transform:translateY(1.2px)}}
+.fx-poke{animation:fxPoke .16s ease-out} @keyframes fxPoke{from{transform:translate(3px,-3px)}} .fx-poke.away{animation:fxAway .12s ease-in forwards} @keyframes fxAway{to{transform:translate(9px,-9px); opacity:0}}
+.fx-tip{fill:#e4def3; stroke-width:.5} .fx-red{fill:#ff6b8b} .fx-black{fill:#43386b} .fx-blue{fill:#9fd8ff} .fx-green{fill:#b8f0d8} .fx-orange{fill:#ffb27a} .fx-wood{fill:#f0cf9a} .fx-lead{fill:none; stroke:var(--ink); stroke-width:1.3} .fx-lens{fill:none; stroke:#fff3a8; stroke-width:1.2} .fx-puff{fill:none; stroke:#fff; stroke-width:.7; opacity:.9}
+
+.fix-badge{position:absolute; right:8px; bottom:8px; padding:2px 8px; border:2px solid var(--ink); border-radius:8px; background:#fff3a8; color:#2b2140; font-size:.74rem; font-weight:800; pointer-events:none} .fix-badge.wet{background:#9fd8ff}
+.fix-tip{display:grid; align-content:center; min-height:3.3em; padding:4px 10px; border:2px solid var(--line); border-radius:9px; background:var(--paper); font-size:.84rem; line-height:1.35} .fix-tip span{color:var(--muted)}
+.fix .ws-tool{display:inline-grid; grid-template-columns:auto auto; gap:0 6px; align-items:center; justify-content:start; padding:3px 8px; white-space:nowrap; text-align:left; line-height:1.15} .fix .ws-tool i{font-style:normal} .fix .ws-tool small{display:block; font-size:.66rem; font-weight:600; opacity:.85}
+.fix .hot:not(.fx-spot),.fix .plead{position:relative; z-index:2; outline:4px solid #ff2f7a; outline-offset:2px; box-shadow:0 0 0 9px rgba(255,226,122,.85); animation:fixHot .55s ease-in-out infinite alternate} @keyframes fixHot{to{outline-offset:4px; box-shadow:0 0 0 13px rgba(255,226,122,.35); transform:scale(1.04)}} .calm :is(.hot,.plead){animation:none!important}
+
+/* «Сова» */
+.fix-eye{position:absolute; right:8px; top:8px; width:min(44%,230px); aspect-ratio:1; padding:0; border:5px solid var(--ink); border-radius:50%; background:#43386b; box-shadow:0 0 0 3px #fff3a8,5px 5px 0 3px var(--ink); cursor:zoom-out; animation:fixPop .18s ease-out} .fix-eye.left{right:auto; left:8px} .fix-eye.low{top:auto; bottom:8px}
+.fix-eye svg{position:absolute; inset:0; width:100%; height:100%; border-radius:50%} .fix-eye::after{content:""; position:absolute; inset:0; border-radius:50%; box-shadow:inset 0 0 0 4px rgba(43,33,64,.25),inset 10px 12px 0 -4px rgba(255,255,255,.18); pointer-events:none}
+.fix-eye i{position:absolute; z-index:2; right:6%; top:6%; width:24px; height:24px; border:2px solid var(--ink); border-radius:50%; background:#fffaf5; color:#2b2140; font:800 1rem/20px var(--font)}
+@keyframes fixPop{from{transform:scale(.6); opacity:0}}
+
+/* правая сторона */
+.fix-card0{padding:9px; border:3px solid var(--line); border-radius:12px; background:var(--paper); box-shadow:3px 3px 0 var(--shadow); min-width:0}
+.fix-chan>.fix-row{clear:both; padding-top:8px} .fix-chan>small{display:block; margin-top:7px} .fix-chan small{font-size:.72rem; line-height:1.3}
+.fix-pic{float:left; margin:0 9px 3px 0; width:50px; height:50px; border:3px solid var(--line); border-radius:50%; overflow:hidden; background:#ffe3ef} .fix-pic svg{display:block; width:100%; height:100%}
+.fix-talk b{font-size:.78rem; color:var(--muted)} .fix-talk p{margin:1px 0 0; font-size:.9rem; line-height:1.35; overflow-wrap:break-word} .fix-react{font-weight:800} .fix-ask{min-height:2.7em} .solo .fix-ask{min-height:0; color:var(--muted)}
+.fix-row{display:flex; flex-wrap:wrap; gap:7px; align-items:center} .fix-solo.on{background:var(--mint)}
+.fix-dev{display:grid; gap:6px; background:var(--lemon); color:var(--on-accent)} .fix-dev small{color:var(--on-accent); opacity:.8; font-size:.72rem; line-height:1.3; min-height:2.6em}
+.fix-modes{display:grid; grid-template-columns:1fr 1fr; gap:5px} .fix-mode{padding:4px 6px; background:#fffaf5; color:#2b2140; font-size:.78rem} .fix-mode.on{background:#ff6b8b; color:#fff; box-shadow:inset 0 0 0 1px #fff}
+.fix-lcd{display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:42px; font-size:1.35rem; line-height:1.15} .fix-lcd i{font-style:normal; font-size:.8rem; opacity:.65} .fix-lcd.long{font-size:.92rem} .fix-lcd.no{background:#c92a4b; color:#fff} .fix-lcd.wait{background:#fff3a8; color:#2b2140}
+.fix-acts{display:flex; flex-wrap:wrap; gap:7px} .fix-acts .btn{white-space:normal; text-align:left}
+.fix-notes>b{font-size:.82rem} .fix-book{margin:5px 0 0; padding:0; list-style:none; max-height:132px; overflow:auto; font-size:.78rem; line-height:1.3} .fix-book li{display:grid; grid-template-columns:minmax(0,auto) minmax(0,1fr); gap:0 8px; padding:3px 0; border-top:2px dashed var(--ghost)} .fix-book li.muted{display:block} .fix-book b{font-family:var(--mono)} .fix-book small{grid-column:2; color:var(--muted)}
+
+/* ожил, задымил, погас */
+.fix-fx{position:absolute; inset:0; display:none; place-items:center; pointer-events:none} .fix-fx.on{display:grid} .fix-fx:is(.boot,.dead){background:rgba(43,33,64,.45)}
+.fix-lap{width:min(56%,250px); animation:fixPop .2s ease-out} .fix-lid{display:grid; place-items:center; aspect-ratio:16/9; border:5px solid var(--ink); border-radius:10px 10px 0 0; background:linear-gradient(160deg,#ffd6e8,#c7e8ff); color:#2b2140; font-weight:800; font-size:1rem}
+.fix-deck{position:relative; height:26px; margin:0 -7%; border:4px solid var(--ink); border-radius:3px 3px 12px 12px; background:#cdb8ff; box-shadow:4px 4px 0 var(--ink)} .fix-fan{position:absolute; right:12px; top:-1px; width:18px; height:18px; border:2px solid var(--ink); border-radius:50%; background:conic-gradient(#fff 0 12%,#43386b 0 33%,#fff 0 45%,#43386b 0 66%,#fff 0 78%,#43386b 0); animation:spin .35s linear infinite}
+.boot .fix-lid{animation:fixOn .5s steps(3)} @keyframes fixOn{from{background:#1a1428; color:transparent}} .dead .fix-lid{animation:fixOff 1s steps(4) forwards} .dead .fix-fan{animation:spin .9s ease-out 1} @keyframes fixOff{70%{background:#ffe3ef; color:#2b2140}to{background:#1a1428; color:transparent}} .calm .dead .fix-lid{background:#1a1428; color:transparent}
+.fix-puff{position:absolute; bottom:30%; width:13%; aspect-ratio:1; border-radius:50%; background:rgba(222,216,240,.92); border:3px solid var(--ink); opacity:0; animation:fixPuff 1.9s ease-out var(--d) both} .calm .fix-puff{opacity:.9; animation:none} @keyframes fixPuff{20%{opacity:.95}to{transform:translateY(-130%) scale(1.5); opacity:0}}
+
+/* мини-игры */
+.fix.busy :is(.fix-acts,.fix-pows,.fix-tools,.fix-show){opacity:.45; pointer-events:none}
+.fix-play{position:absolute; inset:0; z-index:3; display:grid; place-content:center; justify-items:center; gap:8px; padding:10px; background:rgba(43,33,64,.55)} .gaming>:is(.fix-svg,.fix-badge){display:none} .gaming .fix-play{position:static; background:none}
+.fix-box{display:grid; gap:9px; width:100%; min-width:min(250px,100%); max-width:440px; padding:12px; border:3px solid var(--line); border-radius:12px; background:var(--paper); color:var(--text); box-shadow:4px 4px 0 var(--shadow)} .fix-hold{touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; min-height:48px; white-space:normal} .fix-hold.on{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow); background:var(--mint)}
+.fix-later{padding:5px 14px; border:2px solid var(--line); border-radius:9px; background:var(--ghost); color:var(--on-accent); font-weight:700; font-size:.82rem; cursor:pointer}
+.fix-keys{display:grid; gap:6px} .fix-keyrow{display:flex; gap:6px; align-items:center; padding:3px 6px; border-radius:9px} .fix-keyrow.hit{background:rgba(63,191,127,.25)} .fix-keyrow.miss{background:rgba(255,107,139,.22)} .fix-keyrow output{margin-left:auto; min-width:2.6em; text-align:right; font:700 1rem var(--mono)}
+.fix-keyrow kbd,.fix-pick{min-width:34px; height:34px; display:grid; place-items:center; padding:0 6px; border:2px solid var(--line); border-radius:8px; font:700 .95rem var(--mono)} .fix-keyrow kbd{background:var(--grape); color:var(--on-accent); box-shadow:0 3px 0 var(--shadow)} .fix-pick{background:var(--field); color:var(--text); cursor:pointer} .fix-pick.on{background:var(--lemon); color:var(--on-accent)} .fix-pick:disabled{cursor:default; opacity:.55} .fix-pick.on:disabled{opacity:1}
+
+@container (max-width:560px){
+  /* одна колонка: кто говорит, плата, показание, приборы, питание — всё на одном экране телефона */
+  .fix-in{display:flex; flex-direction:column; align-items:stretch; gap:8px} .fix-main,.fix-side{display:contents} .fix-chan{order:-9} .fix-top{order:-8} .fix-tabs{flex:1 1 100%} .fix-plate{order:-7} .fix-tip{order:-6} .fix-dev{order:-5} .fix-tools{order:-4}
+  .fix-chan{display:flex; flex-wrap:wrap; align-items:center; gap:6px 9px} .fix-talk{flex:1 1 calc(100% - 70px)} .fix-chan>small{flex:1 1 120px} .fix-chan .fix-row{flex:0 1 auto; padding:0} .fix-chan>small{margin:0} .fix-pic{float:none; margin:0} .fix-ask{min-height:2.7em}
+  .fix-tip{min-height:2.9em; padding:3px 10px; font-size:.78rem} .fix-book{max-height:190px}
+  .fix-tabs{flex-wrap:nowrap} .fix-tab{flex:1 1 auto; padding:4px 7px; font-size:.78rem} .fix-plate:not(.gaming) .fix-box{gap:7px; padding:9px; font-size:.9rem} .fix-plate:not(.gaming) .fix-box>b{display:none}
+  .fix-tools{gap:5px} .fix .ws-tool{flex:0 1 auto}
+  .fix-dev{padding:7px} .fix-modes{display:flex} .fix-mode{flex:1; padding:4px 2px} .fix-dev small{min-height:0} .fix-modes:not([hidden])~small{display:none}
+}
+@media (pointer:coarse){ .fix :is(.ws-tool,.fix-tab,.fix-pow,.fix-mode,.fix-later,.btn){min-height:38px} .fix-pick,.fix-keyrow kbd{min-width:38px; height:38px} }
+@media (max-width:420px){ .fix-pick{min-width:36px; padding:0 3px} .fix-keyrow{gap:4px; padding:3px 2px} .fix-keyrow output{min-width:2.2em; font-size:.9rem} }
+
+/* ------------------------------------------------------------ оборот наряда «Не придумано» */
+.fix-real{position:relative; width:100%; padding:26px 14px 14px; text-align:left; border:3px solid var(--line); border-radius:12px; background-color:var(--field); background-image:linear-gradient(0deg,transparent 23px,rgba(140,120,200,.16) 24px); background-size:100% 24px; color:var(--text); animation:fixTurn .45s ease-out}
+.fix-real.small{width:auto; padding:0; border:0; background:none; animation:none; text-align:center} @keyframes fixTurn{from{transform:perspective(900px) rotateY(75deg); opacity:.2}}
+.fix-stamp{position:absolute; right:12px; top:-13px; padding:3px 11px; border:3px solid #e8445a; border-radius:8px; background:var(--paper); color:#e8445a; font:800 .8rem/1.3 var(--font); letter-spacing:.06em; text-transform:uppercase; transform:rotate(-4deg)} button.fix-stamp{cursor:pointer} .fix-real.small .fix-stamp{position:static; min-height:38px} .fix-stamp:focus-visible{outline:3px solid var(--grape); outline-offset:3px}
+.fix-real-in{display:grid; gap:11px} .fix-real-in[hidden]{display:none} .fix-real h3{margin:0; font-size:1.25rem; line-height:1.2} .fix-real h3 span{display:inline-block} .fix-real h4{margin:0 0 5px; font-size:.9rem}
+.fix-real p{margin:0; line-height:1.4} .fix-when{font-size:.86rem; color:var(--muted)} .fix-when+.fix-when{margin-top:-8px!important}
+.fix-end{display:flex; gap:9px; padding:8px 11px; border:2px solid var(--line); border-radius:9px; background:var(--lemon); color:var(--on-accent); font-weight:700; font-size:.9rem} .fix-end small{display:block; font-weight:400}
+.fix-both{display:grid; gap:7px} .fix-both>div{display:grid; grid-template-columns:1fr 1fr; border:2px solid var(--line); border-radius:9px; overflow:hidden} .fix-both p{padding:6px 9px; font-size:.86rem; background:var(--paper)} .fix-both p+p{border-left:2px solid var(--line); background:var(--mint); color:var(--on-accent)} .fix-both small{display:block; font-size:.7rem; font-weight:800; opacity:.7}
+.fix-nums{display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:7px; margin:0} .fix-nums>div{display:flex; flex-direction:column; justify-content:space-between; padding:5px 9px; border:2px solid var(--line); border-radius:8px; background:#b9c9a3; color:#1c2a14} .fix-nums dt{font-size:.72rem; line-height:1.25} .fix-nums dd{margin:0; font:700 1.1rem var(--mono)}
+.fix-real blockquote{margin:0; padding:8px 12px; border-left:6px solid var(--sakura); background:var(--paper); font-weight:700} .fix-real blockquote small{font-weight:400; color:var(--muted)}
+.fix-real ul{margin:0; padding-left:1.15em; font-size:.88rem; line-height:1.4} .fix-real li+li{margin-top:3px}
+.fix-shots{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin-bottom:5px} .fix-shots figure{margin:0; padding:6px; border:2px solid var(--line); background:var(--paper)} .fix-shots figure div{display:grid; place-items:center; height:64px; border:2px dashed var(--muted); font-size:1.3rem; opacity:.6} .fix-shots figcaption{margin-top:4px; font-size:.76rem; line-height:1.3}
+.fix-real .btn{justify-self:start; text-decoration:none; white-space:normal} .fix-calm{font-size:.82rem; color:var(--muted)}
+@media (max-width:420px){ .fix-real{padding:24px 10px 12px} }

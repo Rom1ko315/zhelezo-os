@@ -17,6 +17,7 @@ needCss('css/wow-calc.css');
 const PRICE = partOf('cpu', 'calc').price, SHOP = ['workshop', 'pcbuild', 'case3d'];
 const ctx = () => ({ work: openWindows().some(w => SHOP.includes(w.app.id) && !w.minimized), cool: ['hot', 'overload'].includes(moodOf(live.snap)), old: store.get('osEpoch', '') === '1986', kind: live.snap?.pet ? (live.snap.pet.satiety + live.snap.pet.love) / 2 : 50 });
 
+
 const FACE = {
   ok: ['M0 -4 V4 M-4 -4 L0 -6 L4 -4', 'M-4 0 Q0 3 4 0', 0], proud: ['M-5 2 Q0 -6 5 2', 'M-6 -1 Q-3 6 0 0 Q3 6 6 -1', 1], sulk: ['M-5 -3 L5 0 M1 0 V4', 'M-4 2 Q0 -3 4 2', 0],
   hurt: ['M-4 -4 L3 0 L-4 4', 'M-5 3 Q-2 -2 0 1 Q2 4 5 0', 1], shy: ['M-5 -1 Q0 5 5 -1', 'M-4 0 Q-2 3 0 0 Q2 3 4 0', 1], away: ['M-5 0 Q0 3 5 0', 'M-2 0 H3', 1],

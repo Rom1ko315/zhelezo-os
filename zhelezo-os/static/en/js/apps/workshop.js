@@ -22,6 +22,9 @@ import { buildsDone, buildOpen, syncBuilds, buildPay } from '../builds.js';
 import { BUILD_ORDERS, STAND } from './buildorders.js';
 
 import { SHOP, SHOP_NEW, shopCards } from './lavka.js';
+
+import { laptopShelf } from '../wow/fix-shelf.js';
+import { loose } from '../wow/loose.js';
 import '../world-boot.js';
 
 const beep = () => tone(2300, 0.35, { type: 'square', vol: 0.07 });
@@ -477,11 +480,17 @@ const isSeasonal = o => ORDERS3.includes(o);
 const isBuild = o => BUILD_ORDERS.includes(o);
 const isShop = o => o === SHOP || o === SHOP_NEW;
 const isStand = o => o === STAND || isShop(o);               
-const unlockedAt = o => (isStand(o) || allOpen() ? true : isBuild(o) ? buildOpen(o) : isSeasonal(o) ? nySeason() : isShift(o) ? shiftOpen() && shiftDone().length >= o.need : repairsDone().length >= o.need);
+const unlockedAt = o => (o.fix ? !o.lock() : isStand(o) || allOpen() ? true : isBuild(o) ? buildOpen(o) : isSeasonal(o) ? nySeason() : isShift(o) ? shiftOpen() && shiftDone().length >= o.need : repairsDone().length >= o.need);
 const FORUM = 'https://forum.iron';
 
 const isDaily = o => o.id === 'daily';
 const findOrder = id => (id === 'daily' ? dailyOrder() : id === 'stand' ? STAND : id === 'shop' ? SHOP : id === 'shop-new' ? SHOP_NEW : ALL.find(x => x.id === id) || BUILD_ORDERS.find(x => x.id === id));
+
+
+
+const dues = new Map(), dueKey = o => o.id + (o.day || '');
+const owe = (o, res) => { if (res) dues.set(dueKey(o), { o, res }); else dues.delete(dueKey(o)); hold('receipt', dues.size > 0); };
+bus.on('reset', () => { dues.clear(); hold('receipt', false); });
 const hm = ms => `${Math.floor(ms / 3600e3)} h ${Math.floor(ms % 3600e3 / 60e3)} min`;
 
 registerApp({
@@ -494,30 +503,50 @@ registerApp({
     const root = h('div', { class: 'ws' }, board, bench);
     body.append(root);
 
-    function stopScene() { hold(win, false); token++; cleanups.forEach(f => { try { f(); } catch {  } }); cleanups = []; api = null; }
+    let busy = false, book = false;                            
+    
+    let safe = false, live = null, gone = false, asking = null;
+    const grip = x => { busy = x; hold(win, x); win.guard = atRisk() ? leave : null; };
+    
+    const atRisk = () => busy && !(live && isBuild(live));
+    
+    const leave = () => asking ||= dialog({ title: 'The bench is busy', icon: '🧰', text: 'An unfinished repair isn\'t saved: leave now and you\'ll start from scratch.', buttons: [{ label: 'I\'ll finish first', value: false }, { label: 'Leave anyway', value: true }] })
+      .then(v => v === true).finally(() => { asking = null; });
+    const unless = fn => { if (!atRisk()) return fn(); leave().then(ok => { if (ok && !gone) fn(); }); };
+    const home = () => unless(() => { stopScene(); cur = null; blank(); renderBoard(); });
+    
+    const pick = id => { if (live && cur === id && !isShop(live) && (!live.day || live.day === dailyInfo().day)) return; unless(() => openOrder(id)); };
+    const lap = laptopShelf({ win, body, root, board, bench, renderBoard, openOrder, pick, settled, say0: t => say0(t), cur: () => cur, busy: atRisk, cash, noCash, payLine: (...a) => payLine(...a), forumBtn: () => forumBtn(), stopScene, home });
+    
+    win.stay = () => (atRisk() || dues.size || loose.any() ? 'There\'s unfinished work on the bench, and it only lives in this window. Finish it and the bench will move.' : '');
 
+    function stopScene() { live = null; safe = false; grip(false); token++; cleanups.forEach(f => { try { f(); } catch {  } }); cleanups = []; api = null; }
+
+    const purse = () => h('div', { class: 'ws-purse', title: 'Customers pay in washers. Spend them at the Swap Meet' }, h('span', {}, `💰 ${money(coins())}`),
+      h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--peach)' }, onclick: () => open('browser', { url: SHOP_URL }) }, '🛒 Swap Meet'));
     function renderBoard() {
+      if (lap.on()) return fill(board, lap.tabs(), dueCards(), purse(), lap.cards());
       const got = repairsDone(), got2 = shiftDone(), rank = masterRank();
-      const got3 = buildsDone();
+      const got3 = buildsDone(), skilled = got.length + got2.length + got3.length + seasonalDone().length > 0 || dailyInfo().total > 0;
       const card = o => {
         const night = isShift(o), build = isBuild(o), mine = build ? got3 : isSeasonal(o) ? seasonalDone() : night ? got2 : got;
         const fixed = mine.includes(o.id), openOk = unlockedAt(o);
         return h('button', { type: 'button', class: 'ws-order' + (o.id === cur ? ' on' : '') + (fixed ? ' fixed' : '') + (openOk ? '' : ' locked'),
-          onclick: () => (openOk ? openOrder(o.id) : say0(build ? `You get this build after delivering ${o.need}. So far: ${got3.length}.` : night ? `Night jobs needed for this one: ${o.need}. So far: ${got2.length}.` : `You get this job after finishing ${o.need}. So far: ${got.length}.`)) },
+          onclick: () => (openOk ? pick(o.id) : say0(build ? `You get this build after delivering ${o.need}. So far: ${got3.length}.` : night ? `Night jobs needed for this one: ${o.need}. So far: ${got2.length}.` : `You get this job after finishing ${o.need}. So far: ${got.length}.`)) },
         h('span', { class: 'ws-rank r-' + o.rank }, o.rank), h('span', { class: 'ws-oi' }, openOk ? o.icon : '🔒'),
         h('span', { class: 'ws-ot' }, h('b', {}, openOk ? `"${o.title}"` : build ? 'A tougher build' : 'A tougher job'),
           h('small', {}, openOk ? (build ? `${o.client} · ${money(o.budget)}` : o.client) : build ? `unlocks after ${o.need} builds` : night ? `night jobs needed: ${o.need}` : `unlocks after ${o.need} jobs`)),
         fixed ? h('span', { class: 'ws-ok' }, '✅') : null);
       };
-      fill(board,
+      fill(board, lap.tabs(), dueCards(),
         h('div', { class: 'ws-me' }, h('div', { class: 'ws-badge' }, rank.letter), h('div', {}, h('small', {}, 'Your rank'), h('b', {}, rank.title),
           h('div', { class: 'bar' }, h('i', { style: { width: (got.length / ORDERS.length * 100) + '%', '--c': 'var(--peach)' } })))),
-        h('div', { class: 'ws-purse', title: 'Customers pay in washers. Spend them at the Swap Meet' }, h('span', {}, `💰 ${money(coins())}`),
-          h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--peach)' }, onclick: () => open('browser', { url: SHOP_URL }) }, '🛒 Swap Meet')),
+        purse(),
+        lap.lesson(skilled, true),
         h('div', { class: 'ws-h' }, '📅 Job of the Day'),
         (() => {
           const di = dailyInfo(), dz = dailyOrder();
-          return h('button', { type: 'button', class: 'ws-order daily' + (cur === 'daily' ? ' on' : '') + (di.done ? ' fixed' : ''), onclick: () => openOrder('daily') },
+          return h('button', { type: 'button', class: 'ws-order daily' + (cur === 'daily' ? ' on' : '') + (di.done ? ' fixed' : ''), onclick: () => pick('daily') },
             h('span', { class: 'ws-rank' }, '📅'), h('span', { class: 'ws-oi' }, dz.icon),
             h('span', { class: 'ws-ot' }, h('b', {}, di.done ? 'Today\'s is closed' : 'Bench diagnostics'),
               h('small', {}, di.done ? `next one in ${hm(msToNext())}${di.streak > 1 ? ` · day streak: ${di.streak}` : ''}` : `${dz.client}${di.streak ? ` · day streak: ${di.streak}` : ''}`)),
@@ -539,57 +568,68 @@ registerApp({
         h('div', { class: 'ws-h ws-h2' }, '🖥️ Custom builds'),
         h('div', { class: 'ws-sheet bsheet', title: 'Invoices: a check mark for every build delivered' }, h('small', {}, 'Invoices'),
           h('div', {}, BUILD_ORDERS.map(o => h('span', { class: 'ws-stamp' + (got3.includes(o.id) ? ' got' : '') }, got3.includes(o.id) ? o.icon : '·')))),
-        h('button', { type: 'button', class: 'ws-order stand' + (cur === 'stand' ? ' on' : ''), onclick: () => openOrder('stand') },
+        h('button', { type: 'button', class: 'ws-order stand' + (cur === 'stand' ? ' on' : ''), onclick: () => pick('stand') },
           h('span', { class: 'ws-rank' }, '🔧'), h('span', { class: 'ws-oi' }, '🖥️'),
           h('span', { class: 'ws-ot' }, h('b', {}, 'Your own bench'), h('small', {}, 'no customer, no budget: the old Build a PC'))),
         BUILD_ORDERS.map(card),
-        shopCards(cur, openOrder),
+        shopCards(cur, pick),
         
         h('div', { class: 'ws-near muted' }, 'No customer needed:',
           h('button', { type: 'button', onclick: () => open('scope', { src: 'bench' }) }, '🔬 probe a board'),
           h('button', { type: 'button', onclick: () => open('case3d') }, '🧊 take apart the 3D tower')),
+        lap.lesson(skilled, false),
         h('p', { class: 'ws-foot muted' }, 'The faults are made up, the techniques are real. The mat is anti-static, the tape is blue.'));
     }
+    const dueCards = () => [...dues.values()].map(({ o, res }) => h('button', { type: 'button', class: 'ws-order daily', onclick: () => unless(() => punch(o, res)) },
+      h('span', { class: 'ws-rank' }, '🧾'), h('span', { class: 'ws-oi' }, o.icon), h('span', { class: 'ws-ot' }, h('b', {}, 'Receipt not rung up yet'), h('small', {}, `"${o.title}"`))));
     const say0 = text => { sfx.error(); bus.emit('toast', { icon: '🔒', title: 'Not yet', text }); };
 
     function blank() {
-      hold(win, false);
-      root.classList.remove('working', 'night');
+      grip(false);
+      root.classList.remove('working', 'night', 'fxs', 'uch');
       fill(bench, h('div', { class: 'ws-blank' }, h('div', { class: 'ws-kit' }, '🧰'),
         h('b', {}, 'Iron Lady\'s Service Center'),
         h('p', {}, 'On the bench: soldering mat, multimeter, iron, hot air, magnifier and blue electrical tape. Customers are already hauling in their hardware. Pick a job from the board on the left.'),
         h('div', { class: 'ws-kitrow' }, '📟', '🔥', '🌡️', '🔍', '🥢', '🟦', itemsOf('tool').filter(i => hasItem(i.id)).map(i => i.icon))));
     }
 
+    const take = o => { stopScene(); lap.turn(!!o.fix && !o.pc); cur = o.id; root.classList.add('working'); root.classList.toggle('night', isShift(o)); root.classList.toggle('fxs', !!o.fix && !o.pc); root.classList.toggle('uch', !!o.pc); };
+    const punch = (o, res) => { take(o); finish(o, res); };
+    
     function openOrder(id) {
-      const o = findOrder(id);
+      const due = dues.get(id === 'daily' ? id + dailyInfo().day : id);
+      if (due) return punch(due.o, due.res);               
+      const o = lap.order(id) || findOrder(id);
       if (!o || !unlockedAt(o)) return;
-      stopScene();
-      cur = id; root.classList.add('working'); root.classList.toggle('night', isShift(o));
+      take(o);
       const my = token;
       const stage = h('div', { class: 'ws-stage' });
       
       let touched = 0;
-      const at = isDaily(o) ? dailyInfo().day : null;       
-      if (!isStand(o)) for (const ev of ['pointerdown', 'keydown']) stage.addEventListener(ev, () => { if (alive() && ++touched === 3) hold(win, true); }, true);
+      const job = isDaily(o) ? { ...o, day: dailyInfo().day } : o;       
+      live = job;
+      if (!isStand(o)) for (const ev of ['pointerdown', 'keydown']) stage.addEventListener(ev, () => { if (alive() && ++touched >= 3 && !busy && !safe) grip(true); }, true);
       const line = h('div', { class: 'ws-say', 'aria-live': 'polite' });
       const say = text => { line.textContent = text; };
       const alive = () => my === token && body.isConnected;
-      const later = (fn, ms) => { const t = setTimeout(() => { if (alive()) fn(); }, ms); cleanups.push(() => clearTimeout(t)); };
+      
+      let paid = null;
+      const won = (res = {}) => { if (alive() && !paid && !o.fix && !isStand(o)) settled(job, res, paid = pay(job, res)); };
+      const later = (fn, ms) => { if (fn === done) won(); const t = setTimeout(() => { if (alive()) fn(); }, ms); cleanups.push(() => clearTimeout(t)); };
       const every = (fn, ms) => { const t = setInterval(() => { if (alive()) fn(); else clearInterval(t); }, ms); const stop = () => clearInterval(t); cleanups.push(stop); return stop; };
       const loop = fn => { let raf = 0; const tick = t => { if (!alive()) return; fn(t); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); cleanups.push(() => cancelAnimationFrame(raf)); };
       const restart = () => openOrder(id);
-      const done = res => { if (alive()) finish(at ? { ...o, day: at } : o, res); };
+      const done = res => { if (alive()) finish(job, { ...res, ...(paid && { paid }) }); };
       fill(bench,
         h('div', { class: 'ws-client' }, h('span', { class: 'ws-av' }, o.av),
-          h('div', { class: 'ws-quote' }, h('b', {}, o.client, ' ', h('span', { class: 'ws-rank r-' + o.rank }, isDaily(o) ? 'Job of the Day' : isSeasonal(o) ? 'Seasonal' : isShop(o) ? 'Shop' : isStand(o) ? 'No job' : isBuild(o) ? 'Build · ' + o.rank : 'Rank ' + o.rank)), h('p', {}, isStand(o) ? o.quote : `"${o.quote}"`))),
+          h('div', { class: 'ws-quote' }, h('b', {}, o.client, ' ', h('span', { class: 'ws-rank r-' + o.rank }, o.fix ? o.pill : isDaily(o) ? 'Job of the Day' : isSeasonal(o) ? 'Seasonal' : isShop(o) ? 'Shop' : isStand(o) ? 'No job' : isBuild(o) ? 'Build · ' + o.rank : 'Rank ' + o.rank)), h('p', {}, isStand(o) ? o.quote : `"${o.quote}"`))),
         stage, line,
         h('div', { class: 'ws-bar' },
-          h('button', { class: 'btn sm ws-back', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => { stopScene(); cur = null; blank(); renderBoard(); } }, '← Back to jobs'),
+          h('button', { class: 'btn sm ws-back', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: home }, '← Back to jobs'),
           h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: restart }, '↩ Start over'),
-          o.help ? h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--lemon)' }, onclick: () => dialog({ title: 'Tech\'s Handbook', icon: '📖', text: o.help }) }, '📖 Handbook') : null));
-      try { const kit = { stage, say, done, later, every, loop, restart }, play = (sid, cb) => { stage.replaceChildren(); ORDERS.find(x => x.id === sid).scene({ ...kit, done: () => later(cb, 1600) }); };      
-        api = o.scene(isShop(o) ? { ...kit, play, again: () => openOrder('shop'), goShop: () => openOrder('shop'), goNew: () => openOrder('shop-new'), forum: () => open('browser', { url: FORUM }) } : kit) || null; }
+          o.help ? h('button', { class: 'btn sm', type: 'button', style: { '--c': 'var(--lemon)' }, onclick: async () => { if (book) return; book = true; try { await dialog({ title: 'Tech\'s Handbook', icon: '📖', text: o.help, w: 680 }); } finally { book = false; } } }, '📖 Handbook') : null));
+      try { const kit = { stage, say, done, won, later, every, loop, restart }, play = (sid, cb) => { stage.replaceChildren(); ORDERS.find(x => x.id === sid).scene({ ...kit, won: undefined, done: () => later(cb, 1600) }); };      
+        api = o.scene(isShop(o) ? { ...kit, play, again: () => openOrder('shop'), goShop: () => openOrder('shop'), goNew: () => openOrder('shop-new'), forum: () => open('browser', { url: FORUM }) } : o.fix ? { ...kit, alive, off: fn => cleanups.push(fn) } : kit) || null; }
       catch (e) { console.error(e); say('A tool rolled under the bench. Try starting over.'); }
       renderBoard();
     }
@@ -617,7 +657,7 @@ registerApp({
     
     function noCash(o, res) {
       stopScene();
-      hold(win, true);
+      owe(o, res);
       sfx.error();
       fill(bench, h('div', { class: 'ws-done' },
         h('div', { class: 'ws-kit' }, '🧾'), h('b', {}, 'The register ate the receipt roll'),
@@ -625,9 +665,11 @@ registerApp({
         h('p', { class: 'ws-why' }, 'The browser won\'t let us write anything: it\'s probably out of space. No record and no payment yet, but the work is done. Clear some spare documents off the desktop and ring it up again.'),
         h('div', { class: 'ws-bar' },
           h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--mint)' }, onclick: () => finish(o, res) }, '🧾 Ring it up again'),
-          h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: () => { cur = null; blank(); renderBoard(); } }, '📋 Job board'))));
+          h('button', { class: 'btn', type: 'button', style: { '--c': 'var(--ghost)' }, onclick: home }, '📋 Job board'))));
       renderBoard();
     }
+    
+    function settled(o, res, r) { safe = true; grip(false); owe(o, r ? null : res); renderBoard(); }
 
     
     function ledger(day) {
@@ -637,7 +679,7 @@ registerApp({
       return { day, done: s.last >= day, streak: s.last === eve ? s.streak || 0 : 0, total: s.total || 0 };
     }
     
-    function finishDaily(o, res) {
+    function payDaily(o, res) {
       let was = false, bonus = 0, fee = 0;
       const ok = globalThis.zosWorld.tx(get => {
         bonus = fee = 0;
@@ -648,9 +690,13 @@ registerApp({
         bonus = 10 * Math.min(5, streak - 1); fee = Math.max(0, Math.round(res.pay + bonus));
         return { daily: { day: d.day, done: true, pay: res.pay, last: d.day, streak, total: d.total + 1 }, coins: coins(get) + fee };
       });
-      if (!ok && !was) return noCash(o, res);
-      const info = dailyInfo(), late = !!o.day && o.day !== info.day;
+      if (!ok && !was) return null;
+      const info = dailyInfo();
       if (!was) { bus.emit('coins', coins()); bus.emit('daily', info.streak); reward(syncDaily); }
+      return { was, bonus, fee, info };
+    }
+    function finishDaily(o, res, { was, bonus, fee, info }) {
+      const late = !!o.day && o.day !== info.day;
       stopScene();
       sfx.achievement();
       if (!was) salute(['🩺', '✨', '🔩', '💰'], 26);
@@ -670,11 +716,8 @@ registerApp({
     }
 
     
-    function finishShift(o, res) {
-      const r = cash('repairs2', o.id, first => payFor(o.rank, first));
-      if (!r) return noCash(o, res);
+    function finishShift(o, res, r) {
       const { first } = r, got2 = shiftDone();
-      if (first) { bus.emit('repairs2', got2); reward(syncAch13); }
       stopScene();
       sfx.achievement();
       if (first) salute(['🌙', '✨', '🔩', '⭐'], 30);
@@ -694,11 +737,8 @@ registerApp({
     }
 
     
-    function finishSeasonal(o) {
-      const r = cash('seasonal', o.id, first => payFor(o.rank, first));
-      if (!r) return noCash(o);
+    function finishSeasonal(o, res, r) {
       const { first } = r;
-      if (first) { bus.emit('seasonal', seasonalDone()); reward(() => unlockSeason('ny_garland')); }
       stopScene();
       sfx.achievement();
       if (first) salute(['🎄', '✨', '❄️', '💡'], 40);
@@ -715,14 +755,8 @@ registerApp({
     }
 
     
-    function finishBuild(o, res) {
-      const exact = res.cost === o.budget;
-      const before = buildsDone().length;
-      const r = cash('builds', o.id, first => { const p = buildPay(o, res, first); return p.fee + p.tip; }, () => (exact ? { buildExact: true } : null));
-      if (!r) return noCash(o, res);
-      const { first } = r, { fee, tip } = buildPay(o, res, first);
-      if (first) bus.emit('builds', buildsDone());
-      reward(syncBuilds);
+    function finishBuild(o, res, r) {
+      const { first, before } = r, { fee, tip } = buildPay(o, res, first), exact = res.cost === o.budget;
       const n = buildsDone().length, more = first && BUILD_ORDERS.some(x => x.need > before && x.need <= n);
       stopScene();
       sfx.achievement();
@@ -742,21 +776,48 @@ registerApp({
       renderBoard();
     }
 
-    function finish(o, res) {
-      if (isBuild(o)) return finishBuild(o, res || {});
-      if (isStand(o)) return;
-      if (isDaily(o)) return finishDaily(o, res || {});
-      if (isSeasonal(o)) return finishSeasonal(o);
-      if (isShift(o)) return finishShift(o, res || {});
+    
+    function pay(o, res) {
+      if (isDaily(o)) return payDaily(o, res);
+      if (isBuild(o)) {
+        const before = buildsDone().length, r = cash('builds', o.id, first => { const p = buildPay(o, res, first); return p.fee + p.tip; }, () => (res.cost === o.budget ? { buildExact: true } : null));
+        if (!r) return null;
+        res.sold?.();                                        
+        if (r.first) bus.emit('builds', buildsDone());
+        reward(syncBuilds);
+        return { ...r, before };
+      }
+      if (isSeasonal(o)) {
+        const r = cash('seasonal', o.id, first => payFor(o.rank, first));
+        if (r?.first) { bus.emit('seasonal', seasonalDone()); reward(() => unlockSeason('ny_garland')); }
+        return r;
+      }
+      if (isShift(o)) {
+        const r = cash('repairs2', o.id, first => payFor(o.rank, first));
+        if (r?.first) { bus.emit('repairs2', shiftDone()); reward(syncAch13); }
+        return r;
+      }
       const before = masterRank();
       
       let revived = false;
       const r = cash('repairs', o.id, first => payFor(o.rank, first), () => ((revived = o.id === 'brick' && !flashed()) ? { flashed: true } : null));
-      if (!r) return noCash(o, res);
-      const { first } = r, after = masterRank();
-      if (first) bus.emit('repairs', repairsDone());
+      if (!r) return null;
+      if (r.first) bus.emit('repairs', repairsDone());
       if (revived) { bus.emit('flash'); applyOs12(); }
       reward(syncAch);
+      return { ...r, before, after: masterRank(), revived };
+    }
+    function finish(o, res) {
+      if (isStand(o)) return;
+      owe(o);                                              
+      if (o.fix) return lap.finish(o, res);
+      const r = res.paid || pay(o, res);
+      if (!r) return noCash(o, res);
+      if (isBuild(o)) return finishBuild(o, res, r);
+      if (isDaily(o)) return finishDaily(o, res, r);
+      if (isSeasonal(o)) return finishSeasonal(o, res, r);
+      if (isShift(o)) return finishShift(o, res, r);
+      const { first, before, after, revived } = r;
       stopScene();
       sfx.achievement();
       if (first) salute(['🔧', '✨', '🔩', '🎉'], 30);
@@ -776,17 +837,20 @@ registerApp({
     }
 
     const offs = [bus.on('repairs', renderBoard), bus.on('repairs2', renderBoard), bus.on('seasonal', renderBoard), bus.on('season', renderBoard), bus.on('keys', () => api?.refresh?.()),
-      bus.on('coins', renderBoard), bus.on('daily', renderBoard), bus.on('builds', renderBoard), bus.on('lavka', renderBoard),
+      bus.on('coins', renderBoard), bus.on('daily', renderBoard), bus.on('builds', renderBoard), bus.on('lavka', renderBoard), bus.on('fixes', renderBoard), lap.cleanup,
       bus.on('reset', () => setTimeout(() => { stopScene(); cur = null; blank(); renderBoard(); }, 0))];
     blank(); renderBoard();
     
     let { day } = dailyInfo();
     const clock = setInterval(() => { const now = dailyInfo().day; if (now !== day) { day = now; renderBoard(); } }, 20000);
     
-    const jump = a => { if (a?.inspect || a?.stand || a?.order) { root.dataset.inspect = a.inspect || ''; bus.emit('bench:inspect', win); }      
-      if (a?.again) cur = null; const o = a && (a.stand ? STAND : a.order ? findOrder(a.order) : null); if (o && unlockedAt(o) && cur !== o.id) openOrder(o.id); };
+    const jump = a => { if (a?.inspect || a?.stand || a?.order || a?.fix) { root.dataset.inspect = a.inspect || ''; bus.emit('bench:inspect', win); }      
+      if (a?.fix) return lap.enter(a.fix); if (a?.shelf) { lap.turn(a.shelf === 'laptops'); renderBoard(); }
+      if (a?.again) cur = null; const o = a && (a.stand ? STAND : a.order ? findOrder(a.order) : null); if (!o || !unlockedAt(o) || cur === o.id) return;
+      
+      if (atRisk()) return bus.emit('toast', { icon: '🧰', title: 'The bench is busy', text: 'It\'s right where you left it. Other jobs are on the board.' }); openOrder(o.id); };
     jump(args);
     bus.emit('ui:bench', { root, bench, win });              
-    return { cleanup: () => { clearInterval(clock); stopScene(); offs.forEach(f => f()); }, onArgs: jump };
+    return { cleanup: () => { gone = true; clearInterval(clock); stopScene(); offs.forEach(f => f()); }, onArgs: jump };
   },
 });

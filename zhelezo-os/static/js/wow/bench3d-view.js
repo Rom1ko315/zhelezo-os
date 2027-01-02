@@ -243,7 +243,7 @@ SKINS.asm = x => {
         const on = now.cables.includes(id) && wants.includes(id) && (plate || id === 'sata'), t = x.lin('w-' + id, on ? 1 : 0, 0.3), sway = Math.sin(performance.now() / 420 + id.length) * 0.02;
         x.set(K.WIRE[id], t > 0.5 && (id === 'fp' || b.psu) && (id !== 'pcie' || b.gpu?.pins) ? I : null);
         x.set(K.TAIL[id], t <= 0.5 && wants.includes(id) && (id === 'fp' || b.psu) ? (blame === id ? move(sway, Math.abs(sway) * 2, 0) : I) : null); if (blame === id) x.busy();
-        const say = wants.includes(id) && !now.cables.includes(id) && plate && (b.psu || id === 'fp') && (id !== 'sata' || b.disk) && !now.booting; x.label('c-' + id, say || blame === id && !now.cables.includes(id) ? '🔌 ' + SHORT[id] : '', K.plugAt(id, b), blame === id ? 'bad tap' : 'tap', () => { const i = need().findIndex(c => c.id === id); x.tap(cabs()[i]); });
+        const say = wants.includes(id) && !now.cables.includes(id) && plate && (b.psu || id === 'fp') && (id !== 'sata' || b.disk) && !now.booting; x.label('c-' + id, say || blame === id && !now.cables.includes(id) ? '🔌 ' + SHORT[id] : '', K.plugAt(id, b), now.call === id ? 'bad call tap' : blame === id ? 'bad tap' : 'tap', () => { const i = need().findIndex(c => c.id === id); x.tap(cabs()[i]); });
       }
       // пустые места зовут: клик открывает раздел
       const AT = { mb: [-0.9, 2.5, -0.5], cpu: [-1.05, 3.3, -0.3], ram: [0.0, 3.3, -0.3], gpu: [-0.6, 2.15, 0.2], disk: [1.4, 0.65, 0.6], psu: [-1.3, sleeper ? 1.05 : 0.55, 0.6], cool: [-1.75, 4.3, 0.2] };

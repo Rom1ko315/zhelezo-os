@@ -5,6 +5,7 @@ import { store, bus } from './util.js';
 import { unlock } from './achievements.js';
 import { priceOf } from './wallet.js';
 import { costOf, markOf, hasGpu, rgbOf, psuLoad, coolLoad } from './pcparts.js';
+import { loose } from './wow/loose.js';
 
 
 
@@ -97,16 +98,34 @@ export function buildPay(o, j, first) {
 }
 
 
-export const notesOf = id => { const v = obj('buildNotes')[id]; return Array.isArray(v) ? v : []; };
+export const notesOf = id => { const v = own('buildNotes', id); return Array.isArray(v) ? v : []; };
 export function addNotes(id, ids) {
-  const all = obj('buildNotes'), had = notesOf(id), add = ids.filter(x => !had.includes(x));
+  const had = notesOf(id), add = ids.filter(x => !had.includes(x));
   if (!add.length) return false;
-  store.set('buildNotes', { ...all, [id]: [...had, ...add] });
+  keep('buildNotes', id, [...had, ...add]);
   return true;
 }
 
-export const draftOf = id => { const d = obj('buildDrafts')[id]; return d && typeof d === 'object' ? d : {}; };
-export function saveDraft(id, d) { store.set('buildDrafts', { ...obj('buildDrafts'), [id]: d }); }
+const own = (k, id) => (loose.has(k, id) ? loose.get(k, id) : obj(k)[id]);
+const seen = new Map();                                      
+const bare = d => JSON.stringify([Object.entries(d?.ids || {}).sort(), [...(Array.isArray(d?.cables) ? d.cables : [])].sort()]);
+function write(k, id, v) {
+  if (store.set(k, { ...obj(k), [id]: v }) === false) return false;
+  loose.drop(k, id); if (k === 'buildDrafts') seen.set(id, bare(v));
+  return true;
+}
+function keep(k, id, v) {
+  if (!write(k, id, v)) { loose.keep(k, id, v); return false; }
+  for (const k of ['buildDrafts', 'buildNotes']) for (const [i, x] of loose.list(k)) write(k, i, x);      
+  return true;
+}
+export const draftOf = id => { const d = own('buildDrafts', id); if (!loose.has('buildDrafts', id)) seen.set(id, bare(d)); return d && typeof d === 'object' ? d : {}; };
+
+export function saveDraft(id, d, sold = false) {
+  if (!sold) return keep('buildDrafts', id, d);
+  loose.drop('buildDrafts', id);
+  return bare(obj('buildDrafts')[id]) !== seen.get(id) || write('buildDrafts', id, d);
+}
 
 export function markBuild(id, exact) {
   if (exact) { store.set('buildExact', true); unlock('exact'); }

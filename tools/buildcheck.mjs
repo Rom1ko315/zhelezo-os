@@ -24,6 +24,7 @@ const swap = (re, to) => { if (!re.test(src)) throw new Error('builds.js: не �
 swap(/^import .*'\.\/util\.js';\r?$/m, 'const store = { get: (k, d) => d, set() {} }, bus = { emit() {} };');
 swap(/^import .*'\.\/achievements\.js';\r?$/m, 'const unlock = () => {};');
 swap(/^import .*'\.\/wallet\.js';\r?$/m, `const PRICE = ${PRICE}; const priceOf = r => PRICE[r] || 60;`);
+src = src.replace(/^import .*'\.\/wow\/loose\.js';\r?$/m, 'const loose = { has: () => false, get() {}, list: () => [], drop() {}, keep() {} };');      // память страницы для черновиков
 swap(/'\.\/pcparts\.js'/, "'./pcparts.mjs'");
 fs.writeFileSync(path.join(tmp, 'builds.mjs'), src);
 const P = await import(url.pathToFileURL(path.join(tmp, 'pcparts.mjs')));
@@ -120,6 +121,14 @@ check('64 ГБ и больше — только DDR5', PARTS.ram.items.filter(x 
 check('шуршат только жёсткие диски', PARTS.disk.items.filter(x => x.loud).every(x => x.id.startsWith('hdd')));
 // «до шайбы»: подсказка достижения ведёт к Красноглазику
 check('«до шайбы» достижимо хотя бы у двух клиентов, включая b-server', SOL['b-server'].some(b => costOf(b) === 670) && B.BUILDS.filter(o => SOL[o.id].some(b => costOf(b) === o.budget)).length >= 2);
+
+// урок «Пасьянс для вахты» (js/wow/uchpc-core.js): самая дешёвая сборка и она же с тихим диском влезают в бюджет, первую возвращают, вторую берут
+const { UCHPC, pickOf } = await import(url.pathToFileURL(path.join(stat, 'js/wow/uchpc-core.js'))), pack = notes => parse(ORDER.map(k => pickOf(k, notes)).join('+')), noisy = pack([]), calm = pack(['ssd']);
+console.log(`\n== урок ${UCHPC.id}, бюджет ${UCHPC.budget}: ${costOf(noisy)} и ${costOf(calm)}`);
+check('урок: мигающая сборка — самая дешёвая из работающих', costOf(noisy) === Math.min(...bootable.map(costOf)));
+check('урок: её возвращают за шумный диск', verdict(UCHPC, noisy) === 'не проходит: ssd');
+check('урок: с «Тихоней» берут', verdict(UCHPC, calm) === 'ок');
+check('урок: других решений тоже хватает', bootable.filter(b => verdict(UCHPC, b) === 'ок').length >= 3);
 
 console.log(bad ? `\nРАЗОШЛОСЬ: ${bad}` : '\nбаланс: ОК');
 process.exit(bad ? 1 : 0);

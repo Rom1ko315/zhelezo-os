@@ -8,7 +8,7 @@ import { bus } from './util.js';
 import { openSharedLink, setTurn } from './wow/kit.js';
 
 // Готовые фичи. Порядок здесь — порядок значков, пунктов меню и разделов Панели управления.
-const READY = ['drop', 'disk', 'magnet', 'monitor', 'studio', 'scope', 'multi', 'sense', 'weather', 'case3d', 'hwsound', 'defrag', 'savers', 'demo', 'cartridge', 'icq', 'qr', 'sites', 'epochs', 'prank', 'novinki', 'osya', 'bench3d', 'calc', 'laptop'];
+const READY = ['drop', 'disk', 'magnet', 'monitor', 'studio', 'scope', 'multi', 'sense', 'weather', 'case3d', 'hwsound', 'defrag', 'savers', 'demo', 'cartridge', 'icq', 'qr', 'sites', 'epochs', 'prank', 'novinki', 'osya', 'bench3d', 'calc', 'laptop', 'fix'];
 // План: drop, disk, magnet, monitor, studio, scope, multi, case3d, sense, weather, hwsound, defrag, savers, demo,
 // cartridge, icq, epochs, prank, sites, qr. Имя переезжает в READY, когда файл готов: отсутствующий дал бы 404 в консоли.
 

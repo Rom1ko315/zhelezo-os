@@ -114,6 +114,19 @@ const DOCS = {
 А ещё она ест лишние файлы. Перетащи файл к ней в комнату или на её
 значок на рабочем столе. Пока несёшь, она уже открывает рот.
 
+Новое в версии 2.3 «Не придумано»:
+  - на Верстаке полка «Ноутбуки». Клиенты выдуманы,
+    а поломки, замеры и тупики из журнала настоящей
+    мастерской
+  - Сервер-тян называет точку, щуп держишь ты. Иногда
+    она ошибается. Ошибки тоже настоящие
+  - «Рентген»: просвети ноутбук, прежде чем брать с рук
+  - никогда не держал щуп? На Верстаке есть «Первый день»,
+    три коротких урока
+  - погода по сезону: зимой вместо грозы метель
+  - стол сам подбирает размер под экран. Поменять можно
+    в Панели управления
+
 Новое в версии 2.2 «Ноутбук Сервер-тян»:
   - её личный ноутбук для экспериментов. Внутри живёт
     Micro Claude OS: стрелялка PROGAR и змейка WIRE
@@ -439,7 +452,7 @@ function foldUp(more) {
 registerApp({
   id: 'settings', title: 'Панель управления', icon: '⚙️', w: 560, h: 600, color: 'mint',
   render(body) {
-    const root = h('div', { class: 'set' });
+    const root = h('div', { class: 'set' }), fit = globalThis.zosFit;
     body.append(root);
     function seg(key, opts) {
       return h('div', { class: 'seg' }, opts.map(([v, label]) => h('button', { type: 'button', class: settings[key] === v ? 'on' : '', onclick: () => saveSettings({ [key]: v }) }, label)));
@@ -462,6 +475,21 @@ registerApp({
     root.addEventListener('focusin', keep); root.addEventListener('focusout', lose);
     const watch = new MutationObserver(() => { foldUp(more); back(); });
     watch.observe(more, { childList: true });
+    // размер стола: сам стол меняет js/fit.js, здесь только выбор. Ключ машинный: на другом экране понадобится другой
+    const sized = () => (fit && !fit.phone ? `${fit.mode}${fit.k}` : '');
+    let shown = '';
+    function deskSize() {
+      shown = sized();
+      if (!shown) return null;
+      const pc = `${Math.round(fit.k * 100)} %`, low = fit.choose('auto', fit.real.w, fit.real.h) < 1;
+      return section('📐 Размер', fit.k === 1 ? 'обычный' : pc,
+        h('div', { class: 'seg' }, [['auto', 'Авто'], ['small', 'Мельче'], ['normal', 'Обычный'], ['big', 'Крупнее']].map(([v, label]) => h('button', { type: 'button', class: fit.mode === v ? 'on' : '', 'aria-pressed': String(fit.mode === v),
+          onclick: () => { store.set('deskSize', v); fit.apply(); render(); } }, label))),
+        h('p', { class: 'muted', style: { margin: '8px 0 0' } }, fit.mode !== 'auto' ? `Сейчас ${pc}. «Авто» подберёт сам, по высоте окна браузера.`
+          : low ? `Окно браузера невысокое, поэтому стол сам ужался до ${pc}. Зато программы помещаются целиком.` : 'Места хватает, поэтому всё обычного размера. Станет тесно — стол ужмётся сам.'));
+    }
+    const resized = () => { if (sized() !== shown) render(); };
+    addEventListener('resize', resized);
     function render() {
       bus.emit('ui:settings', { box: more });
       foldUp(more);
@@ -471,6 +499,7 @@ registerApp({
             ...itemsOf('wall').filter(i => (hasItem(i.id) || allOpen()) && SHOP_WALLS[i.wall]).map(i => [i.wall, ...SHOP_WALLS[i.wall]])].map(([id, label, bg]) => h('button', { type: 'button', class: settings.wallpaper === id ? 'on' : '', style: { background: bg }, onclick: () => saveSettings({ wallpaper: id }) }, label)),
             questSeen() || allOpen() ? null : h('button', { type: 'button', style: { background: '#3a3350' }, onclick: () => toast({ icon: '🔒', title: 'Эти обои надо заслужить', text: 'Говорят, подсказка приходит по почте.' }) }, '🔒 ???'))),
         section('🌗 Тема', '', seg('theme', [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Ночная'], ...(flashed() || allOpen() ? [['phosphor', '📟 Фосфор']] : [])])),
+        deskSize(),
         section('✨ Эффекты', '',
           tog('petals', 'Лепестки сакуры'),
           // зимой (js/season.js) на рабочем столе идёт снег; выключается здесь же
@@ -495,13 +524,13 @@ registerApp({
               if (!globalThis.zosWorld.stale()) { globalThis.zosWorld.write?.('zos-git-wipe', null); dialog({ title: 'Не сбросилось', icon: '🧹', text: 'Ничего не стёрто: браузер забит до отказа, и даже отметку о сбросе записать некуда. Убери со стола лишний документ и попробуй ещё раз.', buttons: [{ label: 'Понятно', value: true }] }); }
               return;
             }
-            store.set('nick', keepNick); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'Всё сброшено', text: 'Как будто ты здесь впервые.' });
+            store.set('nick', keepNick); fit?.apply(); bus.emit('reset'); resetAch(); resetSettings(); toast({ icon: '🧹', title: 'Всё сброшено', text: 'Как будто ты здесь впервые.' });
           } }, 'Сбросить всё')));
       back();
     }
     render();
     const offs = [bus.on('settings', render), bus.on('quest', render), bus.on('paws', render), bus.on('flash', render), bus.on('repairs2', render), bus.on('shop', render)];
-    return () => { watch.disconnect(); offs.forEach(f => f()); };
+    return () => { watch.disconnect(); removeEventListener('resize', resized); offs.forEach(f => f()); };
   },
 });
 
@@ -566,10 +595,10 @@ registerApp({
     body.append(h('div', { class: 'msg' },
       h('div', { class: 'msg-row' }, av, h('div', {},
         h('h3', { style: { margin: '0 0 4px' } }, `ЖелезоOS ${VERSION}`),
-        h('div', { class: 'muted' }, 'Сборка 2027.01 «Волшебный дым»'),
+        h('div', { class: 'muted' }, 'Сборка 2027.01 «Не придумано»'),
         h('div', {}, `Режим: ${live.mode === 'live' ? 'подключена к настоящему серверу' : live.wasLive ? 'демо' : 'автономный (витрина без сервера)'}`))),
       h('p', { style: { margin: 0 } }, 'Ретро-ОС в браузере от Железячницы-сама. Без фреймворков и без картинок: всё нарисовано кодом, вся музыка синтезируется на лету, бэкенд написан на чистом Python.'),
       h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Собрано вместе с Claude Code. Флаги стран — Twemoji (CC-BY 4.0). Радио — Radio Paradise, Claude FM — эфир Anthropic на YouTube. Погода — Open-Meteo. Очертания суши на радаре — Natural Earth (общественное достояние).'),
-      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Исходный код открыт: ', h('a', { href: 'https://github.com/Rom1ko315/zhelezo-os', target: '_blank', rel: 'noopener' }, 'github.com/Rom1ko315/zhelezo-os'), '. Лицензия кода — GNU AGPL версии 3. Сервер-тян — персонаж Rom1ko315, создан с помощью ИИ, лицензия CC BY 4.0: подробности в файле CHARACTER.md.')));
+      h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Исходный код открыт: ', h('a', { href: 'https://github.com/Rom1ko315/zhelezo-os', target: '_blank', rel: 'noopener' }, 'github.com/Rom1ko315/zhelezo-os'), '. Лицензия кода — GNU AGPL версии 3. Сервер-тян, Ося и Калькулятор-тян — персонажи Rom1ko315, созданы с помощью ИИ, лицензия CC BY 4.0: подробности в файле CHARACTER.md.')));
   },
 });

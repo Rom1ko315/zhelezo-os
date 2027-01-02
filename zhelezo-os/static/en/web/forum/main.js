@@ -14,6 +14,8 @@ import { PRINCE_GOSSIP, CERT, PRINCE_NEED, HELP_PRINCE, DEFAULT_TEXT_PRINCE } fr
 import { POLLS, POLL_CSS } from './polls.js';
 
 import { USERS_LAVKA, lavkaTopic } from './lavka.js';
+
+import { LAPTOP_TALK, USERS_LAPTOP } from './laptops.js';
 import { USERS3, BUILD_GOSSIP, NEED_BUILD, HELP_BUILD, DEFAULT_TEXT_BUILD, BOARD_BUILD, BUILD_TOTAL, CSS_BUILD } from './builds.js';
 
 import '../../js/world-boot.js';
@@ -37,7 +39,7 @@ const PAWS = ['amp', 'paste', 'psu', 'laser'];
 const shift = () => count('repairs2', SHIFT);
 const allOpen = () => get('doors', null)?.on === true;
 const shiftOpen = () => repairs() >= 2 || allOpen();
-const WHO = { ...USERS, ...USERS2, ...USERS3, ...USERS_LAVKA };
+const WHO = { ...USERS, ...USERS2, ...USERS3, ...USERS_LAVKA, ...USERS_LAPTOP };
 const ALL_HELP = [...HELP, HELP2, HELP_NY, HELP_PRINCE, HELP_BUILD];
 const prince = () => Math.max(0, Math.floor(+get('prince', 0) || 0));
 
@@ -65,7 +67,7 @@ const status = () => Math.min(STATUS.length - 1, deeds());
 const progress = () => ({
   rep: id => ORDERS.includes(id) && arr('repairs').includes(id), night: id => SHIFT.includes(id) && arr('repairs2').includes(id),
   reps: repairs(), nights: shift(), paws: count('paws', PAWS) >= PAWS.length, bolt: !!get('questSeen', false), flash: !!get('flashed', false), status: status(),
-  season: nySeason(), extra: (k, id) => arr(k).includes(id), num: k => +get(k, 0) || 0,
+  season: nySeason(), extra: (k, id) => arr(k).includes(id), fix: id => arr('fixes').includes(id), num: k => +get(k, 0) || 0,
 });
 
 
@@ -154,7 +156,7 @@ function gossipEl(g, head) {
 }
 function renderGossip(force) {
   const s = progress();
-  const talk = [...lavkaTopic(get, nick()), ...PRINCE_GOSSIP, ...BUILD_GOSSIP, ...NY_GOSSIP, ...GOSSIP].filter(g => g.when(s)), inner = INNER.filter(g => g.when(s));
+  const talk = [...lavkaTopic(get, nick()), ...PRINCE_GOSSIP, ...LAPTOP_TALK, ...BUILD_GOSSIP, ...NY_GOSSIP, ...GOSSIP].filter(g => g.when(s)), inner = INNER.filter(g => g.when(s));
   const sig = [talk.map(g => g.id).join(), inner.map(g => g.id).join(), nick(), s.status, prince()].join('|');
   if (!force && sig === sigG) return;
   sigG = sig;

@@ -1,6 +1,8 @@
 // Погода ломает реальность: то, что «за окном дата-центра», оказывается на стекле монитора.
 // Дождь — капли ползут поверх окон, гроза — ещё молнии, гром и выбитые пробки, снег — иней по углам, жара — марево.
 // Погоду даёт live.snap.weather (в автономном режиме это симуляция, так и подписано); грозу можно вызвать и вручную.
+// Зимой и в мороз гроза выглядит метелью, а дождь — мокрым снегом (sky-core.js). Механика у пары одна: то же расписание, те же пробки,
+// тот же now.kind. Отличают их now.cold и now.look.
 // Ясно — значит, ничего: ни слоёв, ни холстов, ни таймеров. Расчёты — в sense-core.js.
 //
 // Слои стола: 0 — небо (тучи, струи, солнце) и марево, 31 — молния, 49 — иней, 66 — капли. В режиме «монитор на столе» всё это внутри
@@ -15,49 +17,67 @@ import { audio, tone, noise, isMuted } from '../sound.js';
 import { needCss } from '../extra.js';
 import { layer, loop, onSettings, refreshSettings, fieldset, toggleRow, buttonRow, addCommand } from './kit.js';
 import { rngOf, skyOf, front, nextStrike, bolt, rumble, Glass, frost, FRONT_ON } from './sense-core.js';
+import { seasonNow } from '../season.js';
+import { isCold, lookOf, orderOf, gust } from './sky-core.js';
 
 needCss('css/wow-weather.css');
 const desk = $('#desktop');
-const NAMES = { clear: 'ясно', rain: 'дождь', storm: 'гроза', snow: 'снег', heat: 'жара' };
+const NAMES = { clear: 'ясно', rain: 'дождь', storm: 'гроза', snow: 'снег', heat: 'жара', sleet: 'мокрый снег', blizzard: 'метель' };
 const FORCED = { storm: 0.9, rain: 0.7, snow: 0, clear: 0, heat: 0 };
 const on = () => store.get('weather:on', true) !== false;
 const onStage = () => document.body.dataset.stage === 'desktop';
 
-let forced = null;                    // { kind, t0 } — вызвали вручную: гроза сама кончается через три минуты
-let now = { kind: 'clear', rate: 0, thunder: false };
+const chilly = () => isCold(seasonNow(), live.snap?.weather?.temp);
+
+let forced = null;                    // { kind, cold, t0 } — вызвали вручную: гроза сама кончается через три минуты
+let now = { kind: 'clear', look: 'clear', cold: false, rate: 0, thunder: false };
+let felt = 'clear';                   // что чувствует Ося: между заходами гроза — просто дождь, а метель — просто снег
 let started = false;
 
 // ================================================================== что сейчас за стеклом
 function wanted() {
   if (!started || !on()) return { kind: 'clear', rate: 0, thunder: false };
   if (forced?.kind === 'storm' && Date.now() - forced.t0 >= FRONT_ON) forced = null;
-  if (forced) return { kind: forced.kind, rate: FORCED[forced.kind], thunder: forced.kind === 'storm', t0: forced.t0, sure: true };
-  const s = skyOf(live.snap?.weather);
-  if (s.kind !== 'storm') return { ...s, rate: s.rate * 0.6, thunder: false };      // сама по себе погода скромнее вызванной
+  if (forced) return { kind: forced.kind, cold: forced.cold, rate: FORCED[forced.kind], thunder: forced.kind === 'storm', t0: forced.t0, sure: true };
+  const w = live.snap?.weather, s = skyOf(w);
+  // сама по себе погода скромнее вызванной. Заметный плюс — и в декабре обычный дождь
+  if (s.kind !== 'storm') return { ...s, cold: s.kind === 'rain' && w.temp <= 2 && chilly(), rate: s.rate * 0.6, thunder: false };
   const f = front(Date.now());
-  return { kind: 'storm', rate: f.on ? 0.65 : 0.3, thunder: f.on, t0: f.start, sure: false };
+  return { kind: 'storm', cold: chilly(), rate: f.on ? 0.65 : 0.3, thunder: f.on, t0: f.start, sure: false };
 }
 function sync() {
   const w = wanted(), was = now;
-  if (w.kind === was.kind && w.rate === was.rate && w.thunder === was.thunder && w.t0 === was.t0) return;
+  w.look = lookOf(w.kind, w.cold);
+  if (w.look === was.look && w.rate === was.rate && w.thunder === was.thunder && w.t0 === was.t0 && !w.sure === !was.sure) return;
   now = w;
   if (w.kind !== 'storm' || w.sure) told = false;      // гроза кончилась или её вызвали заново
-  rain(w.rate);
-  sky(w.kind, w.thunder);
-  ice(w.kind === 'snow');
+  rain(w.look === 'blizzard' ? 0 : w.look === 'sleet' ? w.rate * 0.4 : w.rate);
+  sky(w.look, w.thunder);
+  ice(w.kind === 'snow' || w.look === 'blizzard');
   haze(w.kind === 'heat');
   storm(w.thunder);
-  if (w.kind !== was.kind) { refreshSettings(); bus.emit('os:sky', w.kind); }
+  if (w.look !== was.look) refreshSettings();
+  const feel = w.kind === 'storm' && !w.thunder ? (w.cold ? 'snow' : 'rain') : w.look;
+  if (feel !== felt) bus.emit('os:sky', felt = feel);
 }
-function call(kind) { forced = kind ? { kind, t0: Date.now() } : null; sync(); refreshSettings(); }
+bus.on('sky:ask', q => { q.look = felt; });      // Ося приходит позже погоды и спрашивает, что застала
+// cold не сказан — решает время года: вызванная гроза зимой окажется метелью
+function call(kind, cold = chilly()) { forced = kind ? { kind, cold, t0: Date.now() } : null; sync(); refreshSettings(); }
 
 // ================================================================== небо: за окнами и значками
 const CLOUD = (w, c) => `<svg viewBox="0 0 220 104" width="${w}"><path class="${c}" d="M34 92 Q8 92 8 70 Q8 50 30 48 Q32 24 58 24 Q70 24 78 31 Q90 8 118 8 Q148 8 155 36 Q162 32 172 33 Q198 36 196 60 Q212 62 212 76 Q212 92 194 92 Z"/>
   <path class="hi" d="M40 62 Q42 40 60 38 M92 34 Q100 20 120 20"/></svg>`;
 const SUN = `<svg viewBox="0 0 200 200"><g class="rays">${Array.from({ length: 12 }, (_, i) => `<path d="M100 8 L109 40 L91 40 Z" transform="rotate(${i * 30} 100 100)"/>`).join('')}</g><circle cx="100" cy="100" r="50"/><path class="hi" d="M66 92 Q72 66 98 62"/><g class="face"><path d="M76 98 q7 -8 14 0 M110 98 q7 -8 14 0 M86 114 q14 13 28 0"/></g></svg>`;
+// сугробы намело по краям: справа высокий, слева под значками низкий, чтобы подписи читались
+const HEAP = (w, hgt, d) => `<svg viewBox="0 0 400 120" width="${w}" height="${hgt}" preserveAspectRatio="none"><path d="${d}"/><path class="sh" d="M150 104 Q210 84 268 96 M300 70 Q330 52 362 54"/></svg>`;
+const HEAPS = () => [['wxh1', 460, 104, 'M-6 126 Q40 104 96 100 Q140 66 204 70 Q246 22 312 30 Q352 2 408 8 V126 Z'], ['wxh2', 420, 34, 'M408 126 Q330 112 300 88 Q240 84 206 60 Q150 66 110 34 Q50 40 -8 6 V126 Z']].map(([c, w, hgt, d]) => h('div', { class: `wx-heap ${c}`, html: HEAP(w, hgt, d) }));
 let skyBox = null, streaks = null;
 function sky(kind, thunder) {
-  const need = kind === 'rain' || kind === 'storm' || kind === 'heat';
+  // снег за окном — это иней и покой, а снегопад по просьбе падает по-настоящему
+  const need = ['rain', 'storm', 'heat', 'sleet', 'blizzard'].includes(kind) || (kind === 'snow' && now.sure);
+  // у стола одни осадки за раз: новогодние снежинки (season.js) пережидают, а лепестки в мороз не летают
+  desk.classList.toggle('wx-own', need && kind !== 'heat');
+  desk.classList.toggle('wx-cold', need && ['sleet', 'blizzard', 'snow'].includes(kind));
   if (!need) { const old = skyBox; skyBox = null; stopStreaks(); if (old) { old.id = ''; old.classList.remove('in'); setTimeout(() => old.remove(), 1600); } return; }
   if (!skyBox) {
     skyBox = layer('wxsky', { z: 0 });
@@ -68,7 +88,7 @@ function sky(kind, thunder) {
   }
   if (skyBox.dataset.kind !== kind) {
     skyBox.dataset.kind = kind;
-    skyBox.replaceChildren(...(kind === 'storm' ? [[300, 'wxk1'], [230, 'wxk2'], [360, 'wxk3'], [200, 'wxk4']].map(([w, c]) => h('div', { class: `wx-cloud ${c}`, html: CLOUD(w, c === 'wxk3' || c === 'wxk1' ? 'dk' : 'lt') })) : kind === 'heat' ? [h('div', { class: 'wx-sun', html: SUN })] : []));
+    skyBox.replaceChildren(...(kind === 'storm' || kind === 'blizzard' ? [[300, 'wxk1'], [230, 'wxk2'], [360, 'wxk3'], [200, 'wxk4']].map(([w, c]) => h('div', { class: `wx-cloud ${c}`, html: CLOUD(w, c === 'wxk3' || c === 'wxk1' ? 'dk' : 'lt') })).concat(kind === 'blizzard' ? HEAPS() : []) : kind === 'heat' ? [h('div', { class: 'wx-sun', html: SUN })] : []));
   }
   skyBox.classList.toggle('thunder', thunder);
   requestAnimationFrame(() => skyBox?.classList.add('in'));
@@ -79,16 +99,20 @@ function startStreaks() {
   if (streaks) return skyBox.append(streaks.cv);
   const cv = h('canvas', {}), c = cv.getContext('2d');
   skyBox.append(cv);
-  let W = 0, H = 0, list = [], ink = '', inkAt = -9;
+  let W = 0, H = 0, list = [], ink = '', inkAt = -9, pale = false;
+  const fl = [];
   const stop = loop((dt, t) => {
     if (openWindows().some(w => w.maximized && !w.minimized)) { if (W) { W = 0; cv.width = 1; } return; }
     const w = desk.clientWidth, hh = desk.clientHeight;
     if (w !== W || hh !== H) { W = cv.width = w; H = cv.height = hh; inkAt = -9; }
-    if (t - inkAt > 2) { inkAt = t; ink = luma(wall()[0]) > 0.55 ? 'rgba(52,70,140,' : 'rgba(200,222,255,'; }
-    const n = Math.round(W * H / 1e6 * 90 * now.rate + 6);
+    if (t - inkAt > 2) { inkAt = t; pale = luma(wall()[0]) > 0.55; ink = pale ? 'rgba(52,70,140,' : 'rgba(200,222,255,'; }
+    const white = now.look === 'blizzard' || now.look === 'snow';
+    c.clearRect(0, 0, W, H);
+    if (white || now.look === 'sleet') flakes(c, dt, t, W, H, fl, pale);
+    if (white) return;
+    const n = Math.round(W * H / 1e6 * 90 * now.rate * (now.cold ? 0.6 : 1) + 6);
     while (list.length < n) list.push({ x: Math.random() * (W + 200), y: Math.random() * H - 60, k: 0.5 + Math.random() * 0.5 });
     if (list.length > n) list.length = n;
-    c.clearRect(0, 0, W, H);
     for (const k of [0, 1]) {                       // ближние струи толще и виднее дальних
       c.beginPath();
       for (const s of list) {
@@ -102,6 +126,26 @@ function startStreaks() {
     }
   }, { whenVisible: cv });
   streaks = { cv, stop };
+}
+// Снег того же неба: хлопья — короткие штрихи вдоль полёта, поэтому в тишине это точки, а в порыв — косая белая стена
+let gustAt = -9e9;
+function flakes(c, dt, t, W, H, list, pale) {
+  const wild = now.look === 'blizzard', wet = now.look === 'sleet', g = wild ? 0.16 * (1 + Math.sin(t * 0.7) * Math.sin(t * 1.9)) + gust((performance.now() - gustAt) / 1000) : 0;
+  const n = Math.round(W * H / 1e6 * (wild ? 300 * now.rate : wet ? 34 : 80) + 8), vx = wild ? -430 - 900 * g : wet ? -110 : -14, vy = wild ? 250 + 130 * g : wet ? 430 : 62;
+  while (list.length < n) list.push({ x: Math.random() * W, y: Math.random() * H, k: 0.45 + Math.random() * 0.55, p: Math.random() * 7 });
+  if (list.length > n) list.length = n;
+  for (const s of list) {
+    s.x += (vx * s.k + (wild ? 0 : Math.sin(t * 1.3 + s.p) * 18)) * dt; s.y += (vy * s.k + (wild ? Math.sin(t * 3 + s.p) * 70 : 0)) * dt;
+    if (s.y > H + 8) { s.y = -8; s.x = Math.random() * W; }
+    if (s.x < -12) { s.x = W + 10; s.y = Math.random() * H; }
+  }
+  const lx = vx * 0.016, ly = vy * 0.016;
+  // на светлых обоях белое без тени не видно
+  for (const [dx, ink] of pale ? [[1.4, 'rgba(43,33,64,.3)'], [0, '#fff']] : [[0, '#fff']]) for (const b of [0, 1, 2]) {
+    c.beginPath();
+    for (const s of list) { if (Math.min(2, Math.floor((s.k - 0.45) * 5.4)) !== b) continue; c.moveTo(s.x + dx, s.y + dx); c.lineTo(s.x + dx + lx * s.k + 0.1, s.y + dx + ly * s.k); }
+    c.lineCap = 'round'; c.lineWidth = [2.2, 3.6, 5.6][b] + (wet ? 0.8 : 0); c.strokeStyle = ink; c.stroke();
+  }
 }
 function stopStreaks() { streaks?.stop(); streaks?.cv.remove(); streaks = null; }
 
@@ -243,7 +287,7 @@ function rain(rate) {
   };
   let W = 0, H = 0, k = 1, skip = 0, look = 0, stop = null;
   const size = () => {
-    const w = desk.clientWidth, hh = desk.clientHeight, dpr = Math.min(1.75, devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * hh)));
+    const w = desk.clientWidth, hh = desk.clientHeight, dpr = Math.min(1.75 * (globalThis.zosFit?.k || 1), devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * hh)));
     if (w === W && hh === H && k === dpr) return false;
     W = w; H = hh; k = dpr;
     cv.width = Math.max(1, Math.round(W * k)); cv.height = Math.max(1, Math.round(H * k));
@@ -366,8 +410,33 @@ document.addEventListener('visibilitychange', turn);
 new MutationObserver(() => { if (!onStage()) peals.forEach(mute => mute()); turn(); }).observe(document.body, { attributes: true, attributeFilter: ['data-stage'] });
 
 function hit(s) {
+  const r = rngOf('вспышка' + s.i + now.t0);
+  bus.emit('os:strike', { dist: s.dist, i: s.i, cold: !!now.cold });
+  if (now.cold) blow(s, r); else flash(s, r);
+  if (!lead) return;
+  if (now.cold) howl(s); else {
+    if (s.dist < 0.3 && !reducedMotion()) noise(0.05, { vol: 0.12, hp: 3000 });
+    later(() => thunder(s, r), s.delay);
+  }
+  if (!blown && (now.sure ? s.i >= 2 : s.i > 0 && s.dist < 0.6 && s.luck < 0.45)) { blown = true; later(() => (facing() ? trip() : alarm()), 220); bus.emit('os:blackout'); return; }
+  if (pet && !scared) {
+    scared = true;
+    const text = pick(now.cold ? ['Ой! Как завыло! Это не кулер. Я проверила. Дважды.', 'Метёт так, что антенна гнётся. Моя, на голове.', 'Закрой форточку! Ну и что, что её нет!'] : ['Ой! Гром! Отойди от розетки!', 'Это был не блок питания. Я проверила. Дважды.', 'Считай секунды до грома! Раз болтик, два болтик…']);
+    later(() => bus.emit('pet:say', { text, face: { eyes: 'open', mouth: 'o', sweat: true }, ms: 3200 }), (now.cold ? 400 : s.delay) + 500);
+  }
+}
+// Порыв метели: вместо вспышки белая мгла проносится справа налево, вместе с ней хлопья поверх окон. Моргать здесь нечему
+function blow(s, r) {
+  gustAt = performance.now();
+  const calm = reducedMotion(), box = layer('wxbolt', { z: 31 });
+  box.className = 'wow-layer wx-gust' + (calm ? ' calm' : '');
+  box.style.setProperty('--p', (0.56 - s.dist * 0.26).toFixed(2));
+  box.replaceChildren(h('i'), ...(calm ? [] : Array.from({ length: 18 }, () => h('b', { style: { top: (r() * 96 - 8).toFixed(1) + '%', '--s': (6 + r() * 12).toFixed(1) + 'px', animationDelay: (r() * 0.9).toFixed(2) + 's', animationDuration: (0.7 + r() * 0.6).toFixed(2) + 's' } }))));
+  setTimeout(() => box.remove(), calm ? 2600 : 2500);
+}
+function flash(s, r) {
   flashAt = performance.now();
-  const r = rngOf('вспышка' + s.i + now.t0), W = desk.clientWidth, H = desk.clientHeight, calm = reducedMotion();
+  const W = desk.clientWidth, H = desk.clientHeight, calm = reducedMotion();
   const box = layer('wxbolt', { z: 31 });
   box.className = 'wow-layer wx-bolt' + (calm ? ' calm' : '');
   box.style.setProperty('--x', s.x * 100 + '%');
@@ -378,11 +447,6 @@ function hit(s) {
     box.innerHTML = `<i></i><svg width="${W}" height="${H}">${draw('out', 9)}${draw('glow', 4)}${draw('core', 0)}</svg>`;      // только наши числа
   } else box.innerHTML = '<i></i>';
   setTimeout(() => box.remove(), calm ? 2200 : 900);
-  if (!lead) return;
-  if (s.dist < 0.3 && !calm) noise(0.05, { vol: 0.12, hp: 3000 });
-  later(() => thunder(s, r), s.delay);
-  if (!blown && (now.sure ? s.i >= 2 : s.i > 0 && s.dist < 0.6 && s.luck < 0.45)) { blown = true; later(() => (facing() ? trip() : alarm()), 220); bus.emit('os:blackout'); return; }
-  if (pet && !scared) { scared = true; later(() => bus.emit('pet:say', { text: pick(['Ой! Гром! Отойди от розетки!', 'Это был не блок питания. Я проверила. Дважды.', 'Считай секунды до грома! Раз болтик, два болтик…']), face: { eyes: 'open', mouth: 'o', sweat: true }, ms: 3200 }), s.delay + 500); }
 }
 const peals = new Set();               // раскаты, которые ещё звучат: как их заглушить
 function thunder({ dist, x }, r) {
@@ -407,16 +471,27 @@ function thunder({ dist, x }, r) {
   peals.add(mute);
   src.onended = () => { peals.delete(mute); out.disconnect(); pan?.disconnect(); };
 }
-// шум дождя слышно только в грозу, и то еле-еле
+// шум дождя слышно только в грозу, и то еле-еле. В метель на его месте вой: тот же шум через узкую щель, которая ходит вверх-вниз
+const WIND = 0.2;
 function hum(yes) {
   const { ctx, master, noiseBuf } = audio();
-  if (!yes || !ctx) { const x = hiss; hiss = null; if (x) { x.g.gain.setTargetAtTime(0, ctx.currentTime, 0.4); x.src.stop(ctx.currentTime + 2); x.src.onended = () => x.g.disconnect(); } return; }
+  if (!yes || !ctx) { const x = hiss; hiss = null; if (x) { const end = ctx.currentTime + 2; x.g.gain.cancelScheduledValues(ctx.currentTime); x.g.gain.setTargetAtTime(0, ctx.currentTime, 0.4); x.src.stop(end); x.sway?.stop(end); x.src.onended = () => x.g.disconnect(); } return; }
   if (hiss) return;
-  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = 0.8; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.35;
-  g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.setTargetAtTime(0.035, ctx.currentTime, 1.2);
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), cold = now.cold, t = ctx.currentTime;
+  src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = 0.8; f.type = 'bandpass'; f.frequency.value = cold ? 430 : 1500; f.Q.value = cold ? 7 : 0.35;
+  g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(cold ? WIND : 0.035, t, 1.2);
+  let sway = null;
+  if (cold) { const deep = ctx.createGain(); sway = ctx.createOscillator(); sway.frequency.value = 0.13; deep.gain.value = 110; sway.connect(deep).connect(f.frequency); sway.start(); }
   src.connect(f).connect(g).connect(master); src.start();
-  hiss = { src, g };
+  hiss = { src, g, f, sway };
+}
+// в порыв воет выше и громче, потом отпускает
+function howl({ dist }) {
+  const { ctx } = audio(), x = hiss;
+  if (!ctx || !x?.sway) return;
+  const t = ctx.currentTime;
+  x.f.frequency.setTargetAtTime(760 - dist * 200, t, 0.35); x.f.frequency.setTargetAtTime(430, t + 1.1, 0.9);
+  x.g.gain.setTargetAtTime(WIND * (2 - dist * 0.8), t, 0.3); x.g.gain.setTargetAtTime(WIND, t + 1.1, 0.8);
 }
 
 // ================================================================== выбило пробки
@@ -432,23 +507,25 @@ function facing() {
   return !!r?.width && [[0.5, 0.5], [0.15, 0.25], [0.85, 0.25], [0.15, 0.8], [0.85, 0.8]].some(([x, y]) => pet.room.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y)));
 }
 function visit() { if (owes && facing()) { owes = false; trip(); } }
-// Сами её окно не открываем: гость может быть занят. Зовём один раз за грозу, а темнота подождёт, пока гроза идёт
+// Сами её окно не открываем: гость может быть занят. Зовём один раз за грозу, а темнота подождёт, пока гроза идёт.
+// Кнопка висит дольше: пробки этой грозы уже целы (blown), значит, светить некому, просто откроется комната
 function alarm() {
   owes = true;
   clunk(90);
   if (told) return;
   told = true;
-  toast({ icon: '🔦', title: 'У Сервер-тян погас свет', ms: 15000, text: ['Гроза выбила пробки. Щиток где-то на стене, а фонарик у тебя. ',
-    h('button', { class: 'btn sm wx-go', type: 'button', onclick: () => { owes = true; open('pet'); setTimeout(visit, 600); } }, '🔦 Иду светить')] });
+  toast({ icon: '🔦', title: 'У Сервер-тян погас свет', ms: 15000, text: [now.cold ? 'Ветер оборвал провод. Запасной ввод включается на щитке, он где-то на стене, а фонарик у тебя. ' : 'Гроза выбила пробки. Щиток где-то на стене, а фонарик у тебя. ',
+    h('button', { class: 'btn sm wx-go', type: 'button', onclick: () => { owes = blown; open('pet'); setTimeout(visit, 600); } }, '🔦 Иду светить')] });
 }
 const clunk = (f = 150) => { tone(f, 0.07, { type: 'square', vol: 0.16, slide: 60 }); noise(0.03, { vol: 0.25, hp: 1200 }); };
 function trip() {
   if (!pet || dark) return;
   $('.wx-go')?.closest('.toast')?.remove();             // гость уже здесь, звать больше некого
+  const white = now.cold;                               // свет оборвало ветром: игра та же, слова другие
   const { room, say, face, burst } = pet, bad = Math.floor(Math.random() * LINES.length);
   const sw = LINES.map((name, i) => h('button', { type: 'button', class: 'wx-sw' + (i === bad ? ' off' : ''), title: name, 'aria-label': `Автомат «${name}»${i === bad ? ': выбит' : ': включён'}`, onclick: () => flip(i) }, h('i')));
   const panel = h('div', { class: 'wx-panel', role: 'group', 'aria-label': 'Электрощиток', style: pick(SPOTS) }, h('b', { 'aria-hidden': 'true' }, '⚡ ЩИТОК'), h('div', {}, sw));
-  const night = h('div', { class: 'wx-dark', 'aria-hidden': 'true' }), hint = h('div', { class: 'wx-hint', role: 'status' }, '🔦 Выбило пробки. Найди щиток на стене');
+  const night = h('div', { class: 'wx-dark', 'aria-hidden': 'true' }), hint = h('div', { class: 'wx-hint', role: 'status' }, white ? '🔦 Ветер оборвал провод. Найди щиток на стене' : '🔦 Выбило пробки. Найди щиток на стене');
   room.append(panel, night, hint);
   room.classList.add('wx-out');
   const beam = (x, y) => { night.style.setProperty('--bx', x + 'px'); night.style.setProperty('--by', y + 'px'); };
@@ -459,7 +536,7 @@ function trip() {
   panel.addEventListener('focusin', () => beam(panel.offsetLeft + panel.offsetWidth / 2, panel.offsetTop + panel.offsetHeight / 2));
   tone(190, 0.5, { type: 'sawtooth', vol: 0.12, slide: 24 }); clunk(90);
   face({ eyes: 'open', mouth: 'o', sweat: true }, 4000);
-  say(pick(['Темно! Пробки выбило! Посвети, щиток где-то на стене!', 'Кто выключил свет?! Я на резервном питании, у меня две минуты и одна паника!', 'Ничего не вижу. Это ночной режим или уже всё?']));
+  say(pick(white ? ['Темно! Провод оборвало ветром! Посвети, щиток где-то на стене!', 'Провод улетел вместе с сугробом! Я на резервном, у меня две минуты и одна паника!', 'Ничего не вижу. Это полярная ночь или уже всё?'] : ['Темно! Пробки выбило! Посвети, щиток где-то на стене!', 'Кто выключил свет?! Я на резервном питании, у меня две минуты и одна паника!', 'Ничего не вижу. Это ночной режим или уже всё?']));
   const timer = setTimeout(() => { if (dark) { dark.end(true); say('Автомат щёлкнул сам. Так не бывает, но спасибо.'); } }, 90000);
   function flip(i) {
     const el = sw[i];
@@ -472,7 +549,7 @@ function trip() {
     el.classList.remove('off'); clunk(120);
     dark.end(true);
     face({ eyes: 'happy', mouth: 'open', blush: 'love' }, 2600); burst(['💡', '✨'], 4);
-    say(pick(['Да будет свет! Аптайм не пострадал!', 'Свет! Теперь ты мой любимый электрик.', `«${LINES[i]}» снова в строю! Гроза, один — ноль в нашу пользу.`]));
+    say(pick(['Да будет свет! Аптайм не пострадал!', 'Свет! Теперь ты мой любимый электрик.', white ? `«${LINES[i]}» снова в строю! Метель, один — ноль в нашу пользу.` : `«${LINES[i]}» снова в строю! Гроза, один — ноль в нашу пользу.`]));
     tone(520, 0.1, { type: 'triangle', vol: 0.14, at: 0.1 }); tone(780, 0.16, { type: 'triangle', vol: 0.14, at: 0.2 });
   }
   dark = {
@@ -492,24 +569,24 @@ function trip() {
 const sim = () => (live.mode === 'live' ? 'настоящая, за окном дата-центра' : 'симуляция');
 const status = () => {
   const w = live.snap?.weather, t = w ? `${w.city}, ${w.temp > 0 ? '+' : ''}${Math.round(w.temp)}°` : 'окно запотело';
-  return forced ? `Сейчас: ${NAMES[now.kind]} (вызвано вручную)` : `Сейчас: ${NAMES[now.kind]}. Погода — ${sim()}: ${t}`;
+  return forced ? `Сейчас: ${NAMES[now.look]} (вызвано вручную)` : `Сейчас: ${NAMES[now.look]}. Погода — ${sim()}: ${t}`;
 };
 const setOn = v => { store.set('weather:on', v); if (!v) forced = null; sync(); refreshSettings(); };
 onSettings(() => fieldset('⛈️ Погода на стекле', toggleRow('Дождь, гроза, иней и марево поверх стола', on, setOn),
   h('small', { class: 'muted wx-status' }, on() ? status() : 'Выключено: за окном что угодно, а у нас сухо.'),
-  ...(on() ? [buttonRow(['⛈️ Вызвать грозу', () => call('storm'), 'var(--grape)'], ...(forced ? [['🪟 Как за окном', () => call(null), 'var(--ghost)']] : []))] : [])));
+  ...(on() ? [buttonRow([chilly() ? '🌨️ Вызвать метель' : '⛈️ Вызвать грозу', () => call('storm'), 'var(--grape)'], ...(forced ? [['🪟 Как за окном', () => call(null), 'var(--ghost)']] : []))] : [])));
 
-const SAID = { storm: 'Гроза идёт. Три минуты, потом распогодится.', rain: 'Дождь пошёл. Форточку в терминале лучше закрыть.', snow: 'Похолодало. Иней пойдёт от углов.', heat: 'Жара. Термопаста просит мороженого.', clear: 'Разогнал тучи. Насовсем, пока не попросишь auto.' };
 addCommand('weather', {
   help: 'погода на стекле: storm | rain | snow | heat | clear | auto | on | off',
   run([arg = ''], print) {
     const a = arg.toLowerCase();
     if (a === 'on' || a === 'off') { setOn(a === 'on'); return print(a === 'on' ? 'Погода на стекле включена.' : 'Погода на стекле выключена.', 'ok'); }
     if (!a) { print(on() ? status() : 'Погода на стекле выключена. Включить: weather on', 'sky'); return print('weather storm | rain | snow | heat | clear | auto', 'dim'); }
-    if (a !== 'auto' && !Object.hasOwn(SAID, a)) return print(`weather: «${arg.slice(0, 20)}» не умею. Умею: storm, rain, snow, heat, clear, auto`, 'err');
+    const o = orderOf(a, { month: seasonNow().getMonth(), cold: chilly(), again: forced?.kind === 'storm' });
+    if (a !== 'auto' && !o) return print(`weather: «${arg.slice(0, 20)}» не умею. Умею: storm, rain, snow, heat, clear, auto`, 'err');
     if (!on()) return print('Погода на стекле выключена. Включить: weather on', 'err');
-    call(a === 'auto' ? null : a);
-    print(a === 'auto' ? `Снова как за окном: ${NAMES[now.kind]} (${sim()}).` : SAID[a], 'ok');
+    if (o) call(o.kind, o.cold); else call(null);
+    print(o ? o.say : `Снова как за окном: ${NAMES[now.look]} (${sim()}).`, 'ok');
   },
 });
 

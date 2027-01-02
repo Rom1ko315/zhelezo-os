@@ -158,7 +158,7 @@ const SECTIONS = [
 ];
 
 registerApp({
-  id: 'hwinfo', title: 'IronInfo', icon: '🧾', w: 780, h: 540, color: 'sky',
+  id: 'hwinfo', title: 'IronInfo', icon: '🧾', w: 780, h: 562, color: 'sky',
   render(body) {
     let sec = store.get('hwSec', 'sum'), info = null, pingMs = null;
     const results = store.get('hwBench', {});      
@@ -176,7 +176,7 @@ registerApp({
 
     function sections() {
       const i = info, hi = i.hi || {}, gl = i.gl || {}, g2 = i.gpu2, s = live.snap, y = s?.sys || {};
-      const scr = screen, dpr = devicePixelRatio || 1;
+      const scr = screen, dpr = globalThis.zosFit?.real.dpr || devicePixelRatio || 1;
       const mq = q => matchMedia(q).matches;
       const gamut = mq('(color-gamut: rec2020)') ? 'Rec.2020' : mq('(color-gamut: p3)') ? 'Display P3' : 'sRGB';
       const c = navigator.connection || {};
@@ -252,7 +252,7 @@ registerApp({
           ['Physical pixels', `${Math.round(scr.width * dpr)} × ${Math.round(scr.height * dpr)}`],
           ['Scaling (DPR)', `${dpr} (${Math.round(dpr * 100)}%)`],
           ['Work area', `${scr.availWidth} × ${scr.availHeight}`],
-          ['Browser window', `${innerWidth} × ${innerHeight}`],
+          ['Browser window', `${globalThis.zosFit?.real.w || innerWidth} × ${globalThis.zosFit?.real.h || innerHeight}`],
           ['Refresh rate', `≈ ${i.hz} Hz (measured)`],
           ['Color depth', `${scr.colorDepth}-bit`],
           ['Color gamut', gamut],

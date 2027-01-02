@@ -98,7 +98,7 @@ export function syncDaily() { const s = load(); if (s.total) unlock('daily'); if
 
 
 const BEEP = { S: [1000, 0.11], L: [1000, 0.45], H: [1400, 0.22], W: [700, 0.22] };
-function sceneDaily({ stage, say, done, later }) {
+function sceneDaily({ stage, say, done, won, later }) {
   const f = dailyCase().fault;
   const used = new Set();
   let steps = 0, wrong = 0, finished = false, powered = false;
@@ -160,7 +160,7 @@ function sceneDaily({ stage, say, done, later }) {
     }
     finished = true; sfx.beep();
     say('Diagnosis confirmed. ' + f.why);
-    later(() => done({ pay: fee(), steps, wrong, why: f.why }), 2200);
+    const res = { pay: fee(), steps, wrong, why: f.why }; won?.(res); later(() => done(res), 2200);      
   }, 'mint');
   paint();
   stage.append(h('div', { class: 'ws-daily-scene' },

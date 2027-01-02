@@ -600,7 +600,7 @@ const PATCH = [
   ['tape', '🟦 Заклеить синей изолентой', '«Синяя изолента помогает от всего. Но не от этого». Кабель_Менеджер предупреждал.'],
 ];
 const FACTS = [['layers', 'плата многослойная, сверло прошло все слои'], ['short', 'слой питания замкнуло на землю'], ['inner', 'обрыв во внутренних слоях: не достать']];
-function sceneDrill({ stage, say, done, later }) {
+function sceneDrill({ stage, say, done, won, later }) {
   const ev = { layers: false, short: false, inner: false };
   const jump = [false, false, false];
   let tool = 'lens', deburred = false, running = false, finished = false, step = '';
@@ -653,7 +653,7 @@ function sceneDrill({ stage, say, done, later }) {
     if (finished) return;
     finished = true;
     say('«Не починю. И никто не починит. Смотри сюда, я покажу почему».');
-    later(() => done({ thanks }), 1500);
+    won?.({ thanks }); later(() => done({ thanks }), 1500);
   }
   hole.addEventListener('click', () => {
     if (finished) return;

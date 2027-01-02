@@ -26,6 +26,22 @@ export const USERS = {
 
 export const SECTIONS = [
   { title: '🔧 REPAIRS & TROUBLESHOOTING', threads: [
+    { ic: '🔇', title: 'New PSU, new board, silence. There IS voltage!', sub: 'the fan didn\'t even twitch', posts: [
+      ['newbie', 'Everything\'s new. Volts are there, I checked. I press the button, zero.'],
+      ['lamp', 'You\'ve got voltage. Did you get an order?'],
+      ['newbie', 'What order?'],
+      ['tihiy', 'The button. Two pins. A wire from the case.'],
+      ['newbie', 'It was hanging there. I thought it was decorative.'],
+      ['floppy', 'Nobody needed orders back then. Switch up, it lives. Switch down, it doesn\'t.'],
+    ] },
+    { ic: '📟', title: 'Multimeter beeps at everything. Is the whole board fried?', sub: 'an hour of measuring so far', posts: [
+      ['newbie', 'Bought a meter. Set it to continuity, poked around the motherboard. It beeps almost everywhere! Is it all fried?'],
+      ['tihiy', 'You found ground.'],
+      ['kabel', 'There\'s a lot of ground on a board. It\'s supposed to beep at itself.'],
+      ['newbie', 'It beeps near the CPU too…'],
+      ['senpai', 'Resistance is naturally low there. A beep says "few ohms", not "disaster". Want to know how many there should be? Take a live board and poke the same spot.'],
+      ['doubt', 'Seconded. The source is always a second board.'],
+    ] },
     { ic: '✅', title: '[SOLVED] Built my first PC. Hit the button: click, smell, silence', sub: 'followed the video to the letter', posts: [
       ['newbie', 'Built it myself, from a video. I hit the power button: click, a burning smell, and the PSU tripped its protection. I screwed the mobo down nice and tight, straight onto the case wall, so it wouldn\'t wobble.'],
       ['tihiy', 'Straight onto the case wall.'],
@@ -93,6 +109,45 @@ export const SECTIONS = [
       ['tihiy', 'It goes where it\'s warm. What warms up when you play music? What warms up under a mounted cooler? And what heats even an empty case? The rest is up to you.'],
       ['dust', 'And the fourth print? The counter says "of 4".'],
       ['senpai', 'He left tracks in the place he ran away from. Whatever they use over there to lure cats out, shine that. And not at the site header. Down where nobody ever scrolls.'],
+    ] },
+  ] },
+  { title: '💻 LAPTOPS', threads: [
+    { ic: '🔋', title: 'Laptop spent a year in the closet. Battery\'s at zero. What do I jump-start it with?', sub: 'they do it in the videos', posts: [
+      ['samodel', 'Dug out a laptop, it sat for a year. The battery reads zero. In the video they "jump-start" it with something beefier. What works best?'],
+      ['tihiy', 'Nothing.'],
+      ['senpai', 'A battery that\'s spent a year at zero doesn\'t get jump-started, warmed up or talked into it. It gets taken out and recycled. Even if it looks fine. Especially if it\'s already swollen.'],
+      ['samodel', 'And the laptop?'],
+      ['senpai', 'The laptop gets tested from the adapter, without the battery. It didn\'t do anything wrong.'],
+    ] },
+    { ic: '🙃', title: 'Won\'t turn on upside down. Is it cursed?', sub: 'works the right way up', posts: [
+      ['newbie', 'I flipped my laptop over and laid it on its own lid. Press the button: dead. Flipped it back: alive! Is it afraid of heights?'],
+      ['sleepy', 'I don\'t work on my back either.'],
+      ['kabel', 'Lid sensor. It\'s magnetic, and it decided you\'d closed the laptop. And a closed laptop sleeps.'],
+      ['senpai', 'Sometimes there\'s also a little button under the bottom cover: until the tub is back on, the battery is cut off. So if it won\'t turn on in pieces, first remember whether it did in one piece.'],
+      ['newbie', 'The tub?'],
+      ['tihiy', 'Bottom cover. You\'ll get used to it.'],
+    ] },
+    { ic: '🧵', title: 'Disk on wires: all straight, ruler-straight, and no disk', sub: 'blue zip ties, color-matched', posts: [
+      ['kabel', 'Lost the disk cable, soldered in wires instead. Gorgeous! Parallel, ruler-straight. Buzzed out every one. No disk. I\'m in pain.'],
+      ['tihiy', 'Twist them.'],
+      ['kabel', 'Twist what? They\'re straight!'],
+      ['red', 'The signal wires in there work in pairs. Straight ones pick up noise, twisted ones don\'t. Receive on its own, transmit on its own.'],
+      ['kabel', 'Twisted them. The disk showed up. It looks horrible.'],
+      ['senpai', 'Remember this day: Cable_Manager found out that order can come twisted.'],
+    ] },
+    { ic: '🧽', title: 'Something sticky got all over the case. Stove cleaner took it off. Can I use it on the board?', sub: 'water didn\'t work, alcohol didn\'t work', posts: [
+      ['sweet', 'It wasn\'t tea! Honest. Something thick, with a smell. Water does nothing, alcohol does nothing, stove cleaner got it on the second try. Now I\'m thinking I\'ll wipe the board down while I\'m at it.'],
+      ['tihiy', 'No.'],
+      ['sweet', 'What if just a little?'],
+      ['senpai', 'Plastic only, only off the laptop, and test a corner first. On a board, never. It takes everything off. Traces included.'],
+      ['samodel', 'Confirmed. The board came out very clean. All the way through.'],
+    ] },
+    { ic: '🔌', title: 'One port charges, the other doesn\'t. Flipped the plug, now it does', sub: 'Type-C magic', posts: [
+      ['half', 'I plug the charger in one way, nothing. I flip it, it charges. They told me this connector was the same on both sides!'],
+      ['red', 'The same on the outside. Inside there are two lines, CC1 and CC2, and the laptop uses them to negotiate with the adapter. Sounds like one of them isn\'t talking.'],
+      ['half', 'So it doesn\'t see half the connector?'],
+      ['tihiy', 'You should be used to that.'],
+      ['senpai', 'Inspect the socket. If the contacts are crushed or something\'s black in there, don\'t plug anything else in, take it to a shop.'],
     ] },
   ] },
   { title: '💰 CLASSIFIEDS', threads: [
