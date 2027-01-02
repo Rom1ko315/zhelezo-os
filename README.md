@@ -19,7 +19,7 @@
 
 > **About this project.** IronOS was conceived as a website on a real web server, not as a page on GitHub. It ran on its own domain: a small Linux server with nginx in front and a Python backend behind it. Server-tan felt that machine's actual CPU, memory, network and temperature, and every visitor shared one Server-tan, one guestbook, one hall of fame and one gallery, and saw the cursors of the other guests live.
 >
-> It was also an experiment: a way to find out what Claude Code and the current models, Claude Opus 5.5 and Claude Fable 5.2, can actually do. Later the project was frozen and reworked into the showcase you see here, so that it could live on GitHub as an exhibit of what Claude Code is capable of. GitHub Pages only serves files, so the server's part is now simulated right in your browser. The backend is still in the repository, and [The showcase and the live server](#the-showcase-and-the-live-server-what-changed) explains what changed. In January 2027 the frozen project got a big update, 2.0 "Magic Smoke", and right after it 2.1 "Working apt" and 2.2 "Server-tan's Laptop": see what's new [in 2.2](#whats-new-in-22), [in 2.1](#whats-new-in-21) and [in 2.0](#whats-new-in-20).
+> It was also an experiment: a way to find out what Claude Code and the current models, Claude Opus 5.5 and Claude Fable 5.2, can actually do. Later the project was frozen and reworked into the showcase you see here, so that it could live on GitHub as an exhibit of what Claude Code is capable of. GitHub Pages only serves files, so the server's part is now simulated right in your browser. The backend is still in the repository, and [The showcase and the live server](#the-showcase-and-the-live-server-what-changed) explains what changed. In January 2027 the frozen project got a big update, 2.0 "Magic Smoke", and right after it 2.1 "Working apt", 2.2 "Server-tan's Laptop" and 2.3 "Not Made Up": see what's new [in 2.3](#whats-new-in-23), [in 2.2](#whats-new-in-22), [in 2.1](#whats-new-in-21) and [in 2.0](#whats-new-in-20).
 >
 > Which model did what, and how many tokens it took, is on a page of its own: **[Who built IronOS][stats-en]**.
 
@@ -69,17 +69,17 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 | PixelBox-8 cartridges | 5 from the factory, plus your own: a shelf for 8 |
 | Work at the Repair Bench | 6 PC repairs, 7 laptop repairs from a real workshop, 4 laptops to X-ray, 3 lessons for beginners, 5 night-shift jobs, a seasonal job, a Job of the Day (12 faults), 6 custom builds |
 | Quests | 4 |
-| Achievements | 69, plus 3 seasonal ones and an ultra-secret one |
+| Achievements | 69, plus 3 seasonal ones and the ultra-secret ones |
 | Music | 9 chiptune tracks and a hidden one, your own tapes from the Studio, 9 internet radio channels, Claude FM |
 | Letters in IronMail | 44 templates |
 | Forum | 75 threads, 445 posts, 24 characters |
 | IronChat | 24 contacts, 102 quiz questions |
 | Auction | 76 items in the catalog |
 | Screensavers | 4 |
-| Languages | Russian and English, about 17,400 translated strings |
+| Languages | Russian and English, about 15,900 translated strings |
 | Dependencies | none: no npm, no pip, no build step |
 | Image and sound files | none in the interface: it is drawn in code and all audio is synthesized with WebAudio. The only pictures shipped are two social preview cards and one SVG favicon |
-| Code size | about 45,500 lines of JS in the core and programs (31,300 of them in `js/wow/`, added since 2.0), 6,200 lines in the Iron Web sites, 4,100 lines of CSS, 930 lines of Python |
+| Code size | about 45,500 lines of JS in the core and programs (31,300 of them in `js/wow/`, added since 2.0), 6,200 lines in the Iron Web sites, 4,100 lines of CSS, 940 lines of Python in the backend |
 | Tests | 715, run by `node --test` |
 
 ## What's new in 2.3
@@ -293,7 +293,7 @@ Everything added in 2.0 runs in the browser and needs no backend. The backend is
 - **Your own files.** Documents open in Notepad, are renamed with F2 and can be deleted. A spare file can be fed to Server-tan by dragging it to her: see [Server-tan](#server-tan) below. Up to 24 files, all stored in the browser.
 - **Screensavers** start after 10 minutes of idling, with a 15-second countdown before them: Flying Bolts, Blue Tape Pipes, Motherboard Maze and Plasma Tunnel, which dances to ChipAmp. By default a random one is picked.
 - **Looks:** 5 wallpapers and 5 more that have to be earned or bought; light, dark and system themes; a CRT effect; RGB mode ("+30% FPS"); sakura petals.
-- **Sound** is fully synthesized: 16 effects, from a window click to the startup jingle. Hardware sounds (hard drive, fans, coil whine) are off until you turn them on.
+- **Sound** is fully synthesized: 17 effects, from a window click to the startup jingle. Hardware sounds (hard drive, fans, coil whine) are off until you turn them on.
 - **Other guests' cursors**, with a country flag and a nickname. On the live server those were real people. In the showcase they belong to the simulated guests, so they are off by default: you turn them on in the Control Panel, where the switch is labeled "simulation".
 
 ### Server-tan
@@ -501,7 +501,7 @@ IronNavigator is a browser with an address bar, bookmarks, history and a dial-up
 | `https://homepages.iron` | Free home pages: a builder and the pages of forum members |
 | `https://???.bolt` | The secret site. Entry only with a bolt |
 
-**TechnoCats** is the largest file in the project and a small world of its own:
+**TechnoCats** is a small world of its own:
 
 - a MeowOS 13.37 boot screen and a rain of "meow" glyphs in the background;
 - a lineup of six models (Whiskers.exe, Barsik Pro Max, Cat-O-Tron 3000 and others), none of which can be added to the cart;
@@ -516,8 +516,8 @@ IronNavigator is a browser with an address bar, bookmarks, history and a dial-up
 
 **The Ironheads Forum** is a parody of a mid-2000s forum: a gradient header, a search that has been broken since 2009, a marquee with the rules, signatures under posts, "Powered by phpBolt 2.0.6".
 
-- **Sections:** Announcements, Repairs & Troubleshooting, Classifieds, The Lounge, Shop Talk, Forum Polls and the closed Inner Circle.
-- **Characters:** 23 members, each with a voice. The tired moderator Seasoned_Senpai, Quiet_Resistor who answers with three dots, Cable_Manager and his faith in blue electrical tape, Redeye who sleeps while it compiles, MacGyver_2006 with his drill, and others.
+- **Sections:** Announcements, Repairs & Troubleshooting, Classifieds, The Lounge, Shop Talk, Laptops, Forum Polls and the closed Inner Circle.
+- **Characters:** 24 members, each with a voice. The tired moderator Seasoned_Senpai, Quiet_Resistor who answers with three dots, Cable_Manager and his faith in blue electrical tape, Redeye who sleeps while it compiles, MacGyver_2006 with his drill, and others.
 - **The quest board** in the sticky thread shows the guest's progress on everything.
 - **"Stuck? Ask the Forum."** The guest starts a thread by choosing where they are stuck. The members answer in escalating steps: first a nudge, clearer after a bump, then almost direct. Only the guest can see the thread.
 - **The forum reacts to the guest.** After every repair, build or quest a thread appears in which customers and members discuss the tech by nickname. Unread threads carry a "NEW" badge.
@@ -638,12 +638,13 @@ Programs rarely import each other and talk over the event bus. The sites in the 
 
 ### Backend
 
-One file, 930 lines, no dependencies. All shared state is one dictionary under one lock and one JSON file on disk.
+One file, about 940 lines, no dependencies. All shared state is one dictionary under one lock and one JSON file on disk.
 
 | Method and path | Purpose |
 |---|---|
 | `GET /api/stream` | The live snapshot stream (Server-Sent Events) |
 | `GET /api/stream?c=1` | The stream of other guests' cursors |
+| `POST /api/cursor` | Where the guest's own cursor is |
 | `GET /api/state`, `/api/history`, `/api/ping` | One snapshot, three minutes of history, a ping |
 | `POST /api/action` | An action on Server-tan: `feed`, `pet`, `wake`, `bsod`, `visit` |
 | `POST /api/hello` | A visit, and the guest's nickname |
@@ -659,7 +660,7 @@ A guest's nickname is a hash of a salt and their address, one of 400 combination
 ### The English version
 
 - The Russian files in `static/` are the only source. `static/en/` is built by `tools/i18n.py` and never edited by hand.
-- The dictionaries are in `i18n/en/`: 274 files, about 17,400 strings. In JS the unit of translation is a whole string literal.
+- The dictionaries are in `i18n/en/`: 195 files, about 15,900 strings. In JS the unit of translation is a whole string literal.
 - Where logic depends on the Russian language (keyboard input, plural forms, stored values), `.patch` files adjust the code. A stale patch stops the build.
 - The built English interface contains no Cyrillic. The one deliberate exception is IronBASIC: it also understands Russian keywords, so that Russian cartridges run.
 - `python tools/i18n.py check` verifies that everything is translated, the build is fresh and every built file parses with `node`.
@@ -674,9 +675,9 @@ JS and CSS were cached for five minutes, so at any moment a guest could hold a m
 | Script | What it does |
 |---|---|
 | `tools/i18n.py` | The whole localization cycle: `extract`, `build`, `check`, `todo`, `sheet`, `merge`, `verify` |
-| `tools/check.py` | Pre-deploy checks: line endings, the cache rule, new network calls, the translation |
+| `tools/check.py` | Pre-deploy checks: line endings, the cache rule, new network calls, the translation. Needs two paths: `python tools/check.py <static> <previous copy of static>` |
 | `tools/buildcheck.mjs` | Balance of the custom builds: it enumerates all 302,400 builds and verifies about 40 claims that the forum hints rely on |
-| `tools/pack.py` | Assembles a deploy package from new and changed files |
+| `tools/pack.py` | Assembles a deploy package from new and changed files: `python tools/pack.py <static> <previous copy> <output folder> <label> <YYYYMMDD>` |
 | `tools/smoke.mjs` | Starts a headless Chrome with a throwaway profile, boots IronOS, opens programs, takes screenshots and reports console errors |
 | `tools/crlf.mjs` | Brings files to the line endings used in `static/` |
 | `tools/test/*.test.mjs` | Tests for the DOM-free cores, including golden floppies of format version 1 |
@@ -838,7 +839,7 @@ The IronOS code is distributed under the [GNU Affero General Public License, ver
 
 In short: you may run, study, modify and redistribute the code. A modified version has to stay open under the same license, including when it is not handed out but simply run as a website for other people.
 
-**Server-tan (her name, her look, her drawings) is a character of [Rom1ko315](https://github.com/Rom1ko315), created with the help of AI: Claude drew her.** She has a license of her own, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may use her and change her, in commercial work too, as long as you say whose character she is and note your changes. For example: “Server-tan by Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0”. The program code, including the code that shows her, stays under the AGPL. The same author and the same license go for **Ossie** and **Calculator-tan**. The files with all the drawings are listed in [CHARACTER.md](CHARACTER.md).
+**Server-tan (her name, her look, her drawings) is a character of [Rom1ko315](https://github.com/Rom1ko315), created with the help of AI: Claude drew her.** She has a license of her own, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may use her and change her, in commercial work too, as long as you say whose character she is and note your changes. For example: “Server-tan by Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0”. The program code, including the code that shows her, stays under the AGPL. The same author and the same license go for **Ossie** and **Calculator-tan**. The main files with the drawings are listed in [CHARACTER.md](CHARACTER.md).
 
 Third-party material in the repository keeps its own licenses, both compatible with the AGPL:
 
@@ -883,7 +884,7 @@ In English: [power on IronOS][demo-en]
 
 > **О проекте.** ЖелезоOS задумывалась как сайт на настоящем веб-сервере, а не как страница на GitHub. Она работала на собственном домене: небольшой сервер на Linux, впереди nginx, за ним бэкенд на Python. Сервер-тян чувствовала настоящие процессор, память, сеть и температуру этой машины, а все посетители делили одну Сервер-тян, одну гостевую книгу, один зал славы и одну галерею и видели курсоры других гостей вживую.
 >
-> Заодно это был эксперимент: хотелось оценить, на что на самом деле способны Claude Code и современные модели, Claude Opus 5.5 и Claude Fable 5.2. Потом проект был заморожен и переделан в витрину в нынешнем виде, чтобы лежать на GitHub как экспонат возможностей Claude Code. GitHub Pages умеет только отдавать файлы, поэтому роль сервера теперь играет имитация прямо в твоём браузере. Бэкенд остался в репозитории, а что изменилось — в разделе [Витрина и живой сервер](#витрина-и-живой-сервер-что-изменилось). В январе 2027 замороженный проект получил большое обновление, 2.0 «Волшебный дым», а сразу за ним 2.1 «Рабочий apt» и 2.2 «Ноутбук Сервер-тян»: см. что нового [в 2.2](#что-нового-в-22), [в 2.1](#что-нового-в-21) и [в 2.0](#что-нового-в-20).
+> Заодно это был эксперимент: хотелось оценить, на что на самом деле способны Claude Code и современные модели, Claude Opus 5.5 и Claude Fable 5.2. Потом проект был заморожен и переделан в витрину в нынешнем виде, чтобы лежать на GitHub как экспонат возможностей Claude Code. GitHub Pages умеет только отдавать файлы, поэтому роль сервера теперь играет имитация прямо в твоём браузере. Бэкенд остался в репозитории, а что изменилось — в разделе [Витрина и живой сервер](#витрина-и-живой-сервер-что-изменилось). В январе 2027 замороженный проект получил большое обновление, 2.0 «Волшебный дым», а сразу за ним 2.1 «Рабочий apt», 2.2 «Ноутбук Сервер-тян» и 2.3 «Не придумано»: см. что нового [в 2.3](#что-нового-в-23), [в 2.2](#что-нового-в-22), [в 2.1](#что-нового-в-21) и [в 2.0](#что-нового-в-20).
 >
 > Какая модель что делала и сколько на это ушло токенов — на отдельной странице: **[Кто собрал ЖелезоOS][stats]**.
 
@@ -931,17 +932,17 @@ In English: [power on IronOS][demo-en]
 | Картриджи приставки ПиксельБокс-8 | 5 заводских и свои: на полке 8 мест |
 | Работа на Верстаке | 6 ремонтов ПК, 7 ремонтов ноутбуков из настоящей мастерской, 4 ноутбука на «Рентген», 3 урока для новичка, 5 ночных заказов, сезонный заказ, заказ дня (12 поломок), 6 сборок под заказ |
 | Квесты | 4 |
-| Достижения | 69, плюс 3 сезонных и одно ультрасекретное |
+| Достижения | 69, плюс 3 сезонных и ультрасекретные |
 | Музыка | 9 чиптюн-треков и один скрытый, свои кассеты из Студии, 9 каналов интернет-радио, Claude FM |
 | Письма в ЖелезоПочте | 44 шаблона |
 | Форум | 75 тем, 445 сообщений, 24 персонажа |
 | Железо-Аська | 24 собеседника, 102 вопроса викторины |
 | Аукцион | 76 вещей в каталоге |
 | Заставки | 4 |
-| Языки | русский и английский, около 17 400 строк перевода |
+| Языки | русский и английский, около 15 900 строк перевода |
 | Зависимости | ноль: ни npm, ни pip, ни сборки |
 | Картинки и звуковые файлы | в интерфейсе ноль: он рисуется кодом, звук синтезируется WebAudio. Из картинок есть только две карточки превью для соцсетей и один SVG-значок сайта |
-| Объём кода | около 45 500 строк JS в ядре и программах (из них 31 300 в `js/wow/`, добавлены начиная с 2.0), 6 200 строк в сайтах «паутины», 4 100 строк CSS, 930 строк Python |
+| Объём кода | около 45 500 строк JS в ядре и программах (из них 31 300 в `js/wow/`, добавлены начиная с 2.0), 6 200 строк в сайтах «паутины», 4 100 строк CSS, 940 строк Python в бэкенде |
 | Тесты | 715, запускаются `node --test` |
 
 ## Что нового в 2.3
@@ -1081,7 +1082,7 @@ In English: [power on IronOS][demo-en]
 
 ### Дискета со всем твоим миром
 
-Браузер может всё забыть, а дискета нет: **«Дисковод А:» → «Сохранить мой прогресс»** записывает всю твою ЖелезоOS в одну картинку трёхдюймовой дискеты. Брось её обратно на рабочий стол или на экран включения — и мир вернётся.
+Браузер может всё забыть, а дискета нет: **«Дисковод А:» → «Сохранить мой прогресс»** записывает всю твою ЖелезоOS в одну картинку дискеты 3,5". Брось её обратно на рабочий стол или на экран включения — и мир вернётся.
 
 ![Дискета с прогрессом гостя](docs/screenshots/ru-floppy.jpg)
 
@@ -1155,7 +1156,7 @@ In English: [power on IronOS][demo-en]
 - **Свои файлы.** Документы открываются в Блокноте, переименовываются по F2 и удаляются. Лишний файл можно скормить Сервер-тян, перетащив к ней: подробнее ниже, в разделе [«Сервер-тян»](#сервер-тян). До 24 файлов, всё хранится в браузере.
 - **Заставки** включаются после 10 минут бездействия, за 15 секунд до них показывается отсчёт: «Летающие болтики», «Трубы из синей изоленты», «Лабиринт из материнских плат» и «Плазменный тоннель», который танцует под ЧипАмп. По умолчанию выбирается случайная.
 - **Оформление:** 5 обоев и ещё 5, которые нужно заслужить или купить; светлая, ночная и системная темы; ЭЛТ-эффект; RGB-режим («+30% FPS»); лепестки сакуры.
-- **Звук** целиком синтезируется: 16 эффектов от щелчка окна до мелодии запуска. Звуки железа (винчестер, кулеры, писк дросселей) выключены, пока не включишь.
+- **Звук** целиком синтезируется: 17 эффектов от щелчка окна до мелодии запуска. Звуки железа (винчестер, кулеры, писк дросселей) выключены, пока не включишь.
 - **Курсоры других гостей** с флагом страны и ником. На живом сервере это были настоящие люди. В витрине их изображают имитируемые гости, поэтому по умолчанию курсоры выключены: включаются в Панели управления, переключатель помечен словом «симуляция».
 
 ### Сервер-тян
@@ -1363,7 +1364,7 @@ In English: [power on IronOS][demo-en]
 | `https://народ.железо` | Бесплатные домашние странички: конструктор и страницы форумчан |
 | `https://???.болт` | Секретный сайт. Вход только с болтиком |
 
-**ТехноКоты** — самый большой файл проекта и отдельный маленький мир:
+**ТехноКоты** — отдельный маленький мир:
 
 - загрузочный экран MeowOS 13.37 и дождь из символов «мяу» на фоне;
 - каталог из шести моделей (Мурзик.exe, Барсик Pro Max, КотоТрон 3000 и другие), ни одну из которых нельзя положить в корзину;
@@ -1378,8 +1379,8 @@ In English: [power on IronOS][demo-en]
 
 **Форум железячников** — пародия на форум середины двухтысячных: шапка в градиентах, сломанный с 2009 года поиск, бегущая строка с правилами, подписи под сообщениями, «Powered by phpBolt 2.0.6».
 
-- **Разделы:** «Важное», «Ремонт и диагностика», «Барахолка», «Курилка», «Про нашу мастерскую», «Опросы форума» и закрытый раздел «Для своих».
-- **Персонажи:** 23 форумчанина со своим голосом. Усталый модератор Бывалый_Сенпай, Тихий_Резистор, который отвечает многоточием, Кабель_Менеджер с верой в синюю изоленту, Красноглазик, который спит, пока компилируется, Самоделкин_2006 с дрелью и другие.
+- **Разделы:** «Важное», «Ремонт и диагностика», «Барахолка», «Курилка», «Про нашу мастерскую», «Ноутбуки», «Опросы форума» и закрытый раздел «Для своих».
+- **Персонажи:** 24 форумчанина со своим голосом. Усталый модератор Бывалый_Сенпай, Тихий_Резистор, который отвечает многоточием, Кабель_Менеджер с верой в синюю изоленту, Красноглазик, который спит, пока компилируется, Самоделкин_2006 с дрелью и другие.
 - **Доска квестов** в закреплённой теме показывает прогресс гостя по всем делам.
 - **«Закопался? Спроси форум».** Гость создаёт свою тему, выбрав, где застрял. Форумчане отвечают по нарастающей: сначала намёк, после «апа» яснее, потом почти прямо. Тему видит только сам гость.
 - **Форум реагирует на гостя.** После каждого ремонта, сборки или квеста появляется тема, где клиенты и форумчане обсуждают мастера по нику. Непрочитанное помечено значком «НОВОЕ».
@@ -1500,12 +1501,13 @@ In English: [power on IronOS][demo-en]
 
 ### Бэкенд
 
-Один файл, 930 строк, без зависимостей. Всё общее состояние — один словарь под одной блокировкой и один JSON-файл на диске.
+Один файл, около 940 строк, без зависимостей. Всё общее состояние — один словарь под одной блокировкой и один JSON-файл на диске.
 
 | Метод и путь | Назначение |
 |---|---|
 | `GET /api/stream` | Живой поток снимков (Server-Sent Events) |
 | `GET /api/stream?c=1` | Поток курсоров других гостей |
+| `POST /api/cursor` | Где сейчас курсор самого гостя |
 | `GET /api/state`, `/api/history`, `/api/ping` | Один снимок, история за три минуты, пинг |
 | `POST /api/action` | Действие с Сервер-тян: `feed`, `pet`, `wake`, `bsod`, `visit` |
 | `POST /api/hello` | Визит и ник гостя |
@@ -1521,7 +1523,7 @@ In English: [power on IronOS][demo-en]
 ### Английская версия
 
 - Русские файлы в `static/` — единственный исходник. `static/en/` собирается скриптом `tools/i18n.py` и руками не правится.
-- Словари в `i18n/en/`: 274 файла, около 17 400 строк. Единица перевода в JS — строковый литерал целиком.
+- Словари в `i18n/en/`: 195 файлов, около 15 900 строк. Единица перевода в JS — строковый литерал целиком.
 - Там, где логика завязана на русский язык (ввод с клавиатуры, склонения, значения в хранилище), применяются правки из `.patch`-файлов. Устаревшая правка останавливает сборку.
 - В английском интерфейсе кириллицы нет. Намеренное исключение одно: ЖелезоБейсик понимает и русские слова, чтобы русские картриджи запускались.
 - `python tools/i18n.py check` проверяет, что всё переведено, сборка свежая и каждый собранный файл разбирается `node`.
@@ -1536,9 +1538,9 @@ JS и CSS кешировались на пять минут, поэтому у �
 | Скрипт | Что делает |
 |---|---|
 | `tools/i18n.py` | Полный цикл локализации: `extract`, `build`, `check`, `todo`, `sheet`, `merge`, `verify` |
-| `tools/check.py` | Проверки перед выкладкой: окончания строк, правило кеша, новые сетевые вызовы, перевод |
+| `tools/check.py` | Проверки перед выкладкой: окончания строк, правило кеша, новые сетевые вызовы, перевод. Нужны два пути: `python tools/check.py <static> <прежняя копия static>` |
 | `tools/buildcheck.mjs` | Баланс «Сборки под заказ»: перебирает все 302 400 сборок и сверяет около 40 утверждений, на которые опираются подсказки форума |
-| `tools/pack.py` | Собирает пакет выкладки из новых и изменённых файлов |
+| `tools/pack.py` | Собирает пакет выкладки из новых и изменённых файлов: `python tools/pack.py <static> <прежняя копия> <папка пакета> <метка> <ГГГГММДД>` |
 | `tools/smoke.mjs` | Запускает headless Chrome с временным профилем, включает ЖелезоOS, открывает программы, снимает скриншоты и печатает ошибки консоли |
 | `tools/crlf.mjs` | Приводит файлы к окончаниям строк, принятым в `static/` |
 | `tools/test/*.test.mjs` | Тесты ядер без DOM, в том числе «золотые дискеты» первой версии формата |
@@ -1700,7 +1702,7 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 
 Коротко: код можно запускать, изучать, изменять и распространять. Изменённая версия должна оставаться открытой под той же лицензией, в том числе если её не раздают, а просто держат как сайт для других людей.
 
-**Сервер-тян (имя, внешность, рисунки) — персонаж [Rom1ko315](https://github.com/Rom1ko315), создана с помощью ИИ: её нарисовал Claude.** У неё своя лицензия, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ru): её можно брать и переделывать, в том числе для коммерческих работ, если указать, чей это персонаж, и отметить свои изменения. Например: «Сервер-тян, автор Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0». Программный код, в том числе тот, что её показывает, остаётся под AGPL. Автор и лицензия **Оси** и **Калькулятор-тян** те же. Файлы со всеми рисунками перечислены в [CHARACTER.md](CHARACTER.md).
+**Сервер-тян (имя, внешность, рисунки) — персонаж [Rom1ko315](https://github.com/Rom1ko315), создана с помощью ИИ: её нарисовал Claude.** У неё своя лицензия, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ru): её можно брать и переделывать, в том числе для коммерческих работ, если указать, чей это персонаж, и отметить свои изменения. Например: «Сервер-тян, автор Rom1ko315, github.com/Rom1ko315/zhelezo-os, CC BY 4.0». Программный код, в том числе тот, что её показывает, остаётся под AGPL. Автор и лицензия **Оси** и **Калькулятор-тян** те же. Основные файлы с рисунками перечислены в [CHARACTER.md](CHARACTER.md).
 
 Сторонние материалы в репозитории сохраняют свои лицензии, обе совместимы с AGPL:
 

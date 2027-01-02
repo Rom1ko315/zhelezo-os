@@ -18,18 +18,20 @@ For example: "Server-tan by Rom1ko315 (https://github.com/Rom1ko315/zhelezo-os),
 
 This is a summary; the license text is what counts.
 
-Where the drawings are (paths inside `zhelezo-os/static/`, plus the same files in the English build, `zhelezo-os/static/en/`):
+The main files with the drawings. Paths starting with `js/`, `web/` and `og` are inside `zhelezo-os/static/` (the English build, `zhelezo-os/static/en/`, has its own copies); `docs/screenshots/` is at the root of the repository:
 
 Server-tan:
 
 - `js/avatar.js`: the portrait, faces and outfits (the SVG markup; the functions are AGPL code);
 - `js/wow/cart-core.js` and `js/arcade/runner.js`: her pixel sprites in Board Runner (`HEAD`, `GIRL`, `RUN_B`, `JUMP`, `DUCK`);
+- `js/wow/ec-blob.js` (her 52×52 picture), `js/wow/scope-core.js` (her outline on the oscilloscope) and `js/wow/demo.js` (the 3D figure in the demo);
 - `web/zhelezyachnitsa/index.html`: the same portrait, used as the blog avatar;
 - `og.jpg`, `og-en.jpg` and `docs/screenshots/`: screenshots she appears in.
 
 Ossie, IronOS herself, who lives on the desktop:
 
 - `js/wow/osya-art.js`: all of her parts, faces and items (the SVG markup; the functions are AGPL code);
+- `js/wow/osya-wx.js`: her umbrella, blanket, box, snowdrift and fan (also the SVG markup only);
 - `docs/screenshots/`: screenshots she appears in.
 
 Calculator-tan:
@@ -53,18 +55,20 @@ Calculator-tan:
 
 Это краткий пересказ, юридическую силу имеет текст лицензии.
 
-Где лежат рисунки (пути внутри `zhelezo-os/static/` и те же файлы в английской сборке, `zhelezo-os/static/en/`):
+Основные файлы с рисунками. Пути на `js/`, `web/` и `og` — внутри `zhelezo-os/static/` (в английской сборке, `zhelezo-os/static/en/`, свои копии), `docs/screenshots/` — в корне репозитория:
 
 Сервер-тян:
 
 - `js/avatar.js`: портрет, выражения лица и наряды (разметка SVG; функции — код под AGPL);
 - `js/wow/cart-core.js` и `js/arcade/runner.js`: её пиксельные спрайты в «Беге по плате» (`HEAD`, `GIRL`, `RUN_B`, `JUMP`, `DUCK`);
+- `js/wow/ec-blob.js` (её картинка 52×52), `js/wow/scope-core.js` (её контур на осциллографе) и `js/wow/demo.js` (объёмная фигурка в демо);
 - `web/zhelezyachnitsa/index.html`: тот же портрет в роли аватара блога;
 - `og.jpg`, `og-en.jpg` и `docs/screenshots/`: скриншоты, на которых она видна.
 
 Ося, сама ЖелезоOS, живёт на рабочем столе:
 
 - `js/wow/osya-art.js`: все её части, выражения лица и предметы (разметка SVG; функции — код под AGPL);
+- `js/wow/osya-wx.js`: её зонтик, плед, коробка, сугроб и веер (тоже только разметка SVG);
 - `docs/screenshots/`: скриншоты, на которых она видна.
 
 Калькулятор-тян:
