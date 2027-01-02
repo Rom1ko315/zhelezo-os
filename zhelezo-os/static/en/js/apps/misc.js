@@ -115,6 +115,16 @@ too long and she gets hungry and lonely.
 She also eats files you don't need. Drag one into her room or onto
 her icon on the desktop. She opens wide before it even gets there.
 
+New in version 2.4 "Workshop Series":
+  - eight new laptop repairs. One we honestly can't
+    fix, one gets called off over the phone
+  - wires get joined and twisted by hand, and a file
+    gets its extra tail cut off
+  - a Programs shelf: Forgetful.exe, WattBack and
+    Snack Gauge. They exist in real life too
+  - Ossie and the cat no longer stand on your
+    instruments
+
 New in version 2.3 "Not Made Up":
   - a Laptops shelf at the Repair Bench. The customers are
     made up; the faults, the readings and the dead ends
@@ -598,7 +608,7 @@ registerApp({
     body.append(h('div', { class: 'msg' },
       h('div', { class: 'msg-row' }, av, h('div', {},
         h('h3', { style: { margin: '0 0 4px' } }, `IronOS ${VERSION}`),
-        h('div', { class: 'muted' }, 'Build 2027.01 "Not Made Up"'),
+        h('div', { class: 'muted' }, 'Build 2027.01 "Workshop Series"'),
         h('div', {}, `Mode: ${live.mode === 'live' ? 'connected to the real server' : live.wasLive ? 'demo' : 'standalone (a showcase with no server)'}`))),
       h('p', { style: { margin: 0 } }, 'A retro OS in the browser by Iron Lady-sama. No frameworks, no images: everything is drawn in code, all music is synthesized on the fly, the backend is plain Python.'),
       h('p', { class: 'muted', style: { margin: 0, fontSize: '.85rem' } }, 'Built together with Claude Code. Country flags: Twemoji (CC-BY 4.0). Radio: Radio Paradise; Claude FM is Anthropic\'s stream on YouTube. Weather: Open-Meteo. Land outlines on the radar: Natural Earth (public domain).'),

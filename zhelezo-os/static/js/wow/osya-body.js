@@ -305,7 +305,7 @@ export function createOsya(host, opts = {}) {
     let r = Math.random() * w.reduce((s, x) => s + x[0], 0);
     for (const [k, n, fn] of w) if ((r -= k) <= 0) { act(n, 1, fn); return; }
   }
-  // погода (osya-wx.js): скачивается, когда впервые испортилась. Дальше решает director: наряд меняется, как только она освободится
+  // погода (osya-wx.js): скачивается, когда впервые испортилась. Наряд меняется, как только она освободится
   let wx = null, wxAsked = false;
   const bare = () => { S.cover = ''; wx?.set(''); };
   const soon = ms => {
@@ -316,7 +316,7 @@ export function createOsya(host, opts = {}) {
   function weather(kind) {
     const k = ['rain', 'sleet', 'storm', 'blizzard', 'heat'].includes(kind) ? kind : '';
     if (k === S.sky) return; S.sky = k; if (!/storm|blizzard/.test(k)) { S.scared = false; if (pending?.name === 'storm') pending = null; }
-    if (k && !wxAsked) { wxAsked = true; import('./osya-wx.js').then(m => { wx = m.createWx({ S, rig, look, host, act, wait, kick, show, face, say, put, leapTo, led, rest: () => restPose(), stand: () => standPose(), pose: plainPose }); soon(300); }).catch(e => { wxAsked = false; console.warn('Ося без зонтика', e); }); }
+    if (k && !wxAsked) { wxAsked = true; import('./osya-wx.js').then(m => { wx = m.createWx(tools); soon(300); }).catch(e => { wxAsked = false; console.warn('Ося без зонтика', e); }); }
     soon(rnd(300, 900));
   }
   let crowded = false, freed = false, hotAt = -1e9, forgot = false;
@@ -329,7 +329,7 @@ export function createOsya(host, opts = {}) {
     for (let i = 0; i < 3 && ok(); i++) { show({ ...s, tu: 34, tl: -6 }, { ms: 90 }); await wait(380); if (!ok()) return; show({ ...s, tu: 8, tl: 6 }, { ms: 240 }); await wait(420); }
     if (!ok()) return; say('cat'); show({ ...s, tu: 32, tl: -14 }); await wait(1500); if (ok()) { look.tn = look.x = 0; face({}); restPose(); }
   }
-  // окно во весь экран: она прячется за панель и выглядывает оттуда, чтобы ничего не загораживать. Прячется напоказ: ойкнула, присела,
+  // окно во весь экран: прячется за панель и выглядывает оттуда. Прячется напоказ: ойкнула, присела,
   // нырнула, вынырнула и объяснилась — иначе похоже, что её зажало
   let ducks = 0;
   function crowd(on) {
@@ -559,8 +559,9 @@ export function createOsya(host, opts = {}) {
   }
   function relocate() { if (S.win || S.place === 'air' || S.place === 'hand') return; if (S.place === 'btn') { const b = S.held && host.button(S.held); if (b) { S.x = b.x; S.y = b.y + 4; put(); return; } S.place = 'bar'; } S.y = host.bar() + (S.peek ? 84 * S.size : 0); S.x = clamp(S.x, 40, host.far()); put(); }
 
+  const tools = { S, rig, look, host, act, wait, kick, show, face, say, put, leapTo, walkTo, slide, led, bare, wakeUp, tidyUp, rest: () => restPose(), stand: () => standPose(), pose: plainPose };      // для osya-wx и osya-aside
   const api = {
-    el: wrap, rig, mood, state: S, stat,
+    el: wrap, rig, mood, state: S, stat, tools,
     get job() { return job?.name || ''; },
     start() {
       host.desk.append(wrap); document.addEventListener('visibilitychange', onHide, { signal }); addEventListener('resize', relocate, { signal });

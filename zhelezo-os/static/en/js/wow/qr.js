@@ -217,7 +217,7 @@ const BOARDS = { garland: 'String lights board', console: 'Console board', gpu: 
 let lots = null;                                                   
 const needLots = () => (lots ? null : import('../../web/auction/catalog.js').then(m => { lots = m.ITEMS; }, e => console.warn('qr: auction catalog is missing', e)));
 let laptops = null;                                                
-const needLaptops = () => (laptops ? null : Promise.all([import('./fix-list.js').then(m => [...m.CASES, ...m.LESSONS]), import('./fix-xray-list.js').then(m => m.PATIENTS), import('./uchpc-core.js').then(m => [m.UCHPC])].map(p => p.catch(() => []))).then(all => { laptops = all.flat(); }));
+const needLaptops = () => (laptops ? null : Promise.all([import('./fix-list.js').then(m => [...m.CASES, ...m.LESSONS]), import('./fix-xray-list.js').then(m => m.PATIENTS), import('./fix-prog-list.js').then(m => m.PROGS), import('./uchpc-core.js').then(m => [m.UCHPC])].map(p => p.catch(() => []))).then(all => { laptops = all.flat(); }));
 const titled = (list, f = 'title') => id => list.find(x => x.id === id)?.[f] || id;
 const TILL = [['Repairs', { repairs: id => ORDERS[id] || id, repairs2: titled(ORDERS2), seasonal: titled(ORDERS3), builds: titled(BUILDS), fixes: id => titled(laptops || [])(id), scopeBench: id => BOARDS[id] || id }], ['Purchases', { shop: titled(ITEMS, 'name') }], ['Garage', { auctionWon: id => titled(lots || [], 'name')(id) }]];
 const till = part => TILL.map(([label, keys]) => [label, Object.entries(keys).flatMap(([k, name]) => (part[k] || []).map(name))]).filter(([, v]) => v.length).map(([label, v]) => `${label}: ${few(v)}`);

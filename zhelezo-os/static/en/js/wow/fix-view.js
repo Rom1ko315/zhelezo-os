@@ -5,6 +5,7 @@ import { sfx, tone, noise } from '../sound.js';
 import { fill, needCss, seeded } from '../extra.js';
 import { avatarEl, setFace } from '../avatar.js';
 import { TOOLS, begin, use, act, power, buttons, spots, won, guide, show, live, meets } from './fix-core.js';
+import { GAMES, ready } from './fix-play.js';
 
 
 const METER = ['V', 'R', 'D', 'B'];
@@ -127,7 +128,7 @@ const WIRE = '<path class="fx-lead" d="M14.6-14.4q5-5 11-3"/>';
 const POINT = {
   meter: WIRE + grip('fx-red'), lab: WIRE + grip('fx-red'), la: WIRE + grip('fx-blue'), prog: WIRE + grip('fx-green'), iron: WIRE + grip('fx-orange'),
   tweez: '<path class="fx-tip" d="M-2 0L5-9 7-7zM2 1L8-6.6 9.6-5z"/><path class="fx-blue" d="M4.6-8.800L9.4-4.6 17-13a2.6 2.6 0 0 0-4-4z"/>', stick: '<path class="fx-wood" d="M-.8-.8L14-15.600a1.4 1.4 0 0 1 2 2L.8.8a1 1 0 0 1-1.6-1.600z"/>',
-  hand: '<text class="fx-emoji" x="0" y="5.6">👆</text>', usb: '<rect class="fx-green" x="-4" y="-3" width="8" height="12" rx="1.4"/><rect class="fx-glass" x="-2.6" y="0" width="5.2" height="4" rx=".5"/>', eye: '<circle class="fx-lens" r="5"/>',
+  hand: '<circle class="fx-tap" r="4.6"/><circle class="fx-tap2" r="2"/>', usb: '<rect class="fx-green" x="-4" y="-3" width="8" height="12" rx="1.4"/><rect class="fx-glass" x="-2.6" y="0" width="5.2" height="4" rx=".5"/>', eye: '<circle class="fx-lens" r="5"/>',
 };
 
 const PUFF = '<path class="fx-puff" d="M-1.5-2q-2-2 0-4t0-4M1-3q-1.6-1.6 0-3.4"/>';      
@@ -145,7 +146,7 @@ export function mount(kit, c, opts = {}) {
   const cur = () => (tool === 'meter' ? mode : tool), spotOf = id => c.spots.find(x => x.id === id), viewOf = x => x?.view || 'main';
   const plate0 = () => plate.getBoundingClientRect(), slim = () => root.clientWidth <= 560;
   const nameOf = x => (x.label && !x.name.includes(x.label) ? `${x.label} · ${x.name}` : x.name);
-  const wet = () => s.on.includes('wet');
+  const wet = () => s.on.includes('wet') && !c.views[view].dry;      
 
   
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '-1 -1 102 64'); svg.setAttribute('class', 'fix-svg'); svg.setAttribute('role', 'group');
@@ -194,7 +195,7 @@ export function mount(kit, c, opts = {}) {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), px = Math.abs(m.a) || 1; let best = null;
     for (const x of spots(c, s, view)) {
       const r = rectOf(x), [w, t] = sizeOf(x), d = dist(p.x, p.y, r) * px, big = Math.min(w, t) * px > 30;
-      if (d > 0 && Math.hypot(p.x - x.x, p.y - x.y) * px > 18 && d > 8) continue;
+      if (d > 0 && Math.hypot(p.x - x.x, p.y - x.y) * px > 20 && d > 8) continue;
       const score = d + (big && !d ? 6 : 0) + Math.hypot(p.x - x.x, p.y - x.y) * 0.01;
       if (!best || score < best.score) best = { x, score };
     }
@@ -327,22 +328,24 @@ export function mount(kit, c, opts = {}) {
   
   function grab(e) { const b = e.currentTarget.getBoundingClientRect(); press = e.detail && e.clientX ? [e.clientX, e.clientY] : null; held = { el: e.currentTarget, sel: e.currentTarget.dataset.pow ? `[data-pow="${e.currentTarget.dataset.pow}"]` : `[data-act="${e.currentTarget.dataset.act}"]`, box: [b.left, b.top, b.right, b.bottom] }; }
   function reply(r, what, x) {
-    const t = what.tool, stop = r.kind === 'stop', dry = r.kind === 'none' && !r.text;
-    const full = dry ? 'This won\'t tell us anything here.' : stop ? r.say.replace(/^(\u0421\u0442\u043e\u043f|Stop)[.!]\s*/, '') : r.say || (r.text ? '' : r.kind === 'power' ? 'Power switched.' : 'Done.');
+    const stop = r.kind === 'stop';
+    const full = stop ? r.say.replace(/^(\u0421\u0442\u043e\u043f|Stop)[.!]\s*/, '') : r.say || (r.text ? '' : r.kind === 'power' ? 'Power switched.' : 'Done.');
     const at = x ? { spot: x } : held || { spot: null };
-    sign(r.kind, stop ? '⛔ STOP' : r.kind === 'early' ? '✋' : r.text || '', full, dry ? (METER.includes(t) ? MODES[t][2] : KIT[t]?.[2]) : '', at);
+    sign(r.kind, stop ? '⛔ STOP' : r.kind === 'early' ? '✋' : r.text || '', full, '', at);
     if (!stop) return;
     void plate.offsetWidth; plate.classList.add('jolt');      
     for (const f of what.power ? [what.power] : Object.keys(c.power || {}).filter(f => s.on.includes(f))) pows.querySelector(`[data-pow="${f}"]`)?.classList.add('blink');
   }
   function sign(kind, big, full, note, at) {
-    const body = h('span', {}); untag(); tag.className = 'fix-tag is-' + kind + (slim() ? ' wide' : '') + (big === '✋' ? ' hand' : ''); tag.hidden = false; tag.style.width = slim() ? plate.offsetWidth + 'px' : '';
+    const body = h('span', {}); untag(); tag.className = 'fix-tag is-' + kind + (big === '✋' ? ' hand' : ''); tag.hidden = false; span();
     fill(tag, big ? h('b', { class: [...big].length > 12 ? 'long' : '' }, big) : null, full ? body : null, note ? h('small', {}, note) : null);
     
     body.textContent = full; const parts = full.match(/.+?(?:[.!?…]+["\u00bb)]*(?=\s|$)\s*|$)/g) || [full], tall = () => body.offsetHeight > parseFloat(getComputedStyle(body).lineHeight) * 3.4;
     while (parts.length > 1 && tall()) { parts.pop(); body.textContent = parts.join('').trim(); }
-    held = at; place(press); press = null;
+    
+    const g = over || game ? null : guide(c, s); held = { ...at, next: g && target(), goal: g?.at || c.acts.find(x => x.id === g?.act)?.at, hands: game ? busyHands(at.el) : [] }; place(press); press = null;
   }
+  
   
   function place(from) {
     if (!held || tag.hidden) return;
@@ -354,21 +357,36 @@ export function mount(kit, c, opts = {}) {
     const Z = roll ? rect(roll) : [0, 0, innerWidth, innerHeight]; Z[0] = Math.max(Z[0], 0) + 5; Z[1] = Math.max(Z[1], 0) + 5; Z[2] = Math.min(Z[2], innerWidth) - 8; Z[3] = Math.min(Z[3], innerHeight) - 8;
     if (line && getComputedStyle(line).position === 'sticky') { const l = line.getBoundingClientRect(); if (l.top < P.top) Z[1] = Math.max(Z[1], l.bottom + 4); }
     const w = tag.offsetWidth, t = tag.offsetHeight, all = [], lim = (v, a, b) => Math.max(a, Math.min(v, Math.max(a, b)));
-    if (slimly) for (const y of [A[1] - G - t, A[3] + G, P.top - 5 - t, P.bottom + 5, P.top + 5, P.bottom - 5 - t]) all.push([P.left, y]);
+    if (tag.classList.contains('wide')) for (const y of [A[1] - G - t, A[3] + G, P.top - 5 - t, P.bottom + 5, P.top + 5, P.bottom - 5 - t]) all.push([P.left, y]);
     else {
       for (const y of [py - t / 2, A[1], A[3] - t]) all.push([A[2] + G, lim(y, Z[1], Z[3] - t)], [A[0] - G - w, lim(y, Z[1], Z[3] - t)]);
       for (const x of [px - w / 2, A[0], A[2] - w, px - 24, px - w + 24]) all.push([lim(x, Z[0], Z[2] - w), A[1] - G - t], [lim(x, Z[0], Z[2] - w), A[3] + G], [lim(x, Z[0], Z[2] - w), P.bottom + 5], [lim(x, Z[0], Z[2] - w), P.top - 5 - t]);
     }
-    const mask = spots(c, s, view).filter(x => x !== held.spot).map(x => [scr(x), x.id === hot?.at ? 6 : x.lit ? 3 : 0.6]);
-    const extra = [[eye.hidden ? null : rect(eye), 2], [rect(tabs), 1], [rect(pows), (tag.classList.contains('is-stop') && live(s)) || hot?.power ? 6 : 1.5], [rect(chan), 1.5], [lcd.offsetWidth ? rect(lcd) : null, 1], [rect(tools), 1], [acts.hidden ? null : rect(acts), 1], ...[...document.querySelectorAll('#toasts>*')].map(e => [rect(e), 9])];
+    const { next, goal, hands = [] } = held, key = ['view', 'power', 'tool', 'mode', 'act'].find(k => next?.[k]), step1 = key && root.querySelector(`[data-${key === 'power' ? 'pow' : key}="${next[key]}"]`);
+    const mask = (m && !plate.classList.contains('gaming') ? spots(c, s, view) : []).filter(x => x !== held.spot).map(x => [scr(x), x.id === goal || x.id === hot?.at ? 14 : x.lit ? 3 : 0.6, x.id === goal]);
+    const rooms = [...mask, ...[...tabs.children].map(e => [rect(e), 10, true]), [step1 && rect(step1), 14, true], [eye.hidden ? null : rect(eye), 2], [rect(pows), tag.classList.contains('is-stop') && live(s) ? 6 : 1.5], [rect(chan), 1.5], [lcd.offsetWidth ? rect(lcd) : null, 1], [rect(tools), 1], [acts.hidden ? null : rect(acts), 1], ...hands.map(([e, ...x]) => [typeof e === 'function' ? e() : rect(e), ...x]), ...[...document.querySelectorAll('#toasts>*')].map(e => [rect(e), 9])];
+    
+    const full = tag.classList.contains('wide');
+    for (const [q, , keep] of rooms) if (q && keep) {
+      for (const x of full ? [P.left] : [px - w / 2, A[0], A[2] - w, A[2] + G, A[0] - G - w]) for (const y of [q[1] - 5 - t, q[3] + 5]) all.push([full ? x : lim(x, Z[0], Z[2] - w), y]);
+      if (!full) for (const y of [py - t / 2, A[1] - G - t, A[3] + G]) for (const x of [q[0] - 5 - w, q[2] + 5]) all.push([x, lim(y, Z[1], Z[3] - t)]);
+    }
     let best = null;
     for (const [x, y] of all) {
       const b = [x, y, x + w, y + t], d = dist(px, py, b), out = Math.max(0, Z[0] - b[0], Z[1] - b[1], b[2] - Z[2], b[3] - Z[3]);
       let k = d / 20 + (d > far ? 40 : 0) + (out > 0.5 ? 60 + out : 0) + (cross(b, A) > 0 ? 50 : 0);
-      for (const [q, v] of [...mask, ...extra]) if (q) k += v * cross(b, q) / Math.max(1, Math.min((q[2] - q[0]) * (q[3] - q[1]), w * t));
+      for (const [q, v, keep] of rooms) { const o = q ? cross(b, q) : 0; if (o > 0) k += v * ((keep ? 0.4 : 0) + (keep ? 0.6 : 1) * o / Math.max(1, Math.min((q[2] - q[0]) * (q[3] - q[1]), w * t))); }
       if (!best || k < best.k) best = { k, x: lim(x, Z[0], Z[2] - w), y: lim(y, Z[1], Z[3] - t) };
     }
     tag.style.left = best.x - R.left + 'px'; tag.style.top = best.y - R.top + 'px';
+  }
+  
+  function span() { const wide = slim() && !plate.querySelector('.fp-field'); tag.classList.toggle('wide', wide); tag.classList.toggle('thin', slim() && !wide); tag.style.width = wide ? plate.offsetWidth + 'px' : ''; }
+  
+  function busyHands(own) {
+    const all = (q, v, keep) => [...play.querySelectorAll(q)].filter(e => !e.contains(own)).map(e => [e, v, keep]);
+    const end = play.querySelector('.fp-end.on'), rope = () => { const r = end.getBoundingClientRect(), to = play.querySelector('.fp-col.c1').getBoundingClientRect(); return [r.left, r.top, Math.max(r.right, to.left), r.bottom]; };      
+    return [...all('.fp-wire.on', 12, true), ...(end ? [[rope, 12, true]] : []), ...all('.fp-now', 7, true), ...all('.fp-count', 4, true), ...all('.fix-later', 8, true), ...all('.fp-col>small', 2), ...all('.fp-wire[data-free]>span,.fp-end[data-free],.fp-pick,.fix-hold,.fix-pick', 5, true)];
   }
   function sound(t, text = '') {
     if (t === 'B' && /^(?!\u043d\u0435).*(\u043f\u0438|bee|♪)/i.test(text)) return tone(2300, 0.35, { type: 'square', vol: 0.07 });
@@ -392,25 +410,34 @@ export function mount(kit, c, opts = {}) {
 
   
   function start(a, what) {
+    const hands = GAMES[a.play.kind]; if (hands && !ready()) return sign('none', '', 'The site has just been updated, and this page is still the old one. Reload it in a couple of minutes.', '', { spot: spotOf(what.at) || null });
+    const memo = hands && JSON.stringify(a.play);            
     const from = document.activeElement; asked = false; untag(); paint(); if (spotOf(what.at)) tell(spotOf(what.at));
     
-    const end = ok => { const out = act(c, s, a.id, ok); s = out.s; if (ok) close(); ok ? land(out.r, what) : (tone(330, 0.09, { type: 'triangle', vol: 0.08 }), said = out.r.say, say(said), press = null, sign('early', '↩', said, '', { el: play.querySelector('.fix-box') }), hear(said)); };
-    const close = () => { untag(); game?.stop?.(); game = null; root.classList.remove('busy'); play.hidden = true; play.replaceChildren(); plate.classList.remove('gaming'); if (from?.isConnected) from.focus({ preventScroll: true }); else svg.querySelector(`[data-id="${what.at}"]`)?.focus({ preventScroll: true }); };
+    
+    const end = (ok, at) => { const out = act(c, s, a.id, ok), again = said === out.r.say; s = out.s; if (ok) close(); ok ? land(out.r, what) : (tone(330, 0.09, { type: 'triangle', vol: 0.08 }), said = out.r.say, say(said), press = at?.xy || null, sign('early', '↩', said, at?.note || '', { el: at?.el || play.querySelector('.fix-box') }), hear(!at ? said : again ? `${at.note}. ${said}` : at.note)); };      
+    
+    const win = ms => { const me = game, out = act(c, s, a.id); s = out.s; if (won(c, s)) kit.won?.({ state: s }); delete guesses[memo]; me.due = () => land(out.r, what); later(() => { if (game === me) close(); }, ms); };
+    const close = () => { const due = game?.due; untag(); game?.stop?.(); game = null; root.classList.remove('busy'); play.hidden = true; play.replaceChildren(); plate.classList.remove('gaming'); if (from?.isConnected) from.focus({ preventScroll: true }); else svg.querySelector(`[data-id="${what.at}"]`)?.focus({ preventScroll: true }); due?.(); };
     game = { stop: null, close }; paint(); play.hidden = false; root.classList.add('busy'); zoom('');
-    const body = (a.play.kind === 'keys' ? keysGame : holdGame)(a, end);
+    const body = hands ? (plate.classList.add('gaming'), hands(a, { calm, win, hush: untag, hear, tell: t => say(said = t), seed: c.id + memo, kept: guesses[memo] ||= {}, stop: f => { game.stop = f; },
+      end: at => end(false, at), note: (at, text) => { press = at.xy; sign('none', '', text, '', { el: at.el }); hear(text); } })) : (a.play.kind === 'keys' ? keysGame : holdGame)(a, end);
+    play.setAttribute('aria-label', a.play.label || 'By hand');
     fill(play, body, h('button', { class: 'fix-later', type: 'button', onclick: () => { close(); paint(); } }, 'Later')); play.querySelector('button')?.focus({ preventScroll: true }); plate.scrollIntoView({ block: 'nearest' });
   }
   function holdGame(a, end) {
     const ms = a.play.ms || 2000, bar = h('i', {}), btn = h('button', { class: 'btn fix-hold', type: 'button', style: { '--c': 'var(--lemon)' } }, a.play.label || 'Hold');
-    let t0 = 0, by = '';
-    const off = () => { if (!t0) return; t0 = 0; by = ''; btn.classList.remove('on'); bar.style.width = '0%'; end(false); };
-    const on = (e, how) => { if (t0) return; t0 = performance.now(); by = how; btn.classList.add('on'); tone(880, 0.05, { vol: 0.06 }); if (how === 'ptr') try { btn.setPointerCapture(e.pointerId); } catch {  } };
+    
+    
+    let t0 = 0, by = '', id = 0, caught = false;
+    const off = () => { if (!t0) return; const ok = performance.now() - t0 >= ms; t0 = 0; by = ''; btn.classList.remove('on'); bar.style.width = ok ? '100%' : '0%'; if (ok) tick(); end(ok); };
+    const on = (e, how) => { if (t0) return; untag(); t0 = performance.now(); by = how; id = e.pointerId; caught = false; btn.classList.add('on'); tone(880, 0.05, { vol: 0.06 }); if (how === 'ptr') try { btn.setPointerCapture(id); caught = true; } catch {  } };
     btn.addEventListener('pointerdown', e => { if (e.button) return; on(e, 'ptr'); });
-    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, () => { if (by === 'ptr') off(); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) btn.addEventListener(ev, e => { if (by === 'ptr' && e.pointerId === id && !(caught && ev === 'pointerleave')) off(); });
     btn.addEventListener('keydown', e => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat) on(e, 'key'); });
     btn.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && by === 'key') off(); });
     btn.addEventListener('blur', off); btn.addEventListener('contextmenu', e => e.preventDefault());
-    const tick = every(() => { if (!t0) return; const k = Math.min(1, (performance.now() - t0) / ms); bar.style.width = k * 100 + '%'; if (k < 1) return; t0 = 0; by = ''; tick(); end(true); }, 40);
+    const tick = every(() => { if (!t0) return; const k = Math.min(1, (performance.now() - t0) / ms); bar.style.width = k * 100 + '%'; if (k === 1) off(); }, 40);
     game.stop = () => { t0 = 0; tick(); };
     return h('div', { class: 'fix-box' }, h('b', {}, 'Press and hold'), btn, h('div', { class: 'ws-prog' }, bar), h('small', { class: 'muted' }, 'Finger, mouse or spacebar. Let go early and we start over.'));
   }
@@ -436,9 +463,13 @@ export function mount(kit, c, opts = {}) {
   }
 
   
+  
+  let lifted = false;
+  const through = e => { const b = tag.hidden ? null : tag.getBoundingClientRect(); lifted = !!b && e.detail > 0 && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; if (lifted) untag(); };
+  document.addEventListener('click', through, true);
   svg.addEventListener('click', e => { const x = e.target.closest?.('.fx-spot') && e.detail === 0 ? spotOf(e.target.closest('.fx-spot').dataset.id) : nearest(e);
     press = e.detail && e.clientX ? [e.clientX, e.clientY] : null; if (x) return poke(x.id);
-    if (!locked() && press) { zoom(''); sign('none', '', 'Nothing here. Poke the parts and the labeled points.', '', { spot: null }); }      
+    if (!locked() && press && !lifted) { zoom(''); sign('none', '', 'Nothing here. Poke the parts and the labeled points.', '', { spot: null }); }      
   });
   svg.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') setHover(nearest(e)?.id || ''); });
   svg.addEventListener('pointerleave', () => setHover(''));
@@ -454,7 +485,6 @@ export function mount(kit, c, opts = {}) {
   });
   eye.addEventListener('click', () => zoom(''));
   root.addEventListener('keydown', e => { if (e.key === 'Escape' && (zoomAt || !tag.hidden)) { e.stopPropagation(); zoom(''); untag(); } });
-  tag.addEventListener('click', untag);                      
   for (const ev of ['pointerdown', 'keydown']) root.addEventListener(ev, () => { clearTimeout(lead); watch(); }, true);      
   showBtn.addEventListener('click', () => {
     const g = guide(c, s); if (!g || locked()) return;
@@ -468,8 +498,8 @@ export function mount(kit, c, opts = {}) {
   soloBtn.addEventListener('click', () => hush(!solo));
 
   
-  let wideWas = 0; const wide = new ResizeObserver(() => { const w = root.clientWidth; if (!w) return; if (wideWas && w !== wideWas) { tag.classList.toggle('wide', slim()); tag.style.width = slim() ? plate.offsetWidth + 'px' : ''; place(); } wideWas = w; }); wide.observe(root);
+  let wideWas = 0; const wide = new ResizeObserver(() => { const w = root.clientWidth; if (!w) return; if (wideWas && w !== wideWas) { span(); place(); } wideWas = w; }); wide.observe(root);
   tell(null); paint(); stage.append(root); watch(); if (document.activeElement === document.body) root.focus({ preventScroll: true });
   say(opts.intro || (opts.newbie && !solo ? guide(c, s)?.ask : solo ? 'The job\'s on the bench. Look around and start measuring.' : 'The job\'s on the bench. Server-tan names one point at a time, the hands are yours.'));
-  return { refresh: paint, cleanup: () => { clearTimeout(fxTimer); clearTimeout(idle); clearTimeout(away); clearTimeout(lead); wide.disconnect(); game?.stop?.(); game = null; over = true; } };
+  return { refresh: paint, cleanup: () => { document.removeEventListener('click', through, true); clearTimeout(fxTimer); clearTimeout(idle); clearTimeout(away); clearTimeout(lead); wide.disconnect(); game?.stop?.(); game = null; over = true; } };
 }

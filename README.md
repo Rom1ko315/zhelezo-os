@@ -28,6 +28,7 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 ## Contents
 
 - [At a glance](#at-a-glance)
+- [What's new in 2.4](#whats-new-in-24)
 - [What's new in 2.3](#whats-new-in-23)
 - [What's new in 2.2](#whats-new-in-22)
 - [What's new in 2.1](#whats-new-in-21)
@@ -67,20 +68,34 @@ The original site is Russian and is called ЖелезоOS ("zhelezo" means both 
 | Programs | 40, with 34 icons on the desktop, and 48 more in the terminal's `apt` |
 | Iron Web sites | 6, plus a secret one |
 | PixelBox-8 cartridges | 5 from the factory, plus your own: a shelf for 8 |
-| Work at the Repair Bench | 6 PC repairs, 7 laptop repairs from a real workshop, 4 laptops to X-ray, 3 lessons for beginners, 5 night-shift jobs, a seasonal job, a Job of the Day (12 faults), 6 custom builds |
+| Work at the Repair Bench | 6 PC repairs, 15 laptop repairs from a real workshop, 4 laptops to X-ray, 3 programs, 3 lessons for beginners, 5 night-shift jobs, a seasonal job, a Job of the Day (12 faults), 6 custom builds |
 | Quests | 4 |
 | Achievements | 69, plus 3 seasonal ones and the ultra-secret ones |
 | Music | 9 chiptune tracks and a hidden one, your own tapes from the Studio, 9 internet radio channels, Claude FM |
 | Letters in IronMail | 44 templates |
-| Forum | 75 threads, 445 posts, 24 characters |
+| Forum | 86 threads, 532 posts, 24 characters |
 | IronChat | 24 contacts, 102 quiz questions |
 | Auction | 76 items in the catalog |
 | Screensavers | 4 |
-| Languages | Russian and English, about 15,900 translated strings |
+| Languages | Russian and English, about 17,800 translated strings |
 | Dependencies | none: no npm, no pip, no build step |
 | Image and sound files | none in the interface: it is drawn in code and all audio is synthesized with WebAudio. The only pictures shipped are two social preview cards and one SVG favicon |
-| Code size | about 45,500 lines of JS in the core and programs (31,300 of them in `js/wow/`, added since 2.0), 6,200 lines in the Iron Web sites, 4,100 lines of CSS, 940 lines of Python in the backend |
-| Tests | 715, run by `node --test` |
+| Code size | about 47,800 lines of JS in the core and programs (33,600 of them in `js/wow/`, added since 2.0), 6,300 lines in the Iron Web sites, 4,300 lines of CSS, 940 lines of Python in the backend |
+| Tests | 874, run by `node --test` |
+
+## What's new in 2.4
+
+**Workshop Series: eight more laptops from the real notebook.** Two identical boards from the scrapyard, where the first one is honestly not repaired and its parts bring back the second. A client who calls off the job the moment the cause is found. A laptop that is silent and mixes up letters. A firmware file that passes every check and still does not work. As before, each order ends with a card: what really happened, what was never written down and what the game made up.
+
+![Eight wires, six contacts: join them by purpose, not by color](docs/screenshots/en-wires-by-hand.jpg)
+
+**More work for your hands.** Join eight wires to six contacts by purpose, because the colors only confuse. Twist the right pairs, and the disk appears. Cut 272 extra bytes off the end of a file.
+
+**Programs.** A new shelf with playable versions of three real tools by the same author. **Forgetful.exe** helps an owner who forgot their own password, and the job is done only when you have refused somebody else's laptop. **WattBack** brings a graphics card back from 30 watts to 115, and honestly fails when the charger is to blame. **Snack Gauge** teaches you when to remind and when to keep quiet. None of them touches your computer.
+
+![Forgetful.exe: the password is a key with a mustache, and there are look-alikes](docs/screenshots/en-forgetful.jpg)
+
+**Out of your way.** While a job is on the bench, Ossie and the cat keep off your tools. The repair window uses the full height of the desktop, and a job that was open to you before the update stays open.
 
 ## What's new in 2.3
 
@@ -660,7 +675,7 @@ A guest's nickname is a hash of a salt and their address, one of 400 combination
 ### The English version
 
 - The Russian files in `static/` are the only source. `static/en/` is built by `tools/i18n.py` and never edited by hand.
-- The dictionaries are in `i18n/en/`: 195 files, about 15,900 strings. In JS the unit of translation is a whole string literal.
+- The dictionaries are in `i18n/en/`: 213 files, about 17,800 strings. In JS the unit of translation is a whole string literal.
 - Where logic depends on the Russian language (keyboard input, plural forms, stored values), `.patch` files adjust the code. A stale patch stops the build.
 - The built English interface contains no Cyrillic. The one deliberate exception is IronBASIC: it also understands Russian keywords, so that Russian cartridges run.
 - `python tools/i18n.py check` verifies that everything is translated, the build is fresh and every built file parses with `node`.
@@ -776,6 +791,7 @@ The first version fits almost entirely into November 2026; the big update came i
 | January 2027 | **2.1 "Working apt".** The terminal got files, pipes, `sudo`, 47 programs in `apt` and real git with GitHub repositories. A world that moved to another device goes to sleep on the old one |
 | January 2027 | **2.2 "Server-tan's Laptop".** PROGAR and WIRE on real machine code, a 3D laptop you can take apart, clean and repair |
 | January 2027 | **2.3 "Not Made Up".** Laptops on the Repair Bench: seven repairs from a real workshop's notebook, three lessons for beginners, a card with how it really went, the X-ray for used laptops, links that open a repair at once, weather by season |
+| January 2027 | **2.4 "Workshop Series".** Eight more repairs from the real notebook, wires joined and twisted by hand, a shelf with three programs, Ossie and the cat keep off your tools |
 
 ## Spoilers
 
@@ -891,6 +907,7 @@ In English: [power on IronOS][demo-en]
 ## Содержание
 
 - [Коротко в цифрах](#коротко-в-цифрах)
+- [Что нового в 2.4](#что-нового-в-24)
 - [Что нового в 2.3](#что-нового-в-23)
 - [Что нового в 2.2](#что-нового-в-22)
 - [Что нового в 2.1](#что-нового-в-21)
@@ -930,20 +947,34 @@ In English: [power on IronOS][demo-en]
 | Программы | 40, на рабочем столе 34 значка, и ещё 48 в `apt` терминала |
 | Сайты «Железной паутины» | 6 и один секретный |
 | Картриджи приставки ПиксельБокс-8 | 5 заводских и свои: на полке 8 мест |
-| Работа на Верстаке | 6 ремонтов ПК, 7 ремонтов ноутбуков из настоящей мастерской, 4 ноутбука на «Рентген», 3 урока для новичка, 5 ночных заказов, сезонный заказ, заказ дня (12 поломок), 6 сборок под заказ |
+| Работа на Верстаке | 6 ремонтов ПК, 15 ремонтов ноутбуков из настоящей мастерской, 4 ноутбука на «Рентген», 3 программы, 3 урока для новичка, 5 ночных заказов, сезонный заказ, заказ дня (12 поломок), 6 сборок под заказ |
 | Квесты | 4 |
 | Достижения | 69, плюс 3 сезонных и ультрасекретные |
 | Музыка | 9 чиптюн-треков и один скрытый, свои кассеты из Студии, 9 каналов интернет-радио, Claude FM |
 | Письма в ЖелезоПочте | 44 шаблона |
-| Форум | 75 тем, 445 сообщений, 24 персонажа |
+| Форум | 86 тем, 532 сообщения, 24 персонажа |
 | Железо-Аська | 24 собеседника, 102 вопроса викторины |
 | Аукцион | 76 вещей в каталоге |
 | Заставки | 4 |
-| Языки | русский и английский, около 15 900 строк перевода |
+| Языки | русский и английский, около 17 800 строк перевода |
 | Зависимости | ноль: ни npm, ни pip, ни сборки |
 | Картинки и звуковые файлы | в интерфейсе ноль: он рисуется кодом, звук синтезируется WebAudio. Из картинок есть только две карточки превью для соцсетей и один SVG-значок сайта |
-| Объём кода | около 45 500 строк JS в ядре и программах (из них 31 300 в `js/wow/`, добавлены начиная с 2.0), 6 200 строк в сайтах «паутины», 4 100 строк CSS, 940 строк Python в бэкенде |
-| Тесты | 715, запускаются `node --test` |
+| Объём кода | около 47 800 строк JS в ядре и программах (из них 33 600 в `js/wow/`, добавлены начиная с 2.0), 6 300 строк в сайтах «паутины», 4 300 строк CSS, 940 строк Python в бэкенде |
+| Тесты | 874, запускаются `node --test` |
+
+## Что нового в 2.4
+
+**«Сериал мастерской»: ещё восемь ноутбуков из настоящей тетради.** Две одинаковые платы с разбора: первую честно не починили, зато её детали оживили вторую. Клиент, который отменяет заказ ровно тогда, когда причина найдена. Ноутбук, который молчит и путает буквы. Файл прошивки, который проходит все проверки и всё равно не работает. В конце, как и раньше, карточка: как было на самом деле, чего не записали и что додумала игра.
+
+![Восемь проводов, шесть контактов: соединять по назначению, а не по цвету](docs/screenshots/ru-wires-by-hand.jpg)
+
+**Больше работы руками.** Соедини восемь проводов с шестью контактами по назначению: цвета только путают. Свей нужные пары, и диск появится. Отрежь у файла лишние 272 байта.
+
+**Программы.** Новая полка, на ней игровые версии трёх настоящих программ того же автора. **«Склероз.exe»** выручает хозяина, который забыл свой же пароль, а заказ закрыт, только когда чужому ноутбуку отказали. **«ВаттВерни»** возвращает видеокарте 115 ватт вместо 30 и честно не помогает, если виновата зарядка. **«Сытомер»** учит, когда напоминать, а когда молчать. Твой компьютер ни одна из них не трогает.
+
+![«Склероз.exe»: пароль — ключ с усами, а рядом двойники](docs/screenshots/ru-forgetful.jpg)
+
+**Не мешают.** Пока на Верстаке заказ, Ося и кот не стоят на твоих приборах. Окно ремонта занимает всю высоту стола, а заказ, который был открыт до обновления, открытым и останется.
 
 ## Что нового в 2.3
 
@@ -1523,7 +1554,7 @@ In English: [power on IronOS][demo-en]
 ### Английская версия
 
 - Русские файлы в `static/` — единственный исходник. `static/en/` собирается скриптом `tools/i18n.py` и руками не правится.
-- Словари в `i18n/en/`: 195 файлов, около 15 900 строк. Единица перевода в JS — строковый литерал целиком.
+- Словари в `i18n/en/`: 213 файлов, около 17 800 строк. Единица перевода в JS — строковый литерал целиком.
 - Там, где логика завязана на русский язык (ввод с клавиатуры, склонения, значения в хранилище), применяются правки из `.patch`-файлов. Устаревшая правка останавливает сборку.
 - В английском интерфейсе кириллицы нет. Намеренное исключение одно: ЖелезоБейсик понимает и русские слова, чтобы русские картриджи запускались.
 - `python tools/i18n.py check` проверяет, что всё переведено, сборка свежая и каждый собранный файл разбирается `node`.
@@ -1639,6 +1670,7 @@ node tools/smoke.mjs --open=disk    # прогон в настоящем headles
 | Январь 2027 | **2.1 «Рабочий apt».** В терминале появились файлы, конвейеры, `sudo`, 47 программ в `apt` и настоящий git с репозиториями GitHub. Мир, переехавший на другое устройство, на старом засыпает |
 | Январь 2027 | **2.2 «Ноутбук Сервер-тян».** PROGAR и WIRE на настоящем машинном коде, ноутбук в объёме, который можно разобрать, почистить и починить |
 | Январь 2027 | **2.3 «Не придумано».** Ноутбуки на Верстаке: семь ремонтов из тетради настоящей мастерской, три урока для новичка, карточка «как было на самом деле», «Рентген» для ноутбуков с рук, ссылки сразу на ремонт, погода по сезону |
+| Январь 2027 | **2.4 «Сериал мастерской».** Ещё восемь ремонтов из настоящей тетради, провода соединяют и свивают руками, полка с тремя программами, Ося и кот не стоят на приборах |
 
 ## Спойлеры
 

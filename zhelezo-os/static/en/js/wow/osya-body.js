@@ -316,7 +316,7 @@ export function createOsya(host, opts = {}) {
   function weather(kind) {
     const k = ['rain', 'sleet', 'storm', 'blizzard', 'heat'].includes(kind) ? kind : '';
     if (k === S.sky) return; S.sky = k; if (!/storm|blizzard/.test(k)) { S.scared = false; if (pending?.name === 'storm') pending = null; }
-    if (k && !wxAsked) { wxAsked = true; import('./osya-wx.js').then(m => { wx = m.createWx({ S, rig, look, host, act, wait, kick, show, face, say, put, leapTo, led, rest: () => restPose(), stand: () => standPose(), pose: plainPose }); soon(300); }).catch(e => { wxAsked = false; console.warn('Ossie without an umbrella', e); }); }
+    if (k && !wxAsked) { wxAsked = true; import('./osya-wx.js').then(m => { wx = m.createWx(tools); soon(300); }).catch(e => { wxAsked = false; console.warn('Ossie without an umbrella', e); }); }
     soon(rnd(300, 900));
   }
   let crowded = false, freed = false, hotAt = -1e9, forgot = false;
@@ -559,8 +559,9 @@ export function createOsya(host, opts = {}) {
   }
   function relocate() { if (S.win || S.place === 'air' || S.place === 'hand') return; if (S.place === 'btn') { const b = S.held && host.button(S.held); if (b) { S.x = b.x; S.y = b.y + 4; put(); return; } S.place = 'bar'; } S.y = host.bar() + (S.peek ? 84 * S.size : 0); S.x = clamp(S.x, 40, host.far()); put(); }
 
+  const tools = { S, rig, look, host, act, wait, kick, show, face, say, put, leapTo, walkTo, slide, led, bare, wakeUp, tidyUp, rest: () => restPose(), stand: () => standPose(), pose: plainPose };      
   const api = {
-    el: wrap, rig, mood, state: S, stat,
+    el: wrap, rig, mood, state: S, stat, tools,
     get job() { return job?.name || ''; },
     start() {
       host.desk.append(wrap); document.addEventListener('visibilitychange', onHide, { signal }); addEventListener('resize', relocate, { signal });

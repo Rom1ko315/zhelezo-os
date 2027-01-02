@@ -1,7 +1,7 @@
 // Ося — сама ЖелезоOS: живёт на рабочем столе, сидит на окнах и отвечает на то, что происходит с системой.
 // Здесь только прослойка между столом и ней: где окна, что случилось, пора ли спать. Тело и характер — osya-body.js, рисунок — osya-art.js,
 // скелет — osya-rig.js. Всё это скачивается уже после появления стола и только если она включена: старту не мешает.
-// Настройки: osya (показывать; на телефоне сама не приходит) и osyaMute. Открыто несколько окон браузера — она в одном: держит замок.
+// Настройки: osya (показывать; на телефоне сама не приходит) и osyaMute.
 import { $, bus, settings, saveSettings, isNarrow } from '../util.js';
 import { openWindows } from '../wm.js';
 import { needCss } from '../extra.js';
@@ -41,17 +41,22 @@ const host = {
   },
   ny: () => nySeason(),
   woke: () => { awakeTill = performance.now() + 600000; },
-  crowded: () => crowded(),             // спрашивает и сама, когда ей нечего делать: событие об окне могло и не прийти
+  // развёрнутое окно занимает весь стол: тогда она прячется за панель. Спрашивает и сама, от нечего делать: событие могло и не прийти
+  crowded() { const top = openWindows().filter(shown).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]; return !!top?.maximized; },
 };
-// развёрнутое окно занимает весь стол: тогда она прячется за панель
-const crowded = () => { const top = openWindows().filter(shown).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]; return !!top?.maximized; };
+let aside = false;                     // скачан ли osya-aside.js: где Верстак, там её место решает он
+async function bench() {
+  if (aside || !openWindows().some(w => w.app.id === 'workshop')) return;
+  aside = true;
+  try { (await import('./osya-aside.js')).keepOff(host, () => osya); if (started) osya?.crowd(host.crowded()); } catch { aside = false; }
+}
 
 async function arrive() {
   if (osya || coming) return;
   coming = true;
   try {
     needCss('css/osya.css');
-    const { createOsya } = await import('./osya-body.js');
+    const { createOsya } = await import('./osya-body.js'); await bench();
     if (!wanted() || osya) return;
     osya = createOsya(host, { size: isNarrow() ? 0.75 : 0.85, quiet: !!settings.osyaMute });
     if (document.body.dataset.stage === 'desktop') begin();
@@ -76,11 +81,11 @@ for (const ev of ['snap', 'shop', 'seasonal', 'quest', 'os:desktop']) bus.on(ev,
 
 function begin() {
   if (!osya || started || document.hidden) return; started = true;      // во вкладку, которой не видно, не входит
-  const q = { look: sky }; bus.emit('sky:ask', q); sky = q.look; osya.weather?.(sky); dress(true); warm(true); osya.start(); osya.crowd(crowded()); tune(amphub.now());
+  const q = { look: sky }; bus.emit('sky:ask', q); sky = q.look; osya.weather?.(sky); dress(true); warm(true); osya.start(); osya.crowd(host.crowded()); tune(amphub.now());
 }
 function leave() { osya?.destroy(); osya = null; started = false; }
 
-// Одна на все окна браузера. Замок отпускает и закрытая вкладка: тогда она переходит в следующую
+// Одна на все окна браузера: держит замок. Закрыли вкладку — переходит в следующую
 let ask = null;
 function sync() {
   osya?.quiet(!!settings.osyaMute);
@@ -104,7 +109,7 @@ for (const ev of ['wm:open', 'wm:focus', 'wm:resize', 'wm:close', 'wm:minimize']
   if (!osya || !started) return;
   if (ev === 'wm:close') osya.closed(w.id);
   if (ev === 'wm:focus' && !w.minimized) osya.restored(w.id);
-  osya.crowd(crowded());               // повторы она отсеет сама. Сверять с её state.peek нельзя: вытащенная из-за панели, она забыла бы, что окна поменялись
+  bench(); osya.crowd(host.crowded());      // повторы отсеет сама; сверять с state.peek нельзя: вытащенная из-за панели, забыла бы, что окна поменялись
 });
 for (const ev of ['pointermove', 'pointerdown', 'keydown']) addEventListener(ev, () => { seenAt = performance.now(); }, { passive: true, capture: true });
 

@@ -6,6 +6,8 @@
 .fxs-tab .fxs-ico{font-size:1.35rem; line-height:1.1} .fxs-tab b{display:block; font-size:.92rem; font-weight:800} .fxs-tab small{display:block; font-size:.68rem; font-weight:600; opacity:.85}
 .fxs-tabs .fxs-tab[aria-pressed="true"]{--c:var(--lemon); min-height:70px; margin-bottom:-3px; padding-bottom:8px; cursor:default} .fxs-tabs .fxs-tab[aria-pressed="false"]:hover{--c:var(--sky)}
 
+.win-body>.ws{isolation:isolate}
+
 .fxs-tour{margin-top:11px; display:grid; grid-template-columns:1fr 1fr; justify-items:center; gap:6px; padding:0 10px 10px; border:3px solid #ff2f7a; border-radius:12px; background:#ffe27a; color:#2b2140; font-size:.84rem; line-height:1.35}
 .fxs-tour i{width:0; height:0; margin-top:-17px; border:13px solid transparent; border-top:0; border-bottom:17px solid #ff2f7a; animation:fxsUp .6s ease-in-out infinite alternate} .fxs-tour p{grid-column:1/-1; margin:0} .fxs-tour .btn{grid-column:1/-1}
 @keyframes fxsUp{to{transform:translateY(-4px)}}
@@ -27,5 +29,5 @@
 
 .ws.b3 .fxs-done .ws-client{margin-right:0; max-width:none} .ws.b3 .fxs-done .ws-bar{justify-content:center; margin:0}
 
-.ws.b3.fxs>.b3-zoom,.ws.fxs>.b3-swap{display:none} .ws.fxs .ws-client{margin-right:0}
+.ws.b3.fxs>.b3-zoom,.ws.fxs>.b3-swap{display:none} .ws.fxs .ws-client,.ws.b3.fxs .ws-client{margin-right:0}
 .fxs-learn{width:100%; padding:9px 12px; text-align:left; border:2px dashed var(--line); border-radius:10px; background:var(--paper-2)} .fxs-learn ul{margin:5px 0 0; padding:0; list-style:none; display:grid; gap:5px; line-height:1.35; font-size:.92rem} .fxs-learn li{padding-left:24px; position:relative} .fxs-learn li::before{content:"✔"; position:absolute; left:3px; font-weight:900; color:var(--ok)}

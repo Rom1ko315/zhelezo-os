@@ -1,10 +1,10 @@
 // Ося: то, что проверяется без браузера. Сцены и мышь — живым прогоном (tools/smoke.mjs)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
 const dir = fileURLToPath(new URL('../../zhelezo-os/static/', import.meta.url)), read = f => fs.readFileSync(dir + f, 'utf8'), load = f => import('data:text/javascript,' + encodeURIComponent(read('js/wow/' + f).replace(/^import .*$/gm, '')));
-const body = read('js/wow/osya-body.js'), OWN = ['osya', 'osya-body', 'osya-art', 'osya-rig', 'osya-poses', 'osya-lines', 'osya-mood', 'osya-winter'].map(f => `js/wow/${f}.js`), wx = read('js/wow/osya-wx.js');
+const body = read('js/wow/osya-body.js'), OWN = ['osya', 'osya-body', 'osya-art', 'osya-rig', 'osya-poses', 'osya-lines', 'osya-mood', 'osya-winter'].map(f => `js/wow/${f}.js`), wx = read('js/wow/osya-wx.js'), aside = read('js/wow/osya-aside.js');
 
 test('каждая реплика, которую она просит, написана, и ни одна не лежит зря', async () => {
-  const { LINES } = await load('osya-lines.js'); Object.assign(LINES, new Function('LINES', wx.match(/Object\.assign\(LINES, \{[\s\S]*?\n\}\);/)[0])(LINES)); const code = body + wx, used = new Set([...code.matchAll(/say\(([^;]*?)\)/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1])));
+  const { LINES } = await load('osya-lines.js'); Object.assign(LINES, ...[wx, aside].map(t => new Function('LINES', t.match(/Object\.assign\(LINES, \{[\s\S]*?\n\}\);/)[0])(LINES))); const code = body + wx + aside, used = new Set([...code.matchAll(/\b(?:say|word)\(([^;]*?)\)/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1])));
   for (const k of ['storm', 'kick']) used.add(k);
   for (const k of Object.keys(LINES)) { assert.ok(used.has(k) || code.includes(`'${k}'`), `реплика «${k}» нигде не звучит`); assert.ok(LINES[k].length && LINES[k].every(x => x.length <= 70), `${k}: длинновато для пузыря`); }
   for (const k of used) if (/^[a-z]+$/.test(k) && !['many', 'free'].includes(k)) assert.ok(LINES[k], `просит реплику «${k}», а её нет`);
@@ -45,6 +45,10 @@ test('лёгкость: вся она с рисунком — до 36 КБ в gz
 test('погодный реквизит лежит отдельно, скачивается только в непогоду и своих часов не заводит', () => {
   const kb = zlib.gzipSync(wx, { level: 9 }).length / 1024; console.log(`  погода: ${kb.toFixed(1)} КБ gzip`); assert.ok(kb <= 6, `${kb.toFixed(1)} КБ`);
   assert.ok(!/setTimeout|setInterval|requestAnimationFrame|<image|url\(/.test(wx)); assert.ok(!/^import .*osya-wx/m.test(body)); assert.match(body, /import\('\.\/osya-wx\.js'\)/);
+});
+test('как уступать место заказу — отдельный файл: вместе с Верстаком, без своих часов', () => {
+  const kb = zlib.gzipSync(aside, { level: 9 }).length / 1024; console.log(`  заказ: ${kb.toFixed(1)} КБ gzip`); assert.ok(kb <= 6, `${kb.toFixed(1)} КБ`);
+  assert.ok(!/setTimeout|setInterval|requestAnimationFrame/.test(aside)); const os = read('js/wow/osya.js'); assert.ok(!/osya-aside/.test(body.replace(/\/\/.*$/gm, '')) && !/^import .*osya-aside/m.test(os)); assert.match(os, /'workshop'[\s\S]{0,120}import\('\.\/osya-aside\.js'\)/);
 });
 test('наряд по погоде: дождь — зонтик, близкий удар — коробка, метель — плед и сугроб', async () => {
   const { coverFor: c, tooClose: t, isDen } = await import('data:text/javascript,' + encodeURIComponent('const INK = 0, LINES = {};' + wx.replace(/^import .*$/gm, '')));

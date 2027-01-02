@@ -216,7 +216,7 @@ const BOARDS = { garland: 'Плата гирлянды', console: 'Плата п
 let lots = null;                                                   // каталог аукциона нужен только карточке: приходит вместе с ней
 const needLots = () => (lots ? null : import('../../web/auction/catalog.js').then(m => { lots = m.ITEMS; }, e => console.warn('qr: нет каталога аукциона', e)));
 let laptops = null;                                                // и заказы ноутбуков: нет одного из списков — останутся имена из сейва
-const needLaptops = () => (laptops ? null : Promise.all([import('./fix-list.js').then(m => [...m.CASES, ...m.LESSONS]), import('./fix-xray-list.js').then(m => m.PATIENTS), import('./uchpc-core.js').then(m => [m.UCHPC])].map(p => p.catch(() => []))).then(all => { laptops = all.flat(); }));
+const needLaptops = () => (laptops ? null : Promise.all([import('./fix-list.js').then(m => [...m.CASES, ...m.LESSONS]), import('./fix-xray-list.js').then(m => m.PATIENTS), import('./fix-prog-list.js').then(m => m.PROGS), import('./uchpc-core.js').then(m => [m.UCHPC])].map(p => p.catch(() => []))).then(all => { laptops = all.flat(); }));
 const titled = (list, f = 'title') => id => list.find(x => x.id === id)?.[f] || id;
 const TILL = [['Ремонты', { repairs: id => ORDERS[id] || id, repairs2: titled(ORDERS2), seasonal: titled(ORDERS3), builds: titled(BUILDS), fixes: id => titled(laptops || [])(id), scopeBench: id => BOARDS[id] || id }], ['Покупки', { shop: titled(ITEMS, 'name') }], ['Гараж', { auctionWon: id => titled(lots || [], 'name')(id) }]];
 const till = part => TILL.map(([label, keys]) => [label, Object.entries(keys).flatMap(([k, name]) => (part[k] || []).map(name))]).filter(([, v]) => v.length).map(([label, v]) => `${label}: ${few(v)}`);

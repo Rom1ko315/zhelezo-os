@@ -25,12 +25,36 @@ const first = (s, list) => (list || []).find(x => meets(s, x.when));
 const SAY = {
   ohm: 'Стоп. Омы и прозвонка — только без питания, иначе прибор соврёт или сгорит.',
   cold: 'Стоп. Под питанием не паяют и чип не читают. Сначала сними питание.',
+  hands: 'Стоп. Под питанием этого руками не делают. Сначала сними питание.',
   wet: 'Стоп! Плата мокрая или грязная. Включишь — дорожки сгорят под налётом. Сначала мойка и сушка.',
   lab: 'Стоп. Лабораторный блок подают на плату без своего питания: сними блок и батарею.',
   cc: 'Стоп. В линии CC напряжение с лабораторного блока не подают никогда: за ними сразу нежные микросхемы.',
   cpu: 'Стоп. В питания процессора, чипсета и памяти с лабораторного блока не подают никогда.',
   labno: 'Сюда лабораторный блок не подают: рабочее напряжение этой точки неизвестно. Только туда, где его знаешь, и ниже рабочего.',
 };
+
+// Прибор приложили не туда: ответ свой у каждого и с намёком, что этому прибору интересно. О самой детали — ни слова: что с ней, игра не знает.
+// Подряд одно и то же не звучит: фразу выбирает место. {at} — куда этим прибором тыкают здесь; нет такого места — фраза обходится без него
+const DRY = {
+  V: ['Вольтам тут сказать нечего. Меряй точки, куда приходит питание.', 'Тут мерить нечего. Вольты ищут на входе и на шинах.'],
+  R: ['Омы тут ни о чём не скажут. Ими ищут замыкание: на шинах и у разъёмов.', 'Тут омы не помогут. Их спрашивают там, где ждут замыкание.'],
+  D: ['Диоду тут нечего проверять. Ему подавай ножки чипов и контакты разъёмов.', 'Режим «Диод» тут лишний. Им проверяют линии, что идут к чипу.'],
+  B: ['Прозванивать тут нечего. Прозвонка ищет, что с чем соединено.', 'Тут не пищит и не должно. Прозванивают контакты, провода и площадки.'],
+  eye: ['«Сова» посмотрела. Ничего нового. Ей интересны следы, надписи и разъёмы.', 'Вблизи то же самое, только крупнее. Веди «Сову» туда, где подозрительно.'],
+  hand: ['Потрогали. Ничего не изменилось. Палец хорош для кнопок, разъёмов и экранов.', 'Тут нажимать нечего. Ищи, что нажимается, вставляется или листается.'],
+  iron: ['Греть тут нечего. Паяльник ждёт, пока замер назовёт виноватого.', 'Просто так не греют. Сначала узнай, что менять.'],
+  tweez: ['«Двум рукам» тут нечего взять. Ими снимают мелочь: конденсаторы и резисторы.'],
+  stick: ['Палочкой тут прижимать нечего. Она для разъёмов и шлейфов.'],
+  usb: ['«Свисток» сюда не воткнуть. Ему нужен разъём Type-C{at}.'],
+  la: ['«Восемь ушей» тут ничего не слышат. Их цепляют на провода и ножки{at}.'],
+  prog: ['«Гекконыч» это не читает. Ему нужен чип с прошивкой{at}.'],
+};
+// Имя места называем только там, где тайны в нём нет: какой чип читать и куда воткнуть «Свисток». Про паяльник промолчим, это уже ответ
+function dry(c, s, tool, at) {
+  const list = DRY[tool] || DRY.hand, i = Math.max(0, c.spots.findIndex(x => x.id === at)), fits = x => meets(s, x.show) && (tool !== 'prog' || x.kind === 'chip') && (c.reads.some(r => r.tool === tool && r.at === x.id) || c.acts.some(a => a.tool === tool && a.at === x.id && meets(s, a.show)));
+  const to = ['usb', 'la', 'prog'].includes(tool) ? [...new Set(c.spots.filter(fits).map(x => `«${x.label || x.name}»`))] : [];
+  return list[i % list.length].replace('{at}', to.length && to.length < 3 ? ': ' + to.join(', ') : '');
+}
 
 // ------------------------------------------------------------------ ходы
 // Прибор приложили к месту. → { s, r: { kind: 'read' | 'act' | 'early' | 'stop' | 'none', text?, say, id?, play? } }
@@ -47,13 +71,13 @@ export function use(c, s, tool, at) {
   if (a) return act(c, s, a.id);
   const r = c.reads.find(x => x.tool === tool && x.at === at && meets(s, x.when));
   if (r) return { s: step(mix(s, r.set), { t: 'read', tool, at, text: r.text || '' }), r: { kind: 'read', text: r.text || '', say: r.say || '' } };
-  return { s, r: tool === 'V' && !live(s) ? { kind: 'none', text: '0 В', say: 'Ноль: питания на плате нет.' } : { kind: 'none', say: 'Здесь этим прибором ничего не узнать.' } };
+  return { s, r: tool === 'V' && !live(s) ? { kind: 'none', text: '0 В', say: 'Ноль: питания на плате нет.' } : { kind: 'none', say: dry(c, s, tool, at) } };
 }
 // Действие: кнопкой или прибором. ok: false — мини-игра не удалась (act.play), тогда отвечает act.miss
 export function act(c, s, id, ok = true) {
   const a = c.acts.find(x => x.id === id);
   if (!a || !meets(s, a.show)) return { s, r: { kind: 'none', say: '' } };
-  if (live(s) && (a.cold || COLD.has(a.tool))) return stop(c, s, SAY.cold);
+  if (live(s) && (a.cold || COLD.has(a.tool))) return stop(c, s, COLD.has(a.tool) ? SAY.cold : SAY.hands);      // запрет один, слова разные: пальцем не паяют
   if (a.tool === 'lab' && live(s)) return stop(c, s, SAY.lab);
   if (has(s, 'wet') && (a.set || []).some(f => LIVE.includes(f))) return stop(c, s, SAY.wet);
   if (!meets(s, a.need)) { const e = first(s, a.early) || { say: 'Рано. Сначала выясни, зачем это делать.' }; return { s: e.set ? mix(s, e.set) : s, r: { kind: 'early', id, say: e.say } }; }
@@ -102,6 +126,45 @@ export const show = s => ({ ...s, shown: s.shown + 1 });
 export const fee = (c, s, base) => Math.max(1, Math.round(base * (c.end === 'fixed' ? 1 : 0.5) * (s.shown || c.teach ? 1 : 1.25)));
 // «твой ход» и «как было»: строки карточки, подходящие этому прохождению
 export const compare = (c, s) => (c.real?.both || []).filter(x => meets(s, x.when)).map(x => ({ you: x.you, was: x.was }));
+
+// ------------------------------------------------------------------ руки: правила мини-игр (act.play). Рисуют их fix-view.js и fix-play.js
+// Цвет провода — только краска: правила его не видят, верна пара или нет, решают id
+export const PLAYS = ['hold', 'keys', 'match', 'twist', 'trim'], TINTS = ['red', 'black', 'yellow', 'blue', 'white', 'green', 'brown', 'grey'], CUTS = ['head', 'tail', 'none'];
+// Соединить a и b. got — номера уже готовых пар. В match a слева, b справа; свивать можно в любом порядке. → { ok, old: так уже соединено, got, done }
+export function link(p, got, a, b) {
+  const i = p.pairs.findIndex(([x, y]) => (x === a && y === b) || (p.kind === 'twist' && x === b && y === a)), old = got.includes(i), now = i < 0 || old ? got : [...got, i];
+  return { ok: i >= 0, old, got: now, done: now.length === p.pairs.length };
+}
+// Сколько соединений этому концу ещё не хватает. side: 0 — левая сторона, 1 — правая; у пучка сторон нет
+export const rest = (p, got, id, side) => p.pairs.filter((x, i) => !got.includes(i) && (p.kind === 'twist' ? x.includes(id) : x[side] === id)).length;
+// Отрезать лишнее: head с начала, tail с конца, none не резать. left — сколько байтов осталось. Размер сойдётся и без начала, но файл тогда уже не тот
+export const cut = (p, from) => { const left = from === 'none' ? p.file : p.chip; return { ok: from === 'tail' && left === p.chip, left }; };
+// Что не так с данными мини-игры: пустой список — играть можно, и решение ровно одно. Для теста случаев
+export function flaws(p) {
+  const bad = [], list = (items, what) => {
+    if (!Array.isArray(items) || !items.length) return bad.push(`${what}: пусто`);
+    if (new Set(items.map(x => x.id)).size !== items.length) bad.push(`${what}: id повторяются`);
+    if (new Set(items.map(x => x.name)).size !== items.length) bad.push(`${what}: имена повторяются, без цвета их не различить`);
+    for (const x of items) { if (!x.id || !x.name) bad.push(`${what}: нет id или имени`); if (x.tint && !TINTS.includes(x.tint)) bad.push(`${what}: нет цвета ${x.tint}`); }
+  };
+  if (!PLAYS.includes(p?.kind)) return ['нет такой игры: ' + p?.kind];
+  if (p.kind === 'keys') return p.pairs?.length ? [] : ['нет клавиш'];
+  if (p.kind === 'hold') return [];
+  if (!p.label) bad.push('нет label');
+  if (p.kind === 'trim') { if (![p.chip, p.file].every(n => Number.isSafeInteger(n) && n > 0)) bad.push('chip и file — целые числа байтов'); else if (p.chip >= p.file) bad.push('отрезать нечего: chip не меньше file'); return bad; }
+  const two = p.kind === 'twist', A = two ? p.wires : p.left, B = two ? p.wires : p.right;
+  list(A, two ? 'wires' : 'left'); if (!two) list(B, 'right');
+  if (!Array.isArray(p.pairs) || !p.pairs.length) return [...bad, 'нет ни одной пары'];
+  const key = ([a, b]) => JSON.stringify(two ? [a, b].sort() : [a, b]), uses = (id, side) => p.pairs.filter(x => (two ? x.includes(id) : x[side] === id)).length;
+  if (new Set(p.pairs.map(key)).size !== p.pairs.length) bad.push('пара записана дважды');
+  for (const [a, b] of p.pairs) {
+    if (!A?.some(x => x.id === a) || !B?.some(x => x.id === b)) bad.push(`пары ${a} — ${b} нет среди концов`);
+    if (two ? a === b || uses(a) > 1 || uses(b) > 1 : uses(a, 0) > 1 && uses(b, 1) > 1) bad.push(`${a} — ${b}: решение не одно`);
+  }
+  // лишний провод в пучке — честная ловушка, пустой контакт справа тоже. А провод слева, которому некуда идти, только запутает
+  if (!two) for (const x of A || []) if (!uses(x.id, 0)) bad.push(`${x.id}: идти некуда`);
+  return bad;
+}
 
 // ------------------------------------------------------------------ все ходы, какие сейчас можно сделать: для проверок и клавиатуры
 export function moves(c, s) {

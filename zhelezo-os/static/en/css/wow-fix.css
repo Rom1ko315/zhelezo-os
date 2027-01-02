@@ -11,13 +11,13 @@
 
 @media (max-width:700px){
   .ws.fxs>.ws-bench:has(.fix)>.ws-say{position:static; min-height:0; order:2} .ws.fxs>.ws-bench:has(.fix){scroll-padding:10px 0 14px}
-  body:has(.ws.fxs .fix) #toasts{top:calc(3px + env(safe-area-inset-top)); gap:4px} body:has(.ws.fxs .fix) .toast{padding:2px 10px; gap:8px; border-width:2px; box-shadow:2px 2px 0 var(--shadow); font-size:.8rem; line-height:1.25}
+  body:has(.ws.fxs .fix) #toasts{top:calc(3px + env(safe-area-inset-top)); bottom:auto; gap:4px} body:has(.ws.fxs .fix) .toast{padding:2px 10px; gap:8px; border-width:2px; box-shadow:2px 2px 0 var(--shadow); font-size:.8rem; line-height:1.25}
   body:has(.ws.fxs .fix) .toast .ti{font-size:1.1rem} body:has(.ws.fxs .fix) .toast small{display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden}
 }
 
 
-.fix-tag{position:absolute; left:0; top:0; z-index:5; display:grid; gap:1px; width:max-content; max-width:min(260px,70%); padding:6px 10px; font-size:.84rem; line-height:1.3; text-align:left; background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:10px; box-shadow:3px 3px 0 var(--shadow); cursor:pointer; animation:fixTag .14s ease-out}
-.fix-tag.wide{max-width:none} @keyframes fixTag{from{transform:scale(.85)}} .calm .fix-tag{animation:none}
+.fix-tag{position:absolute; left:0; top:0; z-index:5; display:grid; gap:1px; width:max-content; max-width:min(260px,70%); padding:6px 10px; font-size:.84rem; line-height:1.3; text-align:left; background:var(--paper); color:var(--text); border:3px solid var(--line); border-radius:10px; box-shadow:3px 3px 0 var(--shadow); pointer-events:none; animation:fixTag .14s ease-out}
+.fix-tag.wide{max-width:none} .fix-tag.thin{max-width:min(224px,64%); font-size:.8rem} @keyframes fixTag{from{transform:scale(.85)}} .calm .fix-tag{animation:none}
 .fix-tag b{font:700 1.3rem/1.15 var(--mono)} .fix-tag b.long{font-size:.95rem} .fix-tag small{font-size:.74rem; line-height:1.3; opacity:.85} .fix-tag span{overflow-wrap:break-word}
 .fix-tag:is(.is-act,.is-power){background:var(--mint); color:var(--on-accent)} .fix-tag.is-early{background:var(--lemon); color:var(--on-accent)} .fix-tag.is-none{background:var(--ghost); color:var(--on-accent)} .fix-tag.is-stop{background:#c92a4b; color:#fff} .fix-tag.is-stop b{font-size:1.05rem; font-family:var(--font); font-weight:800}
 .fix-tag.is-early{grid-template-columns:auto minmax(0,1fr); gap:0 8px; align-items:center}
@@ -58,7 +58,7 @@
 @keyframes fxHot{to{stroke-width:2.8}}
 .fx-touch{pointer-events:none} .fx-emoji{font-size:6.5px} .fx-here{font-size:9px; animation:fxNudge .6s ease-in-out infinite alternate} @keyframes fxNudge{to{transform:translateY(1.2px)}}
 .fx-poke{animation:fxPoke .16s ease-out} @keyframes fxPoke{from{transform:translate(3px,-3px)}} .fx-poke.away{animation:fxAway .12s ease-in forwards} @keyframes fxAway{to{transform:translate(9px,-9px); opacity:0}}
-.fx-tip{fill:#e4def3; stroke-width:.5} .fx-red{fill:#ff6b8b} .fx-black{fill:#43386b} .fx-blue{fill:#9fd8ff} .fx-green{fill:#b8f0d8} .fx-orange{fill:#ffb27a} .fx-wood{fill:#f0cf9a} .fx-lead{fill:none; stroke:var(--ink); stroke-width:1.3} .fx-lens{fill:none; stroke:#fff3a8; stroke-width:1.2} .fx-puff{fill:none; stroke:#fff; stroke-width:.7; opacity:.9}
+.fx-tip{fill:#e4def3; stroke-width:.5} .fx-red{fill:#ff6b8b} .fx-black{fill:#43386b} .fx-blue{fill:#9fd8ff} .fx-green{fill:#b8f0d8} .fx-orange{fill:#ffb27a} .fx-wood{fill:#f0cf9a} .fx-lead{fill:none; stroke:var(--ink); stroke-width:1.3} .fx-lens{fill:none; stroke:#fff3a8; stroke-width:1.2} .fx-tap{fill:none; stroke:#fff3a8; stroke-width:1; stroke-dasharray:2.4 1.6} .fx-tap2{fill:#fff3a8; stroke:var(--ink); stroke-width:.5} .fx-puff{fill:none; stroke:#fff; stroke-width:.7; opacity:.9}
 
 .fix-badge{position:absolute; right:8px; bottom:8px; padding:2px 8px; border:2px solid var(--ink); border-radius:8px; background:#fff3a8; color:#2b2140; font-size:.74rem; font-weight:800; pointer-events:none} .fix-badge.wet{background:#9fd8ff}
 .fix-tip{display:grid; align-content:center; min-height:3.3em; padding:4px 10px; border:2px solid var(--line); border-radius:9px; background:var(--paper); font-size:.84rem; line-height:1.35} .fix-tip span{color:var(--muted)}
@@ -98,6 +98,37 @@
 .fix-keys{display:grid; gap:6px} .fix-keyrow{display:flex; gap:6px; align-items:center; padding:3px 6px; border-radius:9px} .fix-keyrow.hit{background:rgba(63,191,127,.25)} .fix-keyrow.miss{background:rgba(255,107,139,.22)} .fix-keyrow output{margin-left:auto; min-width:2.6em; text-align:right; font:700 1rem var(--mono)}
 .fix-keyrow kbd,.fix-pick{min-width:34px; height:34px; display:grid; place-items:center; padding:0 6px; border:2px solid var(--line); border-radius:8px; font:700 .95rem var(--mono)} .fix-keyrow kbd{background:var(--grape); color:var(--on-accent); box-shadow:0 3px 0 var(--shadow)} .fix-pick{background:var(--field); color:var(--text); cursor:pointer} .fix-pick.on{background:var(--lemon); color:var(--on-accent)} .fix-pick:disabled{cursor:default; opacity:.55} .fix-pick.on:disabled{opacity:1}
 
+
+.fix-box.fp{max-width:560px; gap:7px} .gaming .fix-play:has(.fp){display:grid; grid-template-columns:minmax(0,1fr); padding:8px} .fp p{margin:0}
+.fp-head{display:block; line-height:1.3} .fp-count{float:right; margin:0 0 3px 10px} .fp-count{padding:1px 9px; border:2px solid var(--line); border-radius:8px; background:var(--mint); color:var(--on-accent); font-size:.78rem; font-weight:800; white-space:nowrap}
+.fp-now{min-height:2.7em; display:flex; align-items:center; font-size:.9rem; line-height:1.35; font-weight:700; color:var(--text); overflow-wrap:anywhere}
+.fp-field{position:relative; border:2px solid var(--ink); border-radius:10px; overflow:hidden; background-color:#b8f0d8; background-image:linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(0deg,rgba(255,255,255,.4) 1px,transparent 1px); background-size:16px 16px; color:#2b2140}
+.fp-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:hidden} .fp-svg *{fill:none; stroke-linecap:round; stroke-linejoin:round}
+.fp-w0{stroke:#2b2140; stroke-width:12} .fp-w0.glow{stroke:#2b2140; stroke-width:12; paint-order:stroke; filter:drop-shadow(0 0 2px #fffbe0) drop-shadow(0 0 3px #fff3a8)} .fp-w1{stroke-width:7.5} .fp-w2{stroke:#fff; stroke-width:1.8; opacity:.55; transform:translateY(-1.8px)} .fp-svg .flat,.fp-svg .flat~*{stroke-linecap:butt}
+.fp-svg .fp-plug{fill:#fffaf5; stroke:#2b2140; stroke-width:2.4} .fp-rib{stroke:#2b2140; stroke-width:1.8; opacity:.6} .fp-pin{stroke:#b98a1e; stroke-width:3}
+.fp button{touch-action:manipulation} .fix .fp+.fix-later{min-height:44px; min-width:110px}
+.fp-match .fp-field{display:grid; grid-template-columns:minmax(0,1fr) minmax(66px,.62fr) minmax(0,1fr); padding:6px 0} .fp-col{display:flex; flex-direction:column; gap:6px; min-width:0} .fp-col .fp-end{margin-block:auto} .fp-col.c1{grid-column:3} .fp-col small{padding:0 8px; font-size:.7rem; font-weight:800; opacity:.75} .c1 small{text-align:right}
+.fp-end,.fp-wire>span{border:2px solid #2b2140; background:#fffaf5; color:#2b2140; font:700 .84rem/1.2 var(--font)}
+.fp-end{position:relative; min-height:44px; padding:4px 10px; text-align:left; cursor:pointer; overflow-wrap:break-word} .c0 .fp-end{margin-left:-2px; border-radius:0 9px 9px 0; touch-action:none; -webkit-user-select:none; user-select:none} .c0 .fp-end{padding-right:14px}
+.c1 .fp-end{margin-right:-2px; padding-left:20px; border-radius:9px 0 0 9px; background:linear-gradient(90deg,#43386b 11px,#2b2140 11px 13px,#fffaf5 13px)} .c1 .dye{background:linear-gradient(90deg,#43386b 11px,#2b2140 11px 13px,var(--dye) 13px 17px,#2b2140 17px 18px,#fffaf5 18px); padding-left:24px}
+.fp-end.on,.fp-wire.on>span{background:#fff3a8; box-shadow:0 0 0 3px #ff2f7a} .c1 .fp-end.on{background:linear-gradient(90deg,#43386b 11px,#2b2140 11px 13px,#fff3a8 13px)} .held .c1 [data-free]:hover,.want .c0 [data-free]:hover,.fp-end.aim{box-shadow:0 0 0 3px #ff2f7a}
+.fp-end.ok>span::after,.fp-wire.ok>span::after{content:"\a0✓"; color:#137a47; font-weight:800} .fp-end.ok{cursor:default}
+.fp :is(.fp-end,.fp-wire):focus-visible{outline:3px solid #6a3fd0; outline-offset:-5px}
+.fp-twist .fp-field{display:flex; flex-direction:column; padding:5px 0} .fp-wire{display:flex; align-items:center; width:100%; min-height:44px; padding:3px 0; border:0; background:none; cursor:pointer; text-align:left} .fp-wire>span{max-width:46%; min-height:32px; display:flex; align-items:center; margin-left:-2px; padding:3px 12px 3px 10px; border-radius:0 9px 9px 0; overflow-wrap:break-word} .fp-wire:not(.ok):hover{background:rgba(255,255,255,.45)}
+.fp-trimbox{display:grid; gap:9px} .fp-nums{display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin:0} .fp-nums>div{padding:3px 9px; border:2px solid #2b2140; border-radius:8px; background:#b9c9a3; color:#1c2a14} .fp-nums .odd{background:#ffb7d5; color:#2b2140} .fp-nums dt{font-size:.72rem} .fp-nums dd{margin:0; font:700 .88rem/1.25 var(--mono)} .done .fp-nums .odd{background:#b8f0d8}
+.fp-trim .fp-field{height:122px; --w:66%; --e:19%}
+.fp-chip{position:absolute; left:4%; top:16px; width:var(--w); height:90px; border:3px solid #2b2140; border-radius:7px; background:#43386b; color:#fffaf5} .fp-chip::before,.fp-chip::after{content:""; position:absolute; left:6%; right:6%; height:11px; background:repeating-linear-gradient(90deg,#e4def3 0 9px,transparent 9px 20px)} .fp-chip::before{top:-14px} .fp-chip::after{bottom:-14px} .fp-chip span{position:absolute; left:8px; bottom:0; font:700 .72rem/1.4 var(--mono)}
+.fp-tape{position:absolute; left:4%; top:36px; width:calc(var(--w) + var(--e)); height:38px; display:flex} .fp-tape i{display:grid; place-items:center; border:2.5px solid #2b2140; background:#fffaf5; font:700 .74rem/1 var(--mono); color:#2b2140; white-space:nowrap; transition:transform .35s ease-in,opacity .35s}
+.fp-tape .head,.fp-tape .tail{flex:0 0 calc(100%*19/85)} .fp-tape .head{border-radius:6px 0 0 6px; border-right-style:dashed} .fp-tape .mid{flex:1; border-width:2.5px 0; background:repeating-linear-gradient(90deg,#fffaf5 0 15px,#d9ecff 15px 30px)} .fp-tape .tail{border-radius:0 6px 6px 0; border-left-style:dashed; background:repeating-linear-gradient(45deg,#ffb7d5 0 7px,#ffd9e8 7px 14px)}
+.fp-cut{position:absolute; top:77px; font:400 1.35rem/1 var(--font); font-style:normal; opacity:.8; transform:translateX(-50%) rotate(-90deg); transition:transform .15s,opacity .15s} .fp-cut.head{left:23%} .fp-cut.tail{left:71%; color:#2b2140; text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff} .fp-cut.head{color:#fffaf5} [data-look=head] .fp-cut.head,[data-look=tail] .fp-cut.tail{opacity:1; transform:translateX(-50%) rotate(-90deg) scale(1.5)}
+[data-cut=head] .head{transform:translate(-10%,70px) rotate(-14deg); opacity:0} [data-cut=head] .fp-tape .mid{transform:translateX(-40.4%)} [data-cut=head] .fp-tape .tail{transform:translateX(-100%)} [data-cut=tail] .fp-tape .tail{transform:translate(30%,70px) rotate(16deg); opacity:0} [data-cut=none] .fp-tape{animation:fpBump .45s linear} @keyframes fpBump{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(5px)}}
+.fp-field:is([data-cut=head],[data-cut=tail]) .fp-cut.fp-cut{opacity:0} .done .fp-chip{background:#2f8a64} .done .fp-tape .mid{border-right-width:2.5px} .calm .fp *{transition:none!important; animation:none!important}
+.fp-picks{display:grid; grid-template-columns:repeat(3,1fr); gap:7px} .fix .fp .fp-pick{width:auto; height:auto; min-width:0; min-height:46px; display:block; padding:6px 4px; border-width:3px; font:700 .88rem/1.2 var(--font); white-space:normal; background:var(--lemon); color:var(--on-accent)} .fix .fp .fp-pick.no{background:var(--ghost)} .fix .fp .fp-pick.no::after{content:" ✗"} .fix .fp .fp-pick.ok{background:var(--mint)}
+
+@media not all and (any-pointer:coarse){ .fp-end,.fp-wire{min-height:36px} .fp-end{padding-block:2px} .fp-wire{padding:1px 0} .fp-col{gap:3px} .fp-match .fp-field,.fp-twist .fp-field{padding:3px 0} .fix-box.fp{gap:5px; padding:8px 11px} .gaming .fix-play:has(.fp){gap:6px; padding:6px} .fp-now{min-height:2.5em; font-size:.86rem} .fix .fp+.fix-later{min-height:34px} }
+.fix-tag.is-early small{grid-column:2}
+@container (max-width:560px){ .gaming .fix-play:has(.fp){padding:4px} .fix-box.fp{padding:7px; box-shadow:none} .fp-end,.fp-wire>span{font-size:.79rem} .fp-nums{grid-template-columns:1fr 1fr} .fp-nums .odd{grid-column:1/-1; display:flex; justify-content:space-between; align-items:center} .fp-match .fp-field{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr)} .c0 .fp-end{padding:4px 12px 4px 7px} .c1 .fp-end{padding-right:6px} .fix .fp .fp-pick{font-size:.8rem} }
+
 @container (max-width:560px){
   
   .fix-in{display:flex; flex-direction:column; align-items:stretch; gap:8px} .fix-main,.fix-side{display:contents} .fix-chan{order:-9} .fix-top{order:-8} .fix-tabs{flex:1 1 100%} .fix-plate{order:-7} .fix-tip{order:-6} .fix-dev{order:-5} .fix-tools{order:-4}
@@ -107,7 +138,7 @@
   .fix-tools{gap:5px} .fix .ws-tool{flex:0 1 auto}
   .fix-dev{padding:7px} .fix-modes{display:flex} .fix-mode{flex:1; padding:4px 2px} .fix-dev small{min-height:0} .fix-modes:not([hidden])~small{display:none}
 }
-@media (pointer:coarse){ .fix :is(.ws-tool,.fix-tab,.fix-pow,.fix-mode,.fix-later,.btn){min-height:38px} .fix-pick,.fix-keyrow kbd{min-width:38px; height:38px} }
+@media (pointer:coarse){ .fix :is(.ws-tool,.fix-tab,.fix-pow,.fix-mode,.fix-later,.btn){min-height:40px} .fix-pick,.fix-keyrow kbd{min-width:38px; height:40px} }
 @media (max-width:420px){ .fix-pick{min-width:36px; padding:0 3px} .fix-keyrow{gap:4px; padding:3px 2px} .fix-keyrow output{min-width:2.2em; font-size:.9rem} }
 
 

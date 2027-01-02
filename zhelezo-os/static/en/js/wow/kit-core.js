@@ -10,7 +10,7 @@ export function parseHash(hash) {
   try { return { type: m[1], payload: decodeURIComponent(m[2]) }; } catch { return null; }
 }
 
-const PARCELS = { track: 'Someone sent you a tape.', cart: 'Someone sent you a cartridge.', page: 'Someone sent you a homepage.', disk: 'Someone sent you a floppy.', save: 'Someone sent you a world on a floppy.', fix: 'A repair from a real log is waiting for you.' };
+const PARCELS = { track: 'Someone sent you a tape.', cart: 'Someone sent you a cartridge.', page: 'Someone sent you a homepage.', disk: 'Someone sent you a floppy.', save: 'Someone sent you a world on a floppy.', fix: 'A job is waiting for you at the Bench.' };
 export function parcelText(hash) {
   const got = parseHash(hash);
   return got && Object.hasOwn(PARCELS, got.type) ? PARCELS[got.type] : null;

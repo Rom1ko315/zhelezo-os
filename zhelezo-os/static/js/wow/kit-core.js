@@ -10,7 +10,7 @@ export function parseHash(hash) {
   try { return { type: m[1], payload: decodeURIComponent(m[2]) }; } catch { return null; }
 }
 // Что прислали — строка для экрана включения (js/boot.js). Незнакомая или битая ссылка — null, экран обычный
-const PARCELS = { track: 'Тебе прислали кассету.', cart: 'Тебе прислали картридж.', page: 'Тебе прислали страничку.', disk: 'Тебе прислали дискету.', save: 'Тебе прислали мир на дискете.', fix: 'Тебя ждёт ремонт из настоящего журнала.' };
+const PARCELS = { track: 'Тебе прислали кассету.', cart: 'Тебе прислали картридж.', page: 'Тебе прислали страничку.', disk: 'Тебе прислали дискету.', save: 'Тебе прислали мир на дискете.', fix: 'Тебя ждёт заказ на Верстаке.' };
 export function parcelText(hash) {
   const got = parseHash(hash);
   return got && Object.hasOwn(PARCELS, got.type) ? PARCELS[got.type] : null;

@@ -11,6 +11,7 @@
 
 
 
+
 import { $, $$, h, bus, clamp, pick, reducedMotion } from './util.js';
 import { catHome, meow, purr } from './os12.js';
 import { openWindows } from './wm.js';
@@ -92,6 +93,12 @@ export function initDeskCat() {
   const HEAT = { stress: [1, 4, '.st-side select:disabled'], fur: [2, 3, '.fur-bar select:disabled'] };
   const heat = w => { const q = HEAT[w.app.id]; return q ? (w.body.querySelector(q[2]) ? q[1] : q[0]) : 0; };
   const closing = w => w.minimized || w.el.hidden || w.el.classList.contains('closing');
+  
+  function bench(d = area()) {
+    const w = openWindows().find(x => x.app.id === 'workshop' && !closing(x)); if (!w) return null;
+    const r = w.el.getBoundingClientRect(); return { win: w, l: r.left - d.left, t: r.top - d.top + 40, r: r.right - d.left, b: r.bottom - d.top, busy: !!w.body.querySelector('.ws.working') };
+  }
+  const onBench = ({ x, y, k = 1 }, b) => !!b && x + PX * k > b.l && x - PX * k < b.r && y > b.t && y - PY * k < b.b;
   function spotOn(w, d) {
     const r = w.el.getBoundingClientRect();
     
@@ -105,18 +112,21 @@ export function initDeskCat() {
     return !top || top === el || el.contains(top) || s.win.el.contains(top);
   }
   function seat() {
-    const d = area(), wins = openWindows().filter(w => !closing(w));
+    const d = area(), wins = openWindows().filter(w => !closing(w)), table = bench(d), free = s => s && (s.win === table?.win || !onBench(s, table));
     const hot = wins.map(w => [heat(w), w]).filter(([q]) => q).sort((a, b) => b[0] - a[0] || b[1].el.style.zIndex - a[1].el.style.zIndex);
-    for (const [, w] of hot) { const s = spotOn(w, d); if (s && bare(s, d)) return { ...s, warm: true }; }
+    for (const [, w] of hot) { const s = spotOn(w, d); if (free(s) && bare(s, d)) return { ...s, warm: true }; }
     const act = wins.find(w => w.el.classList.contains('active')), s = act && spotOn(act, d);
-    if (s) return s;
-    const bar = $('#taskbar').getBoundingClientRect();
-    return { x: clamp(d.width - 210, 4, d.width - 60) + PX, y: bar.top - d.top - 41 + PY, k: 1, at: 'bar', win: null };
+    if (free(s)) return s;
+    const bar = $('#taskbar').getBoundingClientRect(), y = bar.top - d.top - 41 + PY, x = clamp(d.width - 210, 4, d.width - 60) + PX;
+    
+    const spots = onBench({ x, y }, table) ? [table.r + PX + 8, table.l - PX - 8].filter(v => v >= PX + 4 && v <= d.width - PX) : [];
+    return { x: spots[0] ?? x, y, k: 1, at: 'bar', win: null };
   }
   function draw({ x, y, k = 1 }) {
     pos = { x, y, k };
     const key = `translate(${Math.round(x - PX * k)}px, ${Math.round(y - PY * k)}px) scale(${k})`;
     if (key !== shown) { shown = key; el.style.transform = key; }
+    el.style.zIndex = onBench(pos, bench()) ? 1 : '';         
   }
 
   
@@ -230,6 +240,7 @@ export function initDeskCat() {
     const d = area(), m = { x: mouse.x - d.left, y: mouse.y - d.top };
     
     if (document.elementFromPoint(mouse.x, mouse.y)?.tagName === 'IFRAME') return;
+    const table = bench(d); if (table?.busy && m.x > table.l && m.x < table.r && m.y > table.t - 40 && m.y < table.b) return;      
     const side = pos.x < m.x ? -1 : 1, near = clamp(m.x + side * 62, 34, d.width - 34);
     if (Math.abs(near - m.x) < 45) return;             
     swatAt = performance.now();

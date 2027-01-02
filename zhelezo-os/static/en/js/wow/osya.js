@@ -41,17 +41,22 @@ const host = {
   },
   ny: () => nySeason(),
   woke: () => { awakeTill = performance.now() + 600000; },
-  crowded: () => crowded(),             
+  
+  crowded() { const top = openWindows().filter(shown).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]; return !!top?.maximized; },
 };
-
-const crowded = () => { const top = openWindows().filter(shown).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]; return !!top?.maximized; };
+let aside = false;                     
+async function bench() {
+  if (aside || !openWindows().some(w => w.app.id === 'workshop')) return;
+  aside = true;
+  try { (await import('./osya-aside.js')).keepOff(host, () => osya); if (started) osya?.crowd(host.crowded()); } catch { aside = false; }
+}
 
 async function arrive() {
   if (osya || coming) return;
   coming = true;
   try {
     needCss('css/osya.css');
-    const { createOsya } = await import('./osya-body.js');
+    const { createOsya } = await import('./osya-body.js'); await bench();
     if (!wanted() || osya) return;
     osya = createOsya(host, { size: isNarrow() ? 0.75 : 0.85, quiet: !!settings.osyaMute });
     if (document.body.dataset.stage === 'desktop') begin();
@@ -76,7 +81,7 @@ for (const ev of ['snap', 'shop', 'seasonal', 'quest', 'os:desktop']) bus.on(ev,
 
 function begin() {
   if (!osya || started || document.hidden) return; started = true;      
-  const q = { look: sky }; bus.emit('sky:ask', q); sky = q.look; osya.weather?.(sky); dress(true); warm(true); osya.start(); osya.crowd(crowded()); tune(amphub.now());
+  const q = { look: sky }; bus.emit('sky:ask', q); sky = q.look; osya.weather?.(sky); dress(true); warm(true); osya.start(); osya.crowd(host.crowded()); tune(amphub.now());
 }
 function leave() { osya?.destroy(); osya = null; started = false; }
 
@@ -104,7 +109,7 @@ for (const ev of ['wm:open', 'wm:focus', 'wm:resize', 'wm:close', 'wm:minimize']
   if (!osya || !started) return;
   if (ev === 'wm:close') osya.closed(w.id);
   if (ev === 'wm:focus' && !w.minimized) osya.restored(w.id);
-  osya.crowd(crowded());               
+  bench(); osya.crowd(host.crowded());      
 });
 for (const ev of ['pointermove', 'pointerdown', 'keydown']) addEventListener(ev, () => { seenAt = performance.now(); }, { passive: true, capture: true });
 

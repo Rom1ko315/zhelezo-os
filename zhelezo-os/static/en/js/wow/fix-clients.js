@@ -28,11 +28,13 @@ export function clientOf(row, from = null, t = Date.now()) {
 
 
 
+
+
 export function lockOf(cases, row, done) {
   if (done.includes(row.id)) return null;
   if (row.after) return done.includes(row.after) ? null : { after: row.after };
-  const i = cases.filter(c => !c.after).indexOf(row), n = i < 3 ? 0 : Math.ceil((i - 2) / 2);
-  return done.length >= n ? null : { n };
+  const n = row.need || 0, count = new Set(done.filter(id => /^(?!uch|xself$)[a-z][a-z0-9]{1,5}$/.test(id))).size;
+  return count >= n ? null : { n, count };
 }
 
 export const quoteOf = (row, done, tale = '') => [row.after && !done.includes(row.after) ? row.fresh : row.quote, tale].filter(Boolean).join(' ');

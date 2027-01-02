@@ -15,6 +15,8 @@ const none = () => {};
 function compile(rel) {
   const names = [], pre = [];
   const src = source(rel)
+    .replace(/^import\s+\*\s+as\s+([\w$]+)\s+from\s+'([^']+)';.*$/gm, (_, name, from) => `const ${name} = require(${JSON.stringify(from)});`)
+    .replace(/^export\s+\{([^}]*)\};/gm, (_, what) => { names.push(...what.split(',').map(s => s.trim()).filter(Boolean)); return ''; })
     .replace(/^import\s+(?:\{([^}]*)\}\s+from\s+)?'([^']+)';.*$/gm, (_, what, from) => { const list = (what || '').split(',').map(s => s.trim()).filter(Boolean).map(s => s.split(/\s+as\s+/)); pre.push(`const $${pre.length} = require(${JSON.stringify(from)});`); return `const { ${list.map(([a, b]) => (b ? `${a}: ${b}` : a)).join(', ')} } = $${pre.length - 1};`; })
     .replace(/\bimport\(/g, 'later$(')
     .replace(/^export\s+(const|let|function|async function|class)\s+([\w$]+)/gm, (_, kind, name) => { names.push(name); return `${kind} ${name}`; })

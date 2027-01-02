@@ -26,13 +26,15 @@ export function clientOf(row, from = null, t = Date.now()) {
 }
 
 // ------------------------------------------------------------------ замки и слова доски
-// Первые три случая открыты всем, дальше по закрытому наряду на каждые два новых. Продолжение ждёт только своего начала.
-// Считается всё закрытое на этой полке, и приёмка тоже. → null (открыт) | { after: id } | { n: сколько надо закрыть }
+// need в строке списка — сколько нарядов надо закрыть до этого; нет — открыт всем. Число у вышедшего случая можно только уменьшать: иначе
+// после обновления он закроется у того, кому был открыт. Продолжение ждёт только своего начала.
+// Считаются закрытые имена из хранилища, приёмка и программы тоже. Списки тут не спрашиваем: не приехал один из них, и открытое заперлось бы снова.
+// Не в счёт уроки (uch…), свой ноутбук (xself), повторы и то, что на имя заказа не похоже. → null (открыт) | { after: id } | { n: сколько надо закрыть }
 export function lockOf(cases, row, done) {
   if (done.includes(row.id)) return null;
   if (row.after) return done.includes(row.after) ? null : { after: row.after };
-  const i = cases.filter(c => !c.after).indexOf(row), n = i < 3 ? 0 : Math.ceil((i - 2) / 2);
-  return done.length >= n ? null : { n };
+  const n = row.need || 0, count = new Set(done.filter(id => /^(?!uch|xself$)[a-z][a-z0-9]{1,5}$/.test(id))).size;
+  return count >= n ? null : { n, count };
 }
 // Слова клиента. Первую часть не закрывали — говорит так, чтобы было понятно без неё
 export const quoteOf = (row, done, tale = '') => [row.after && !done.includes(row.after) ? row.fresh : row.quote, tale].filter(Boolean).join(' ');

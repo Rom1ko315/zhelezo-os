@@ -1,0 +1,64 @@
+/* Программы на Верстаке, вторая пара: «ВаттВерни» (vt-, js/wow/fix-prog-vatt.js) и «Сытомер» (sy-, js/wow/fix-prog-sytom.js). Рамка — wow-prog.css */
+.pg :is(.vt-gauge,.vt-thing,.vt-step,.sy-dev):focus-visible{outline:3px solid var(--grape); outline-offset:2px}
+
+/* ------------------------------------------------------------ «ВаттВерни» */
+.vt{display:grid; grid-template-columns:minmax(0,1fr); gap:10px}
+.vt-top{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start}
+.vt-left,.vt-right{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; justify-items:center}
+.vt-gauge{position:relative; display:block; width:min(100%,310px); padding:0; background:none; border:0; border-radius:14px; cursor:pointer; touch-action:manipulation}
+.vt-dial{display:block; width:100%; height:auto}
+.vt-face{fill:#fffdf3; stroke:var(--line); stroke-width:4; stroke-linejoin:round}
+.vt-low,.vt-good{fill:none; stroke-width:15} .vt-low{stroke:#9fd8ff} .vt-good{stroke:#ffb48a}
+.vt-tick{fill:none; stroke:#2b2140; stroke-width:2} .vt-mark{fill:none; stroke:#e5304a; stroke-width:5; stroke-linecap:round}
+.vt-dial text{fill:#6b5f86; font:700 13px var(--font); text-anchor:middle; dominant-baseline:middle} .vt-dial text.big{fill:#c42a49; font-weight:900; font-size:16px}
+.vt-pin{transform-origin:150px 150px; transition:transform .75s cubic-bezier(.3,1.5,.5,1)} .vt-pin path{fill:#e5304a; stroke:#2b2140; stroke-width:2.5; stroke-linejoin:round} .vt-hub{fill:#2b2140}
+.vt:not(.warm):not(.run) .vt-gauge:hover .vt-pin path{fill:#ff6b8b}
+.vt-lcd{position:absolute; left:50%; bottom:3.5%; transform:translateX(-50%); min-width:5.4em; padding:0 8px; text-align:center; font:700 1.15rem/1.35 var(--mono); background:#b9c9a3; color:#1c2a14; border:2px solid #2b2140; border-radius:7px}
+.vt-tape{display:flex; gap:5px; margin:0; padding:5px 8px; list-style:none; background:#fffdf6; color:#2b2140; border:2px solid #2b2140; border-radius:3px; font:700 .84rem var(--mono)} .vt-tape li{min-width:4.3em; padding:1px 4px; text-align:center; border:1px dashed #b7aec6; border-radius:4px; color:#6b5f86} .vt-tape li.in{background:#d9edff; color:#2b2140; border-style:solid} .vt-tape.full li.in{background:#ffc9d3}
+.vt-lap{width:min(100%,330px)} .vt-lap .pg-lid{padding:7px 7px 9px} .vt-lap .pg-scr{position:relative; display:block; min-height:0; padding:0; overflow:hidden; background:#bfe6ff}
+.vt-castle{display:block; width:100%; height:auto; overflow:hidden} .vt-castle .hill{fill:#7fc4a6} .vt-castle :is(.a,.b,.c){stroke:#2b2140; stroke-width:2} .vt-castle .a{fill:#e6deea} .vt-castle .b{fill:#cdb8ff} .vt-castle .c{fill:#4a4358} .vt-castle .dash{stroke-dasharray:4 3; fill:#ece5ff} .vt-castle .flag{fill:#ff6b8b; stroke:#2b2140; stroke-width:2}
+.vt-castle .heap,.lost .vt-castle .up{display:none} .lost .vt-castle .heap{display:inline}
+.vt-drake{font-size:25px} .vt-fly{transform:translate(204px,4px); animation:vtFly 7s steps(6) infinite} .warm .vt-fly{animation:vtFly 3.4s ease-in-out infinite alternate}
+@keyframes vtFly{from{transform:translate(212px,6px)} 50%{transform:translate(110px,-8px)} to{transform:translate(10px,4px)}}
+.vt-temp,.vt-fps{position:absolute; top:5px; padding:1px 7px; border:2px solid #2b2140; border-radius:8px; background:#fffdf6; color:#2b2140; font-weight:800; font-size:.74rem} .vt-temp{left:5px; background:#d9edff} .vt-fps{right:5px} .warm .vt-temp{background:#ffd3b0} .warm .vt-fps{background:#b8f0d8}
+.vt-table{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; width:100%}
+.vt-thing{display:inline-flex; gap:5px; align-items:center; min-height:38px; padding:3px 7px; background:var(--paper-2); color:var(--text); border:2px solid var(--line); border-radius:10px; box-shadow:2px 2px 0 var(--shadow); font-size:.82rem; cursor:pointer; touch-action:manipulation} .vt-thing>span{padding:1px 3px; background:#fffdf6; border-radius:6px; font-size:1.15rem; line-height:1.1} .vt-thing>span.thin{font-size:.8rem} .vt-thing:hover{background:var(--lemon); color:var(--on-accent)} .vt-thing.on{background:var(--mint); color:var(--on-accent)}
+.vt-thing.thin{border-width:1px; box-shadow:none} .vt-thing.thin b{font-weight:500}
+.vt-steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px}
+.vt-step{position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 9px; align-items:center; min-height:72px; padding:7px 10px; text-align:left; background:var(--field); color:var(--text); border:3px solid var(--line); border-radius:12px; box-shadow:3px 3px 0 var(--shadow); cursor:pointer; touch-action:manipulation} .vt-step:hover{background:var(--paper-2)}
+.vt-step>i{position:absolute; left:-7px; top:-9px; display:grid; place-items:center; width:22px; height:22px; border:2px solid var(--line); border-radius:50%; background:var(--lemon); color:var(--on-accent); font:800 .74rem/1 var(--font)} .vt-who{grid-row:1/4; font-size:1.8rem; line-height:1} .vt-step b{font-size:.88rem; line-height:1.2; overflow-wrap:anywhere} .vt-step small{font-size:.73rem; line-height:1.2; color:var(--muted)} .vt-step em{justify-self:start; font-style:normal; font-weight:700; font-size:.73rem; line-height:1.3}
+.vt-step.on{background:var(--mint); color:var(--on-accent)} .vt-step.on small{color:inherit}
+.vt-app{width:min(100%,330px); border:3px solid var(--line); border-radius:10px; background:var(--paper-2); box-shadow:3px 3px 0 var(--shadow); overflow:hidden} .vt-app .pg-acts{padding:8px} .vt-bar{padding:3px 10px; background:var(--sky); color:var(--on-accent); border-bottom:3px solid var(--line); font-weight:800; font-size:.84rem}
+.vt-foot{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:center} .vt-right .vt-foot{width:100%} .vt-log{height:12.2em; margin:0; padding:6px 10px; list-style:none; background:#17131f; color:#c9f3dd; font:.78rem/1.5 var(--mono)} .vt-log .end{color:#ffb9c6; font-weight:700}
+/* экран моргает один раз за заказ: мягко туда, мягко обратно */
+.vt-dark{position:absolute; inset:-3px; z-index:6; text-align:center; border-radius:14px; background:#07050b; color:#cfc4e4; font-weight:700; opacity:0; visibility:hidden; transition:opacity .55s,visibility 0s .55s} .vt-dark.on{opacity:1; visibility:visible; transition:opacity .45s} .vt-dark span{position:sticky; top:260px; display:block; margin-top:170px}
+
+/* ------------------------------------------------------------ «Сытомер» */
+.sy-table{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:16px 12px 12px; background:#c99a63; border:3px solid var(--line); border-radius:12px}
+.sy-dev{display:grid; justify-items:center; align-content:end; gap:3px; min-height:126px; padding:7px 4px; background:#e9c795; color:#2b2140; border:3px solid #2b2140; border-radius:12px; box-shadow:3px 3px 0 #2b2140; cursor:pointer; touch-action:manipulation} .sy-dev:hover{background:#f6dcb4} .sy-dev.on{background:#fff6dc} .sy-dev b{font-size:.82rem; line-height:1.2}
+.sy-pic{font-size:2.3rem; line-height:1.15} .d-old .sy-pic{filter:grayscale(1)}
+.sy-says{padding:2px 9px; background:#fff; color:#2b2140; border:2px solid #2b2140; border-radius:10px 10px 10px 2px; font-weight:800; font-size:.84rem; white-space:nowrap} .sy-dev:not(.on) .sy-says{opacity:.65}
+.sy{display:grid; grid-template-columns:minmax(0,1fr); gap:11px}
+.sy-line{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between}
+.sy-clock{padding:1px 10px; font:700 1.05rem/1.5 var(--mono); background:#b9c9a3; color:#1c2a14; border:2px solid var(--line); border-radius:8px}
+.sy-state{padding:3px 11px; border:2px solid var(--line); border-radius:9px; background:var(--mint); color:var(--on-accent); font-weight:700; font-size:.84rem} .sy-state.off{background:var(--ghost)}
+.sy-rule{position:relative; height:120px; background:#fffdf6; border:3px solid var(--line); border-radius:12px; overflow:hidden}
+.sy-zones{position:absolute; left:0; right:0; bottom:0; display:grid; grid-template-columns:5fr 3fr 5fr; height:34px; border-top:3px solid #2b2140; color:#2b2140; font-weight:700; font-size:.82rem} .sy-zones span{display:grid; place-items:center; background:#ffb9c6} .sy-zones span:nth-child(2){background:#fff3a8} .sy-zones span:nth-child(3){background:#b8f0d8}
+.sy-flag{position:absolute; bottom:0; width:0; height:100%; border-left:4px solid #2b2140; margin-left:-2px} .sy-flag b{position:absolute; left:-4px; top:0; display:flex; gap:4px; padding:0 7px; background:#fffdf6; color:#2b2140; border:2px solid #2b2140; border-top:0; border-radius:0 0 7px 0; font-size:.88rem; line-height:1.4; white-space:nowrap} .sy-flag.f30 b{left:auto; right:-2px; border-radius:0 0 0 7px} .sy-flag i{display:none}
+.armed .f30 b{background:#ffe27a} .sy:not(.armed) .f33 b{background:#ffe27a}
+.sy-run{position:absolute; top:26px; z-index:1; display:grid; justify-items:center; width:0; transition:left .5s cubic-bezier(.3,1.2,.5,1)} .sy-run b{padding:0 7px; background:#2b2140; color:#fff; border-radius:7px; font:700 .88rem/1.5 var(--mono); white-space:nowrap} .sy-run span{margin-top:1px; font-size:1.75rem; line-height:1; filter:drop-shadow(0 0 2px #fff)} .sy-run.eat span::after{content:"🔌"; position:absolute; margin-left:-4px; font-size:1.1rem}
+.sy-two{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:12px; align-items:stretch}
+.sy-list{display:grid; gap:6px; margin:0; padding:0; list-style:none} .sy-list li{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px; align-items:center; min-height:46px; padding:3px 8px; background:var(--field); color:var(--text); border:2px solid var(--line); border-radius:10px} .sy-list li>span:first-child{font-size:1.3rem; text-align:center} .sy-list small{display:block; font-size:.72rem; color:var(--muted)} .sy-list b{display:block; font-size:.92rem; line-height:1.2} .sy-list li.low{background:#ffb9c6; color:#2b2140} .sy-list .low small{color:inherit}
+.sy-bed{position:relative; display:grid; align-content:end; min-height:128px; padding:8px 10px 10px; background:#3b3163; border:3px solid var(--line); border-radius:12px; overflow:hidden; color:#f1eaff}
+.sy-head{display:flex; gap:4px; align-items:flex-end; margin-left:12px} .sy-face{position:relative; font-size:2.7rem; line-height:1; margin-bottom:-9px} .sy-zzz{align-self:flex-start; font-weight:900; color:#cdb8ff; animation:syZzz 2.6s ease-in-out infinite} @keyframes syZzz{50%{transform:translate(4px,-4px)}}
+.sy-sheet{position:relative; padding:7px 12px; background:#9fd8ff; color:#2b2140; border:3px solid #2b2140; border-radius:14px 14px 6px 6px} .sy-sheet b{display:block; font-size:.84rem} .sy-sheet small{display:block; min-height:2.6em; font-size:.8rem; line-height:1.3}
+.sy-note{position:absolute; right:8px; top:8px; max-width:62%; margin:0; padding:4px 9px; background:#fff3a8; color:#2b2140; border:2px solid #2b2140; border-radius:9px; font-weight:700; font-size:.8rem; line-height:1.3; animation:tipIn .16s ease-out} .sy-note.bad{background:#ffb9c6}
+
+@container (max-width:560px){
+  .vt-top,.sy-two{grid-template-columns:minmax(0,1fr)} .vt-top{gap:10px} .vt{justify-items:center} .vt-top,.vt-right{display:contents} .vt-gauge{width:min(100%,260px)} .vt-lap{width:min(100%,250px)}
+  /* на телефоне шаги сразу под стрелкой: замер, шаг, замер — без прокрутки */
+  .vt-steps{order:1} .vt-table{order:2; gap:5px} .vt-foot{order:3; width:100%} .vt-lap{order:4} .vt-thing{min-height:42px; padding:3px 6px; gap:4px; font-size:.74rem}
+  .vt-steps{gap:6px} .vt-step{grid-template-columns:minmax(0,1fr); justify-items:center; align-content:start; padding:9px 4px 6px; text-align:center} .vt-who{grid-row:auto; font-size:1.5rem} .vt-step b{font-size:.72rem; white-space:nowrap} .vt-step small{font-size:.69rem} .vt-step em{justify-self:center}
+  .sy-table{grid-template-columns:1fr 1fr; padding:10px} .sy-dev{min-height:104px} .sy-bed{min-height:0; grid-template-columns:auto minmax(0,1fr); gap:10px; align-items:center; padding:8px} .sy-head{margin:0} .sy-face{margin:0; font-size:2.2rem} .sy-sheet{border-radius:10px} .sy-note{right:6px; top:4px} .sy .pg-acts{gap:6px; flex-wrap:nowrap} .sy .pg-acts .btn{padding:7px 9px; font-size:.84rem}
+}
+@media (prefers-reduced-motion:reduce){ .vt-fly{transform:translate(204px,4px)} .vt-dark{display:none} }

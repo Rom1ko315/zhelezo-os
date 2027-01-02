@@ -1,0 +1,14 @@
+[
+{"ru": "Ход заказа", "en": "Job progress"},
+{"ru": "Программа «${row.name}»", "en": "Program: ${row.name}"},
+{"ru": "Имитация: твой компьютер программа не трогает.", "en": "Simulation: the program doesn't touch your computer."},
+{"ru": "Сервер-тян", "en": "Server-tan"},
+{"ru": "⏩ Быстрее", "en": "⏩ Faster"},
+{"ru": "🤝 Отдать клиенту", "en": "🤝 Hand it over"},
+{"ru": "Чего программа не умеет", "en": "What the program can't do"},
+{"ru": "Как у настоящей", "en": "Just like the real one"},
+{"ru": "Что додумала игра", "en": "What the game made up"},
+{"ru": "Настоящая программа ↗", "en": "The real program ↗"},
+{"ru": "Всё починено, а касса молчит: записать заказ не вышло. Отдай клиенту, там пробьём чек ещё раз.", "en": "Everything's fixed, but the register is silent: the job didn't get recorded. Hand it over, and we'll ring it up again there."},
+{"ru": "Заказ закрыт. Прочитай лист и отдай клиенту.", "en": "Job closed. Read the sheet and hand it over."}
+]
